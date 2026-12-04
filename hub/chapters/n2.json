@@ -1,0 +1,60 @@
+{
+ "label": "مش فاهم",
+ "chapters": [
+  {
+   "t": 0,
+   "mmss": "0:00",
+   "title": "Intro"
+  },
+  {
+   "t": 6,
+   "mmss": "0:06",
+   "title": "Combinations and misuse"
+  },
+  {
+   "t": 85,
+   "mmss": "1:25",
+   "title": "Virus characters and replication"
+  },
+  {
+   "t": 310,
+   "mmss": "5:10",
+   "title": "Viral infection and course"
+  },
+  {
+   "t": 407,
+   "mmss": "6:47",
+   "title": "Sterilization and diagnosis of viruses"
+  },
+  {
+   "t": 605,
+   "mmss": "10:05",
+   "title": "Mycology"
+  },
+  {
+   "t": 739,
+   "mmss": "12:19",
+   "title": "Vaccines and bacteria"
+  },
+  {
+   "t": 856,
+   "mmss": "14:16",
+   "title": "Second pass virology"
+  },
+  {
+   "t": 988,
+   "mmss": "16:28",
+   "title": "Second pass mycology, vaccines, organisms"
+  },
+  {
+   "t": 1105,
+   "mmss": "18:25",
+   "title": "Numbers and contrasts"
+  },
+  {
+   "t": 1250,
+   "mmss": "20:50",
+   "title": "Closing"
+  }
+ ]
+}
