@@ -87,10 +87,10 @@ var MODULES = [
 var VIDEOS = [
   {n:1, title:'شرح النظري، الفيديو 1 من 2', dur:'42 دقيقة و41 ثانية', video:'videos/theory1.mp4',
    contents:'الأساسيات من الصفر: Chromosomes، Cell cycle، Mitosis. بعدها Meiosis، وبداية Chromosomal anomalies: Numerical، Down وEdward وPatau، ومتلازمات الكروموسومات الجنسية. بين الجزء الأول والتاني فاصل 10 ثواني.',
-   file:HAS_THEORY_SUMMARY?'files/theory-summary.pdf':null, fileLabel:'تحميل ملف الملخص (PDF)', fileSoon:'ملف الملخص هيتضاف قريبًا'},
+   file:HAS_THEORY_SUMMARY?'files/theory-summary.pdf':null, fileLabel:'تحميل ملف الملخص (PDF)', fileSoon:'ملف الملخص لسه بيتجهز وهينزل قريب'},
   {n:2, title:'شرح النظري، الفيديو 2 من 2', dur:'43 دقيقة و53 ثانية', video:'videos/theory2.mp4',
    contents:'تكرار الشذوذ الكروموسومي، وإمتى نعمل تحليل كروموسومات، وDeletion وInversion وDuplication وTranslocation. طرق الوراثة والمسائل، والـ Karyotyping خطوة بخطوة، ومجموعات الكروموسومات وBarr body. بعدها Stem cells وموت الخلية، وأسئلة كتاب القسم كلها مع سبب الإجابة. بين كل جزء فاصل 10 ثواني.',
-   file:HAS_THEORY_SUMMARY?'files/theory-summary.pdf':null, fileLabel:'تحميل ملف الملخص (PDF)', fileSoon:'ملف الملخص هيتضاف قريبًا'},
+   file:HAS_THEORY_SUMMARY?'files/theory-summary.pdf':null, fileLabel:'تحميل ملف الملخص (PDF)', fileSoon:'ملف الملخص لسه بيتجهز وهينزل قريب'},
   {n:3, title:'شرح العملي', dur:'', video:'videos/practical.mp4',
    contents:'شرح صور العملي صفحة صفحة: خطوات قراءة الـ Karyotype، الكاريوتايب الطبيعي، Barr body وFISH، الـ Trisomies، Klinefelter وTurner، الـ Deletions، الـ Ring، وجدول التعريف السريع.',
    file:'files/practical.pdf', fileLabel:'تحميل ملف العملي (PDF)', fileSoon:''}
@@ -126,7 +126,7 @@ var Q_LOADED_AT=Date.now();
 var app = document.getElementById('app');
 function esc(s){return String(s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
 function item(n,name,d,to){
-  var inner='<span class="n">'+n+'</span><div><b>'+esc(name)+'</b><span class="d">'+esc(d||'المحتوى فارغ')+'</span></div>';
+  var inner='<span class="n">'+n+'</span><div><b>'+esc(name)+'</b><span class="d">'+esc(d||'لسه بيتجهز وهينزل قريب')+'</span></div>';
   return to?'<a class="item" href="'+to+'">'+inner+'</a>':'<div class="item empty">'+inner+'</div>';
 }
 function back(to,label){return '<a class="back" href="'+to+'">→ '+esc(label)+'</a>'}
@@ -163,7 +163,7 @@ function wire(){
 function openRec(btn,src){
   var card=btn.closest('.card'),box=card.querySelector('.recplay');
   card.querySelectorAll('.recb').forEach(function(b){b.classList.toggle('on',b===btn)});
-  if(!src){box.innerHTML='<p class="soon">هيتضاف قريبًا</p>';return}
+  if(!src){box.innerHTML='<p class="soon">لسه بيتجهز وهينزل قريب</p>';return}
   box.innerHTML='<audio controls autoplay preload="auto" src="'+src+'"></audio>';
 }
 function qcard(it){
@@ -174,7 +174,7 @@ function loadFeed(){
   fetch(SUPA_URL+'/rest/v1/questions?select=id,body,answer&order=id.desc&limit=200',{headers:{'apikey':SUPA_KEY,'Authorization':'Bearer '+SUPA_KEY}})
   .then(function(r){if(!r.ok)throw 0;return r.json()}).then(function(rows){
     var items=rows.map(function(x){return {n:x.id,q:x.body,a:x.answer}});
-    box.innerHTML=items.length?items.map(qcard).join(''):'<p class="soon">لسه مفيش أسئلة. اكتب أول سؤال.</p>';
+    box.innerHTML=items.length?items.map(qcard).join(''):'<p class="soon">كن أول من يكتب هنا.</p>';
   }).catch(function(){box.innerHTML=QUESTIONS.length?QUESTIONS.map(qcard).join(''):'<p class="soon">تعذر تحميل الأسئلة، جرب تحديث الصفحة.</p>';});
 }
 function wireQuestions(){
@@ -209,11 +209,11 @@ function render(){
   }else if(r==='#/gen/biochem'){
     h=back('#/gen','رجوع لـ '+GEN)+'<h2>بيوكيمستري</h2>';
     if(BIOCHEM_FILE)h+='<a class="dl" href="'+BIOCHEM_FILE.path+'" download>'+esc(BIOCHEM_FILE.label)+'</a>';
-    h+=BIOCHEM_VIDEOS.length?BIOCHEM_VIDEOS.map(card).join(''):(BIOCHEM_FILE?'':'<div class="list">'+item('','بيوكيمستري','المحتوى فارغ')+'</div>');
+    h+=BIOCHEM_VIDEOS.length?BIOCHEM_VIDEOS.map(card).join(''):(BIOCHEM_FILE?'':'<div class="list">'+item('','بيوكيمستري','لسه بيتجهز وهينزل قريب')+'</div>');
   }else if(r==='#/questions'){
     h=back('#/','رجوع')+'<h2>منتدى دفعة 63</h2>';
     h+='<section class="card"><h3>اكتب سؤالك أو أي موضوع</h3><form id="qform"><textarea class="qta" id="qbody" maxlength="2000" placeholder="اكتب سؤالك أو رسالتك هنا"></textarea><input class="hp" type="text" id="qhp" tabindex="-1" autocomplete="off" aria-hidden="true"><button class="qbtn" type="submit">إرسال</button><p class="qnote" id="qmsg">سؤالك وإجابته بيظهروا للجميع هنا في المنتدى. مفيش تسجيل ولا اسم مطلوب، فمتكتبش بياناتك الشخصية.</p></form></section>';
-    h+='<div id="qlist">'+(QUESTIONS.length?QUESTIONS.map(qcard).join(''):'<p class="soon">لسه مفيش ردود منشورة.</p>')+'</div>';
+    h+='<div id="qlist">'+(QUESTIONS.length?QUESTIONS.map(qcard).join(''):'<p class="soon">كن أول من يكتب هنا.</p>')+'</div>';
   }else if(r==='#/recordings'){
     h=back('#/','رجوع')+'<h2>المحاضرات المسجلة</h2>';
     h+='<a class="biglink" href="#/recordings/lectures">المحاضرات المسجلة</a>';
@@ -224,7 +224,7 @@ function render(){
     h=back('#/recordings','رجوع')+'<h2>'+(isSum?'تلخيص المحاضرات وأهم النقاط':'المحاضرات المسجلة')+'</h2>';
     var list=RECORDINGS.filter(function(x){return isSum?x.summary:x.doctor});
     if(!list.length){
-      h+='<div class="list">'+item('',isSum?'تلخيص المحاضرات':'المحاضرات المسجلة','المحتوى فارغ')+'</div>';
+      h+='<div class="list">'+item('',isSum?'تلخيص المحاضرات':'المحاضرات المسجلة','لسه بيتجهز وهينزل قريب')+'</div>';
     }else{
       h+=list.map(function(rec){
         var rh='<section class="card"><h3>'+esc(rec.title)+'</h3>';
