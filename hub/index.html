@@ -35,6 +35,7 @@ a.item:hover{border-color:var(--teal)}
 .speed button,.chips button{min-height:44px;min-width:44px;border:1px solid var(--line);background:#fff;border-radius:6px;font:inherit;cursor:pointer;color:var(--ink)}
 .speed .lbl{color:var(--ink2);font-size:14px}
 .speed strong{min-width:52px;text-align:right}
+.ytx{margin-top:10px}.ytx summary{min-height:44px;line-height:44px;cursor:pointer;color:var(--teal);font-weight:700}
 .chbtn{display:block;width:100%;min-height:48px;margin-top:10px;border:1px solid var(--teal);background:#fff;color:var(--teal);border-radius:8px;font:inherit;font-weight:700;cursor:pointer}
 .chbtn[aria-expanded=true]{background:var(--teal);color:#fff}
 .chlist{margin-top:8px;border:1px solid var(--line);border-radius:8px;background:#fff;overflow:hidden}
@@ -118,6 +119,14 @@ var BIOCHEM_VIDEOS = [
   /* {n:1, title:'بيوكيمستري، الفيديو 1', dur:'', video:'videos/biochem1.mp4', contents:'محتوى الفيديو', file:null, fileLabel:'', fileSoon:''} */
 ];
 
+/* ===== BMS: ميكروبيولوجي ===== */
+/* كل عنصر زي فيديوهات البيوكيمستري: {n, title, dur, contents, video, chapters, yt:'VIDEO_ID' (اختياري، نسخة يوتيوب جنب المشغل), file:null, fileLabel:'', fileSoon:''} */
+var MICRO = {
+  comp:  {title:'المراجعة الشاملة', videos:[]},
+  night: {title:'مراجعة ليلة الامتحان', videos:[]},
+  focus: {title:'Focus Guide', videos:[]}
+};
+
 /* ===== تسجيلات المحاضرات ===== */
 /* لما تضيف تسجيل: زوّد عنصر في المصفوفة دي وحط الملفات في audio/ */
 var RECORDINGS = [
@@ -153,6 +162,7 @@ function card(v){
   h+='<p class="soon" style="display:none;direction:rtl">الفيديو بيتجهز وهيتضاف هنا قريبًا.</p>';
   h+='<div class="speed"><span class="lbl">Speed</span><button type="button" data-d="-0.1" aria-label="أبطأ">-</button><input type="range" min="0.1" max="4" step="0.05" value="1" aria-label="Playback speed"><button type="button" data-d="0.1" aria-label="أسرع">+</button><strong>1x</strong></div>';
   h+='<div class="chips">'+SPEEDS.map(function(s){return '<button type="button" data-s="'+s+'"'+(s===1?' class="on"':'')+'>'+s+'x</button>'}).join('')+'</div></div>';
+  if(v.yt){var yid=String(v.yt).replace(/[^A-Za-z0-9_-]/g,'');h+='<details class="ytx"><summary>نسخة يوتيوب</summary><div style="position:relative;width:100%;aspect-ratio:16/9;margin-top:8px"><iframe src="https://www.youtube-nocookie.com/embed/'+yid+'?rel=0" title="'+esc(v.title)+'" loading="lazy" style="position:absolute;inset:0;width:100%;height:100%;border:0;border-radius:8px" allow="accelerometer; encrypted-media; picture-in-picture" allowfullscreen></iframe></div></details>';}
   if(v.chapters)h+='<button type="button" class="chbtn" aria-expanded="false" data-ch="'+v.chapters+'">مش فاهمه</button><div class="chlist" hidden></div>';
   h+=v.file?'<a class="dl" href="#/view/'+encodeURIComponent(v.file)+'">عرض الملف بملء الشاشة</a> <a class="dl" href="'+v.file+'" download>'+esc(v.fileLabel)+'</a>':'<p class="soon">'+esc(v.fileSoon)+'</p>';
   return h+'</section>';
@@ -368,8 +378,13 @@ function render(){
     h='';openViewer(decodeURIComponent(r.slice(7)));
   }else if(r==='#/bms'){
     h=back('#/files','رجوع')+'<h2>BMS</h2><p class="meta">الموديول فيه مادتين: Parasitology وMicrobiology</p><div class="list">'+item(1,'Parasitology','','#/bms/parasitology')+item(2,'Microbiology','','#/bms/microbiology')+'</div>';
-  }else if(r==='#/bms/parasitology'||r==='#/bms/microbiology'){
-    h=back('#/bms','رجوع لـ BMS')+'<h2>'+(r==='#/bms/parasitology'?'Parasitology':'Microbiology')+'</h2><div class="list">'+item('','الملفات والفيديوهات','')+'</div>';
+  }else if(r==='#/bms/microbiology'){
+    h=back('#/bms','رجوع لـ BMS')+'<h2>Microbiology</h2><div class="list">'+['comp','night','focus'].map(function(k,i){var m=MICRO[k];return item(i+1,m.title,m.videos.length?m.videos.length+' فيديو':'','#/bms/microbiology/'+k)}).join('')+'</div>';
+  }else if(r.indexOf('#/bms/microbiology/')===0&&MICRO[r.slice(19)]){
+    var mk=MICRO[r.slice(19)];
+    h=back('#/bms/microbiology','رجوع للميكرو')+'<h2>'+esc(mk.title)+'</h2>'+(mk.videos.length?mk.videos.map(card).join(''):'<div class="list">'+item('',mk.title,'')+'</div>');
+  }else if(r==='#/bms/parasitology'){
+    h=back('#/bms','رجوع لـ BMS')+'<h2>Parasitology</h2><div class="list">'+item('','الملفات والفيديوهات','')+'</div>';
   }else if(r==='#/files'){
     h=back('#/','رجوع')+'<h2>تقارير الشرح والملفات</h2><div class="list">'+MODULES.map(function(m,i){return item(i+1,m.name,m.d,m.to)}).join('')+'</div>';
   }else{
