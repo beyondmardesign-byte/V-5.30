@@ -35,6 +35,14 @@ a.item:hover{border-color:var(--teal)}
 .speed button,.chips button{min-height:44px;min-width:44px;border:1px solid var(--line);background:#fff;border-radius:6px;font:inherit;cursor:pointer;color:var(--ink)}
 .speed .lbl{color:var(--ink2);font-size:14px}
 .speed strong{min-width:52px;text-align:right}
+.chbtn{display:block;width:100%;min-height:48px;margin-top:10px;border:1px solid var(--teal);background:#fff;color:var(--teal);border-radius:8px;font:inherit;font-weight:700;cursor:pointer}
+.chbtn[aria-expanded=true]{background:var(--teal);color:#fff}
+.chlist{margin-top:8px;border:1px solid var(--line);border-radius:8px;background:#fff;overflow:hidden}
+.chlist[hidden]{display:none}
+.chlist button{display:flex;gap:10px;align-items:center;width:100%;min-height:48px;padding:8px 12px;border:0;border-bottom:1px solid var(--line);background:#fff;font:inherit;color:var(--ink);text-align:right;cursor:pointer}
+.chlist button:last-child{border-bottom:0}
+.chlist button .tm{flex:none;min-width:52px;direction:ltr;color:var(--teal);font-weight:700}
+.chlist button.on{background:#e8f3f2;font-weight:700}
 .chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
 .chips button{padding:0 10px}
 .chips button.on{border-color:var(--teal);color:var(--teal);font-weight:700}
@@ -102,7 +110,7 @@ var SPEEDS = [0.1,0.25,0.5,0.75,1,1.25,1.5,1.75,2,3,4];
 var BIOCHEM_FILE = {path:'files/biochem.pdf', label:'تحميل ملف البيوكيمستري الكامل (PDF)'}; /* مثال: {path:'files/biochem.pdf', label:'تحميل ملف البيوكيمستري (PDF)'} */
 var BIOCHEM_VIDEOS = [
   {n:1, title:'شرح البيوكيمستري، الفيديو 1: كيمياء الأحماض النووية', dur:'44 دقيقة و27 ثانية', video:'https://github.com/data63-hub-team/data63-hub/releases/download/media/biochem1.mp4',
-   contents:'تأسيس من الصفر ثم كيمياء الأحماض النووية (Nucleic acid chemistry).', file:null, fileLabel:'', fileSoon:''},
+   contents:'تأسيس من الصفر ثم كيمياء الأحماض النووية (Nucleic acid chemistry).', chapters:'chapters/v1.json', file:null, fileLabel:'', fileSoon:''},
   /* {n:1, title:'بيوكيمستري، الفيديو 1', dur:'', video:'videos/biochem1.mp4', contents:'محتوى الفيديو', file:null, fileLabel:'', fileSoon:''} */
 ];
 
@@ -141,6 +149,7 @@ function card(v){
   h+='<p class="soon" style="display:none;direction:rtl">الفيديو بيتجهز وهيتضاف هنا قريبًا.</p>';
   h+='<div class="speed"><span class="lbl">Speed</span><button type="button" data-d="-0.1" aria-label="أبطأ">-</button><input type="range" min="0.1" max="4" step="0.05" value="1" aria-label="Playback speed"><button type="button" data-d="0.1" aria-label="أسرع">+</button><strong>1x</strong></div>';
   h+='<div class="chips">'+SPEEDS.map(function(s){return '<button type="button" data-s="'+s+'"'+(s===1?' class="on"':'')+'>'+s+'x</button>'}).join('')+'</div></div>';
+  if(v.chapters)h+='<button type="button" class="chbtn" aria-expanded="false" data-ch="'+v.chapters+'">مش فاهمه</button><div class="chlist" hidden></div>';
   h+=v.file?'<a class="dl" href="#/view/'+encodeURIComponent(v.file)+'">عرض الملف بملء الشاشة</a> <a class="dl" href="'+v.file+'" download>'+esc(v.fileLabel)+'</a>':'<p class="soon">'+esc(v.fileSoon)+'</p>';
   return h+'</section>';
 }
@@ -157,6 +166,30 @@ function wire(){
       vid.style.display='none';p.querySelector('.soon').style.display='block';
       p.querySelector('.speed').style.display='none';p.querySelector('.chips').style.display='none';
     });
+    var cb=p.parentNode.querySelector('.chbtn');
+    if(cb){
+      var cl=p.parentNode.querySelector('.chlist'),loaded=false,items=[];
+      cb.addEventListener('click',function(){
+        var open=cl.hidden;cl.hidden=!open;cb.setAttribute('aria-expanded',open?'true':'false');
+        if(open&&!loaded){
+          loaded=true;
+          fetch(cb.dataset.ch).then(function(r){return r.json()}).then(function(d){
+            if(d.label)cb.textContent=d.label;
+            (d.chapters||[]).forEach(function(c){
+              var b=document.createElement('button');b.type='button';
+              b.innerHTML='<span class="tm">'+esc(c.mmss)+'</span><span>'+esc(c.title)+'</span>';
+              b.addEventListener('click',function(){vid.currentTime=c.t;var pr=vid.play();if(pr&&pr.catch)pr.catch(function(){});vid.scrollIntoView({block:'center',behavior:'smooth'})});
+              cl.appendChild(b);items.push({t:c.t,b:b});
+            });
+          }).catch(function(){cl.innerHTML='<p class="soon" style="padding:10px">تعذر تحميل القايمة، جرب تاني</p>';loaded=false});
+        }
+      });
+      vid.addEventListener('timeupdate',function(){
+        if(cl.hidden||!items.length)return;var cur=-1;
+        items.forEach(function(it,i){if(vid.currentTime>=it.t-0.3)cur=i});
+        items.forEach(function(it,i){it.b.classList.toggle('on',i===cur)});
+      });
+    }
     rng.addEventListener('input',function(){set(parseFloat(rng.value))});
     p.querySelectorAll('.speed button').forEach(function(b){b.addEventListener('click',function(){set(vid.playbackRate+parseFloat(b.dataset.d))})});
     chips.forEach(function(c){c.addEventListener('click',function(){set(parseFloat(c.dataset.s))})});
