@@ -1,0 +1,111 @@
+{
+ "video": 3,
+ "label": "مش فاهمه",
+ "chapters": [
+  {
+   "t": 0.0,
+   "mmss": "00:00",
+   "title": "مقدمة: من تضاعف الـ DNA لتصنيع البروتين"
+  },
+  {
+   "t": 76.1,
+   "mmss": "01:16",
+   "title": "الـ promoter: prokaryote مقابل eukaryote"
+  },
+  {
+   "t": 123.02,
+   "mmss": "02:03",
+   "title": "الـ RNA polymerases"
+  },
+  {
+   "t": 173.36,
+   "mmss": "02:53",
+   "title": "coding strand و template strand"
+  },
+  {
+   "t": 213.93,
+   "mmss": "03:33",
+   "title": "خطوات الـ transcription"
+  },
+  {
+   "t": 278.86,
+   "mmss": "04:38",
+   "title": "exam focus: sigma factor و rho"
+  },
+  {
+   "t": 312.55,
+   "mmss": "05:12",
+   "title": "تعديل الـ hnRNA والـ capping"
+  },
+  {
+   "t": 399.57,
+   "mmss": "06:39",
+   "title": "الـ splicing"
+  },
+  {
+   "t": 449.41,
+   "mmss": "07:29",
+   "title": "تعديل الـ tRNA و rRNA"
+  },
+  {
+   "t": 492.55,
+   "mmss": "08:12",
+   "title": "مقدمة الـ translation والريبوسومات"
+  },
+  {
+   "t": 579.12,
+   "mmss": "09:39",
+   "title": "الـ genetic code"
+  },
+  {
+   "t": 645.65,
+   "mmss": "10:45",
+   "title": "خصائص الـ code"
+  },
+  {
+   "t": 704.98,
+   "mmss": "11:44",
+   "title": "الـ reading frame والـ anticodon والـ wobble"
+  },
+  {
+   "t": 863.04,
+   "mmss": "14:23",
+   "title": "الـ mutations وأنواعها"
+  },
+  {
+   "t": 995.16,
+   "mmss": "16:35",
+   "title": "sickle cell anemia"
+  },
+  {
+   "t": 1058.02,
+   "mmss": "17:38",
+   "title": "تصنيع البروتين والـ activation والـ initiation"
+  },
+  {
+   "t": 1325.65,
+   "mmss": "22:05",
+   "title": "الـ elongation والطاقة"
+  },
+  {
+   "t": 1491.31,
+   "mmss": "24:51",
+   "title": "الـ termination"
+  },
+  {
+   "t": 1531.94,
+   "mmss": "25:31",
+   "title": "التعديلات بعد تصنيع البروتين"
+  },
+  {
+   "t": 1617.48,
+   "mmss": "26:57",
+   "title": "مثبّطات الـ antibiotics"
+  },
+  {
+   "t": 1674.04,
+   "mmss": "27:54",
+   "title": "مراجعة ختامية"
+  }
+ ]
+}
