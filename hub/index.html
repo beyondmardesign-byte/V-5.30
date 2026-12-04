@@ -216,7 +216,11 @@ function wire(){
       if(fr)ytDo('setPlaybackRate',[r]);else if(vid)vid.playbackRate=r;
     }
     function seek(t){
-      if(fr){ytDo('seekTo',[t,true]);ytDo('playVideo',[])}
+      if(fr){
+        ytDo('seekTo',[t,true]);ytDo('playVideo',[]);
+        var yid=p.getAttribute('data-yt');
+        if(yid)fr.src='https://www.youtube-nocookie.com/embed/'+yid+'?rel=0&playsinline=1&enablejsapi=1&autoplay=1&start='+Math.floor(t);
+      }
       else if(vid){vid.currentTime=t;var pr=vid.play();if(pr&&pr.catch)pr.catch(function(){});vid.scrollIntoView({block:'center',behavior:'smooth'})}
     }
     rng.addEventListener('input',function(){set(parseFloat(rng.value))});
