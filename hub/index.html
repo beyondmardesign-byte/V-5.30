@@ -201,11 +201,11 @@ function wireQuestions(){
 function render(){
   var r=location.hash||'#/',h;
   if(r==='#/gen'){
-    h=back('#/files','رجوع')+'<h2>'+esc(GEN)+'</h2><div class="list">'+item(1,'هيستولوجي','المحاضرة 1','#/gen/histology')+item(2,'بيوكيمستري',(BIOCHEM_VIDEOS.length||BIOCHEM_FILE)?'شرح وملفات':'','#/gen/biochem')+'</div>';
+    h=back('#/files','رجوع')+'<h2>'+esc(GEN)+'</h2><div class="list">'+item(1,'هيستولوجي','الهيستولوجي بالكامل: نظري وعملي','#/gen/histology')+item(2,'بيوكيمستري',(BIOCHEM_VIDEOS.length||BIOCHEM_FILE)?'شرح وملفات':'','#/gen/biochem')+'</div>';
   }else if(r==='#/gen/histology'){
-    h=back('#/gen','رجوع لـ '+GEN)+'<h2>هيستولوجي</h2><div class="list">'+item(1,'المحاضرة 1','فيديوهين نظري وفيديو عملي، ومعاهم الملفات','#/gen/histology/1')+'</div>';
+    h=back('#/gen','رجوع لـ '+GEN)+'<h2>هيستولوجي</h2><div class="list">'+item(1,'المحاضرة 1','الهيستولوجي بالكامل: نظري وعملي. فيديوهين نظري وفيديو عملي، ومعاهم الملفات','#/gen/histology/1')+'</div>';
   }else if(r==='#/gen/histology/1'){
-    h=back('#/gen/histology','رجوع لهيستولوجي')+'<h2>المحاضرة 1</h2>'+VIDEOS.map(card).join('');
+    h=back('#/gen/histology','رجوع لهيستولوجي')+'<h2>المحاضرة 1</h2><p class="meta">ده الهيستولوجي بالكامل: نظري وعملي.</p>'+VIDEOS.map(card).join('');
   }else if(r==='#/gen/biochem'){
     h=back('#/gen','رجوع لـ '+GEN)+'<h2>بيوكيمستري</h2>';
     if(BIOCHEM_FILE)h+='<a class="dl" href="'+BIOCHEM_FILE.path+'" download>'+esc(BIOCHEM_FILE.label)+'</a>';
