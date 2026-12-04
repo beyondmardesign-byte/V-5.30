@@ -1,0 +1,60 @@
+{
+ "label": "مش فاهم",
+ "chapters": [
+  {
+   "t": 0.0,
+   "mmss": "0:00",
+   "title": "Intro"
+  },
+  {
+   "t": 6.84,
+   "mmss": "0:06",
+   "title": "Opening and topics"
+  },
+  {
+   "t": 80.63,
+   "mmss": "1:20",
+   "title": "Viral structure"
+  },
+  {
+   "t": 209.34,
+   "mmss": "3:29",
+   "title": "Viral symmetry"
+  },
+  {
+   "t": 294.36,
+   "mmss": "4:54",
+   "title": "Virus, prion, viroid"
+  },
+  {
+   "t": 480.74,
+   "mmss": "8:00",
+   "title": "Pathogenesis: local vs systemic"
+  },
+  {
+   "t": 626.84,
+   "mmss": "10:26",
+   "title": "Host-cell outcome"
+  },
+  {
+   "t": 721.66,
+   "mmss": "12:01",
+   "title": "Replication: six steps"
+  },
+  {
+   "t": 819.35,
+   "mmss": "13:39",
+   "title": "Persistent infections"
+  },
+  {
+   "t": 942.74,
+   "mmss": "15:42",
+   "title": "Antivirals by stage"
+  },
+  {
+   "t": 1052.61,
+   "mmss": "17:32",
+   "title": "Lab diagnosis and closing"
+  }
+ ]
+}

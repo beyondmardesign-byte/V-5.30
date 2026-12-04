@@ -1,0 +1,25 @@
+{
+ "label": "مش فاهم",
+ "chapters": [
+  {
+   "t": 0.0,
+   "mmss": "0:00",
+   "title": "Intro"
+  },
+  {
+   "t": 6.84,
+   "mmss": "0:06",
+   "title": "Tests and stains at a glance"
+  },
+  {
+   "t": 131.97,
+   "mmss": "2:11",
+   "title": "Drug map by target"
+  },
+  {
+   "t": 266.34,
+   "mmss": "4:26",
+   "title": "How to use it and common traps"
+  }
+ ]
+}

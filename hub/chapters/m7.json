@@ -1,0 +1,45 @@
+{
+ "label": "مش فاهم",
+ "chapters": [
+  {
+   "t": 0.0,
+   "mmss": "0:00",
+   "title": "Intro"
+  },
+  {
+   "t": 6.84,
+   "mmss": "0:06",
+   "title": "Opening and topics"
+  },
+  {
+   "t": 65.34,
+   "mmss": "1:05",
+   "title": "Structure and growth"
+  },
+  {
+   "t": 213.48,
+   "mmss": "3:33",
+   "title": "Fungal morphology"
+  },
+  {
+   "t": 343.74,
+   "mmss": "5:43",
+   "title": "Clinical classification of mycoses"
+  },
+  {
+   "t": 461.51,
+   "mmss": "7:41",
+   "title": "Allergy and toxins"
+  },
+  {
+   "t": 528.18,
+   "mmss": "8:48",
+   "title": "Lab diagnosis"
+  },
+  {
+   "t": 619.44,
+   "mmss": "10:19",
+   "title": "Antifungals by target and closing"
+  }
+ ]
+}

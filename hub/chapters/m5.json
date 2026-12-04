@@ -1,0 +1,40 @@
+{
+ "label": "مش فاهم",
+ "chapters": [
+  {
+   "t": 0.0,
+   "mmss": "0:00",
+   "title": "Intro"
+  },
+  {
+   "t": 6.84,
+   "mmss": "0:06",
+   "title": "Exotoxins vs endotoxins"
+  },
+  {
+   "t": 243.58,
+   "mmss": "4:03",
+   "title": "Antimicrobial classification"
+  },
+  {
+   "t": 366.48,
+   "mmss": "6:06",
+   "title": "Mechanism of action"
+  },
+  {
+   "t": 558.43,
+   "mmss": "9:18",
+   "title": "Resistance mechanisms"
+  },
+  {
+   "t": 674.02,
+   "mmss": "11:14",
+   "title": "Origin and spread of resistance"
+  },
+  {
+   "t": 779.69,
+   "mmss": "12:59",
+   "title": "Combination therapy and prophylaxis"
+  }
+ ]
+}

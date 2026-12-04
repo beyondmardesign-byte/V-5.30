@@ -1,0 +1,75 @@
+{
+ "label": "مش فاهم",
+ "chapters": [
+  {
+   "t": 0.0,
+   "mmss": "0:00",
+   "title": "Intro"
+  },
+  {
+   "t": 6.84,
+   "mmss": "0:06",
+   "title": "Cover and intro"
+  },
+  {
+   "t": 31.3,
+   "mmss": "0:31",
+   "title": "The big picture: chapter ranking"
+  },
+  {
+   "t": 114.98,
+   "mmss": "1:54",
+   "title": "Ch1 Structure of the bacterial cell"
+  },
+  {
+   "t": 187.4,
+   "mmss": "3:07",
+   "title": "Ch2 Bacterial physiology and growth"
+  },
+  {
+   "t": 233.95,
+   "mmss": "3:53",
+   "title": "Ch3 General virology"
+  },
+  {
+   "t": 306.58,
+   "mmss": "5:06",
+   "title": "Ch4 Microbial pathogenesis"
+  },
+  {
+   "t": 374.03,
+   "mmss": "6:14",
+   "title": "Ch5 Bacterial genetics"
+  },
+  {
+   "t": 434.2,
+   "mmss": "7:14",
+   "title": "Ch6 Antimicrobial chemotherapy"
+  },
+  {
+   "t": 488.05,
+   "mmss": "8:08",
+   "title": "Ch7 Mycology"
+  },
+  {
+   "t": 542.92,
+   "mmss": "9:02",
+   "title": "Ch8 Vaccination and immunity"
+  },
+  {
+   "t": 603.37,
+   "mmss": "10:03",
+   "title": "Ch9 Laboratory diagnosis"
+  },
+  {
+   "t": 633.15,
+   "mmss": "10:33",
+   "title": "Ch10 and 11 Sterilization, intro to microbiology"
+  },
+  {
+   "t": 679.61,
+   "mmss": "11:19",
+   "title": "Closing"
+  }
+ ]
+}

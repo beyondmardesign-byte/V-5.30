@@ -1,0 +1,55 @@
+{
+ "label": "مش فاهم",
+ "chapters": [
+  {
+   "t": 0.0,
+   "mmss": "0:00",
+   "title": "Intro"
+  },
+  {
+   "t": 6.84,
+   "mmss": "0:06",
+   "title": "Opening and topics"
+  },
+  {
+   "t": 62.85,
+   "mmss": "1:02",
+   "title": "Host-pathogen relationships"
+  },
+  {
+   "t": 145.26,
+   "mmss": "2:25",
+   "title": "Infection and disease"
+  },
+  {
+   "t": 210.29,
+   "mmss": "3:30",
+   "title": "Chain of infection"
+  },
+  {
+   "t": 363.75,
+   "mmss": "6:03",
+   "title": "Transmission modes"
+  },
+  {
+   "t": 456.45,
+   "mmss": "7:36",
+   "title": "Stages of disease"
+  },
+  {
+   "t": 532.38,
+   "mmss": "8:52",
+   "title": "Virulence factors"
+  },
+  {
+   "t": 635.54,
+   "mmss": "10:35",
+   "title": "Recap"
+  },
+  {
+   "t": 873.12,
+   "mmss": "14:33",
+   "title": "Closing"
+  }
+ ]
+}
