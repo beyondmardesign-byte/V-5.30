@@ -167,11 +167,20 @@ function openRec(btn,src){
   box.innerHTML='<audio controls autoplay preload="auto" src="'+src+'"></audio>';
 }
 function qcard(it){
-  return '<div class="qa"><span class="lbl">سؤال '+it.n+'</span><p class="q">'+esc(it.q)+'</p><span class="lbl">الإجابة</span><p class="a">'+esc(it.a)+'</p></div>';
+  return '<div class="qa"><span class="lbl">سؤال '+it.n+'</span><p class="q">'+esc(it.q)+'</p>'+(it.a?'<span class="lbl">الإجابة</span><p class="a">'+esc(it.a)+'</p>':'<p class="soon" style="margin:0">في انتظار الرد</p>')+'</div>';
+}
+function loadFeed(){
+  var box=document.getElementById('qlist');if(!box)return;
+  fetch(SUPA_URL+'/rest/v1/questions?select=id,body,answer&order=id.desc&limit=200',{headers:{'apikey':SUPA_KEY,'Authorization':'Bearer '+SUPA_KEY}})
+  .then(function(r){if(!r.ok)throw 0;return r.json()}).then(function(rows){
+    var items=rows.map(function(x){return {n:x.id,q:x.body,a:x.answer}});
+    box.innerHTML=items.length?items.map(qcard).join(''):'<p class="soon">لسه مفيش أسئلة. اكتب أول سؤال.</p>';
+  }).catch(function(){box.innerHTML=QUESTIONS.length?QUESTIONS.map(qcard).join(''):'<p class="soon">تعذر تحميل الأسئلة، جرب تحديث الصفحة.</p>';});
 }
 function wireQuestions(){
   var qf=document.getElementById('qform');
   if(!qf)return;
+  loadFeed();
   qf.addEventListener('submit',function(ev){
     ev.preventDefault();
     var msg=document.getElementById('qmsg');
@@ -184,7 +193,7 @@ function wireQuestions(){
       headers:{'apikey':SUPA_KEY,'Authorization':'Bearer '+SUPA_KEY,'Content-Type':'application/json'},
       body:JSON.stringify({body:body})
     }).then(function(r){
-      if(r.ok){msg.textContent='وصلنا سؤالك ✅ هيتم الرد عليه هنا قريبًا';document.getElementById('qbody').value='';}
+      if(r.ok){msg.textContent='وصلنا سؤالك ✅ ظهر في المنتدى وهيتم الرد عليه قريبًا';document.getElementById('qbody').value='';loadFeed();}
       else{msg.textContent='حصلت مشكلة في الإرسال، جرب تاني';}
     }).catch(function(){msg.textContent='حصلت مشكلة في الإرسال، جرب تاني';});
   });
