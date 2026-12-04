@@ -89,7 +89,7 @@ var HAS_THEORY_SUMMARY = true;
 var MODULES = [
   {name:'NHP'},
   {name:GEN, to:'#/gen', d:'مادتين: هيستولوجي وبيوكيمستري'},
-  {name:'BMS'},
+  {name:'BMS', to:'#/bms', d:'مادتين: Parasitology وMicrobiology'},
   {name:'POD'}
 ];
 var VIDEOS = [
@@ -362,6 +362,10 @@ function render(){
     }
   }else if(r.indexOf('#/view/')===0){
     h='';openViewer(decodeURIComponent(r.slice(7)));
+  }else if(r==='#/bms'){
+    h=back('#/files','رجوع')+'<h2>BMS</h2><p class="meta">الموديول فيه مادتين: Parasitology وMicrobiology</p><div class="list">'+item(1,'Parasitology','','#/bms/parasitology')+item(2,'Microbiology','','#/bms/microbiology')+'</div>';
+  }else if(r==='#/bms/parasitology'||r==='#/bms/microbiology'){
+    h=back('#/bms','رجوع لـ BMS')+'<h2>'+(r==='#/bms/parasitology'?'Parasitology':'Microbiology')+'</h2><div class="list">'+item('','الملفات والفيديوهات','')+'</div>';
   }else if(r==='#/files'){
     h=back('#/','رجوع')+'<h2>تقارير الشرح والملفات</h2><div class="list">'+MODULES.map(function(m,i){return item(i+1,m.name,m.d,m.to)}).join('')+'</div>';
   }else{
