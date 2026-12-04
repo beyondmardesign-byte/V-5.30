@@ -129,6 +129,23 @@ var BIOCHEM_VIDEOS = [
   /* {n:1, title:'بيوكيمستري، الفيديو 1', dur:'', video:'videos/biochem1.mp4', contents:'محتوى الفيديو', file:null, fileLabel:'', fileSoon:''} */
 ];
 
+/* ===== بيوكيمستري: عملي الجينيتكس ===== */
+var BIO_PRAC_FILE = {path:'files/biochem-practical-genetics.pdf', label:'تحميل ملف عملي الجينيتكس (PDF، 36 صفحة)'};
+var BIO_PRAC_VIDEOS = [
+  {n:1, title:'عملي الجينيتكس، الفيديو 1: استخراج الـ DNA', dur:'19 دقيقة و26 ثانية', video:'', yt:null, pending:true,
+   contents:'خمس تقنيات والترتيب، وخطوات استخراج الـ DNA الأربعة، وحل أسئلة الملف من Q3 لـ Q39.', chapters:'chapters/g1.json', file:null, fileLabel:'', fileSoon:''},
+  {n:2, title:'عملي الجينيتكس، الفيديو 2: الـ Electrophoresis', dur:'18 دقيقة و29 ثانية', video:'', yt:null, pending:true,
+   contents:'الجهاز والمبدأ والـ ladder، وقراءة النتايج والـ gel، وحل أسئلة Q42 لـ Q76.', chapters:'chapters/g2.json', file:null, fileLabel:'', fileSoon:''},
+  {n:3, title:'عملي الجينيتكس، الفيديو 3: الـ Recombinant DNA', dur:'20 دقيقة و58 ثانية', video:'', yt:null, pending:true,
+   contents:'Donor وVector والـ plasmids، والـ restriction enzymes والـ ligase، وخطوات الـ cloning، وأسئلة Q79 لـ Q105.', chapters:'chapters/g3.json', file:null, fileLabel:'', fileSoon:''},
+  {n:4, title:'عملي الجينيتكس، الفيديو 4: الـ PCR', dur:'16 دقيقة', video:'', yt:null, pending:true,
+   contents:'مبدأ الـ PCR ومكوناته والخطوات الثلاث ودرجات الحرارة، واستخداماته، وأسئلة Q108 لـ Q131.', chapters:'chapters/g4.json', file:null, fileLabel:'', fileSoon:''},
+  {n:5, title:'عملي الجينيتكس، الفيديو 5: Blotting', dur:'14 دقيقة و42 ثانية', video:'', yt:null, pending:true,
+   contents:'Southern وNorthern وWestern والـ probes والمقارنة بينهم، وأسئلة Q133 لـ Q149.', chapters:'chapters/g5.json', file:null, fileLabel:'', fileSoon:''},
+  {n:6, title:'عملي الجينيتكس، الفيديو 6: مراجعة سريعة لكل الموديول', dur:'6 دقايق و51 ثانية', video:'', yt:null, pending:true,
+   contents:'مراجعة سريعة للخمس تقنيات كلها في فيديو واحد مع جدول واختبار في الآخر.', chapters:'chapters/g6.json', file:null, fileLabel:'', fileSoon:''}
+];
+
 /* ===== BMS: ميكروبيولوجي ===== */
 /* كل عنصر زي فيديوهات البيوكيمستري: {n, title, dur, contents, video, chapters, yt:'VIDEO_ID' (اختياري، نسخة يوتيوب جنب المشغل), file:null, fileLabel:'', fileSoon:''} */
 var MICRO = {
@@ -438,6 +455,8 @@ function render(){
     h=back('#/gen','رجوع لـ '+GEN)+'<h2>بيوكيمستري</h2>';
     if(BIOCHEM_FILE)h+='<section class="card"><h3>ملف البيوكيمستري الكامل</h3><p class="contents">ده المحتوى الكامل للبيوكيمستري في ملف واحد، 27 صفحة، جاهز للتحميل.</p><a class="dl" href="#/view/'+encodeURIComponent(BIOCHEM_FILE.path)+'">عرض الملف بملء الشاشة</a> <a class="dl" href="'+BIOCHEM_FILE.path+'" download>'+esc(BIOCHEM_FILE.label)+'</a></section>';
     h+=ready(BIOCHEM_VIDEOS).length?ready(BIOCHEM_VIDEOS).map(card).join(''):(BIOCHEM_FILE?'<section class="card"><h3>فيديوهات الشرح</h3><p class="soon">لسه بيتجهز وهينزل قريب</p></section>':'<div class="list">'+item('','بيوكيمستري','لسه بيتجهز وهينزل قريب')+'</div>');
+    h+='<section class="card"><h3>عملي الجينيتكس (Molecular Biology and Genetics)</h3><p class="contents">شرح العملي صفحة صفحة مع حل أسئلة الملف، 6 فيديوهات. الملف 36 صفحة.</p>'+(BIO_PRAC_FILE?'<a class="dl" href="#/view/'+encodeURIComponent(BIO_PRAC_FILE.path)+'">عرض الملف بملء الشاشة</a> <a class="dl" href="'+BIO_PRAC_FILE.path+'" download>'+esc(BIO_PRAC_FILE.label)+'</a>':'')+'</section>';
+    h+=ready(BIO_PRAC_VIDEOS).length?ready(BIO_PRAC_VIDEOS).map(card).join(''):'<div class="list">'+BIO_PRAC_VIDEOS.map(function(v){return item(v.n,v.title,'لسه بيتجهز وهينزل قريب')}).join('')+'</div>';
   }else if(r==='#/questions'){
     h=back('#/','رجوع')+'<h2>منتدى دفعة 63</h2>';
     h+='<section class="card"><h3>اكتب سؤالك أو أي موضوع</h3><form id="qform"><textarea class="qta" id="qbody" maxlength="2000" placeholder="اكتب سؤالك أو رسالتك هنا"></textarea><input class="hp" type="text" id="qhp" tabindex="-1" autocomplete="off" aria-hidden="true"><button class="qbtn" type="submit">إرسال</button><p class="qnote" id="qmsg">سؤالك وإجابته بيظهروا للجميع هنا في المنتدى. مفيش تسجيل ولا اسم مطلوب، فمتكتبش بياناتك الشخصية.</p></form></section>';

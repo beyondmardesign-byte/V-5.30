@@ -1,0 +1,46 @@
+{
+ "video": 3,
+ "label": "مش فاهم",
+ "chapters": [
+  {
+   "t": 0.0,
+   "mmss": "0:00",
+   "title": "مقدمة: Recombinant DNA"
+  },
+  {
+   "t": 152.0,
+   "mmss": "2:32",
+   "title": "Donor وVector والـ plasmids (Q79-Q86)"
+  },
+  {
+   "t": 435.0,
+   "mmss": "7:15",
+   "title": "Restriction enzymes والـ ligase والـ host (Q87-Q92)"
+  },
+  {
+   "t": 624.0,
+   "mmss": "10:24",
+   "title": "خطوات عمل الـ recombinant DNA وأهميتها (Q93-Q95)"
+  },
+  {
+   "t": 791.0,
+   "mmss": "13:11",
+   "title": "Cloning: EcoRI مقابل Hae II (Q96-Q97)"
+  },
+  {
+   "t": 944.0,
+   "mmss": "15:44",
+   "title": "الأسئلة المقالية (Q98-Q101)"
+  },
+  {
+   "t": 1054.0,
+   "mmss": "17:34",
+   "title": "أسئلة الرسومات (Q102-Q105)"
+  },
+  {
+   "t": 1201.0,
+   "mmss": "20:01",
+   "title": "Key terms"
+  }
+ ]
+}
