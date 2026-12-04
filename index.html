@@ -2048,14 +2048,18 @@ T.push(["pod","💊","داتا موديول POD","شرح · كتب · أسئلة
 ["tr","🌐","الترجمة","عربي ⇄ English",200],
 ["join","📢","انضم للقناة","قناة Data 63 على تليجرام",160]);
 const bt=(id,ic,t,s,hh)=>`<a class="tile" style="--h:${hh}" href="#${id}"><span class="e">${ic}</span><b>${t}</b><span>${s}</span></a>`;
-P.jad=()=>{const p2=n=>String(n).padStart(2,"0"),tp=(d,t)=>{let[h,m]=t.split(":").map(Number);if(h<7)h+=12;return new Date(d+"T"+p2(h)+":"+p2(m)+":00")},hm=d=>p2(d.getHours()>12?d.getHours()-12:d.getHours()||12)+":"+p2(d.getMinutes())+(d.getHours()>=12?" م":" ص");const g=grpGet(),now=new Date(),dn=["الأحد","الاثنين","الثلاثاء","الأربعاء","الخميس","الجمعة","السبت"];
- const row=(x,k)=>{const at=tp(x[0],x[1]);return {at,h:`<div class="row"><span class="t">${hm(at)}</span><div><b>${E(x[3])}</b>${S[x[2]]?`<span class="tag ${S[x[2]][1]}">${E(S[x[2]][0])}</span>`:""}<div class="mu">${dn[at.getDay()]} ${x[0].split("-").reverse().join("/")}${x[4]?" · "+E(x[4]):""}</div></div></div>`}};
- const lec=L.map(x=>row(x)).filter(r=>r.at>=now-36e5).sort((a,b)=>a.at-b.at),sec=g?PR.filter(x=>x[5]===g).map(x=>row(x)).filter(r=>r.at>=now-36e5).sort((a,b)=>a.at-b.at):[];
+P.jad=()=>{const p2=n=>String(n).padStart(2,"0"),tp=(d,t)=>{let[h,m]=t.split(":").map(Number);if(h<7)h+=12;return new Date(d+"T"+p2(h)+":"+p2(m)+":00")},hm=d=>p2(d.getHours()>12?d.getHours()-12:d.getHours()||12)+":"+p2(d.getMinutes())+(d.getHours()>=12?" م":" ص");const g=grpGet(),dn=["الأحد","الاثنين","الثلاثاء","الأربعاء","الخميس","الجمعة","السبت"];
+ const cairo=o=>{const d=new Date(Date.now()+o*864e5);return new Intl.DateTimeFormat("en-CA",{timeZone:"Africa/Cairo",year:"numeric",month:"2-digit",day:"2-digit"}).format(d)},T0=cairo(0),T1=cairo(1);
+ const row=(x,k)=>{const at=tp(x[0],x[1]);return {d:x[0],at,h:`<div class="row"><span class="t">${hm(at)}</span><div><b>${E(x[3])}</b>${S[x[2]]?`<span class="tag ${S[x[2]][1]}">${E(S[x[2]][0])}</span>`:""}<span class="tag">${k==="sec"?"🔬 سكشن":"🎓 محاضرة"}</span><div class="mu">${dn[at.getDay()]} ${x[0].split("-").reverse().join("/")}${x[4]?" · "+E(x[4]):""}</div></div></div>`}};
+ /* محاضرة ممكن يبقى لها حقل سادس: جروب أو حرف (فرعي لجروب معين). بدونه تبقى لكل الدفعة */
+ const all=[...L.filter(x=>!x[5]||!g||x[5]===g).map(x=>row(x,"lec")),...(g?PR.filter(x=>x[5]===g).map(x=>row(x,"sec")):[])].sort((a,b)=>a.at-b.at);
+ const day=d=>all.filter(r=>r.d===d),blk=(t,d)=>{const r=day(d);return `<h2>${t}</h2><div class="card">${r.map(x=>x.h).join("")||'<div class="mu">مفيش حاجة '+(t.includes("النهارده")?"النهارده":"بكرة")+'.</div>'}</div>`};
+ const later=all.filter(r=>r.d>T1),days=[...new Set(later.map(r=>r.d))];
  app.innerHTML=PH("🗓️","الجداول","موديول POD · الأسابيع 12 إلى 15")+
- `<div class="cdc" id="mysch" style="border-color:var(--g)"><div class="cdt" style="color:var(--g)">👤 جدولي الشخصي</div><div class="mu">اختار جروبك وهيظهر لك جدولك أنت بس</div>${GC(g)}${g?`<h2>📚 محاضراتي</h2><div class="card">${lec.map(r=>r.h).join("")||'<div class="mu">لا توجد محاضرات قادمة.</div>'}</div><h2>🔬 سكاشني · جروب ${g}</h2><div class="card">${sec.map(r=>r.h).join("")||'<div class="mu">لا توجد سكاشن قادمة.</div>'}</div>`:""}</div>
+ `<div class="cdc" id="mysch" style="border-color:var(--g)"><div class="cdt" style="color:var(--g)">👤 جدولي الشخصي</div><div class="mu">اختار جروبك وهيظهر لك جدولك أنت بس</div>${GC(g)}${g?blk("☀️ النهارده",T0)+blk("🌙 بكرة",T1)+`<h2>📆 الأيام الجاية · جروب ${g}</h2>`+(days.map(d=>{const at=new Date(d+"T12:00:00");return `<div class="mu" style="margin:10px 4px 4px;font-weight:700">${dn[at.getDay()]} ${d.split("-").reverse().join("/")}</div><div class="card">${later.filter(r=>r.d===d).map(r=>r.h).join("")}</div>`}).join("")||'<div class="card"><div class="mu">لا توجد أيام قادمة.</div></div>'):""}</div>
   <a class="bigbtn bb1" href="#sched"><b>📅 جداول المحاضرات</b><span>فارماكولوجي · باثولوجي · جيناتكس — من ملف الكلية</span></a>
   <a class="bigbtn bb2" href="#prac"><b>🔬 جداول السكاشن</b><span>عملي وتوتوريال · جروبات A إلى E — من ملف الكلية</span></a>
-  <div class="note">المحاضرات مشتركة لكل الدفعة. السكاشن حسب جروبك — اختار جروبك من صفحة السكاشن.</div>`};
+  <div class="note">المحاضرات مشتركة لكل الدفعة. السكاشن حسب جروبك، واختيارك بيتحفظ على جهازك.</div>`};
 P.abms=()=>{app.innerHTML=PH("🦠","أرشيف BMS","موديول Biomedical Sciences")+`<div class="tiles">`
  +bt("qbm","🦠","بنك أسئلة Microbiology","500 سؤال",152)+bt("qbp","🪱","بنك أسئلة Parasitology","500 سؤال",35)
  +bt("micro","🦠","Microbiology","شرح، كتب، أسئلة، مراجعة",145)+bt("para","🪱","Parasitology","شرح، كتب، أسئلة، مراجعة",35)
