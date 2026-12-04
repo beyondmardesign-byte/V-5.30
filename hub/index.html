@@ -74,13 +74,13 @@ textarea.qta{width:100%;min-height:110px;border:1px solid var(--line);border-rad
 <footer>Data 63 Team</footer>
 <script>
 /* ===== الإعدادات ===== */
-var GEN = 'CMBPGM';
+var GEN = 'جينيتكس';
 // لما تضيف ملف الملخص: حط الملف في files/theory-summary.pdf وغيّر القيمة دي لـ true
 var HAS_THEORY_SUMMARY = true;
 
 var MODULES = [
   {name:'NHP'},
-  {name:GEN, to:'#/gen', d:'Histology & Biochemistry'},
+  {name:GEN, to:'#/gen', d:'مادتين: هيستولوجي وبيوكيمستري'},
   {name:'BMS'},
   {name:'POD'}
 ];
@@ -201,7 +201,7 @@ function wireQuestions(){
 function render(){
   var r=location.hash||'#/',h;
   if(r==='#/gen'){
-    h=back('#/files','رجوع')+'<h2>'+esc(GEN)+'</h2><div class="list">'+item(1,'هيستولوجي','الهيستولوجي بالكامل: نظري وعملي','#/gen/histology')+item(2,'بيوكيمستري',(BIOCHEM_VIDEOS.length||BIOCHEM_FILE)?'شرح وملفات':'','#/gen/biochem')+'</div>';
+    h=back('#/files','رجوع')+'<h2>'+esc(GEN)+'</h2><p class="meta">الموديول فيه مادتين: هيستولوجي وبيوكيمستري</p><div class="list">'+item(1,'هيستولوجي','الهيستولوجي بالكامل: نظري وعملي','#/gen/histology')+item(2,'بيوكيمستري',(BIOCHEM_VIDEOS.length||BIOCHEM_FILE)?'شرح وملفات':'','#/gen/biochem')+'</div>';
   }else if(r==='#/gen/histology'){
     h=back('#/gen','رجوع لـ '+GEN)+'<h2>هيستولوجي</h2><div class="list">'+item(1,'المحاضرة 1','الهيستولوجي بالكامل: نظري وعملي. فيديوهين نظري وفيديو عملي، ومعاهم الملفات','#/gen/histology/1')+'</div>';
   }else if(r==='#/gen/histology/1'){
