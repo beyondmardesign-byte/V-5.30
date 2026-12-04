@@ -2077,8 +2077,20 @@ const h7=P.home;
 P.home=()=>{h7();const hd=app.querySelector(".hero");if(!hd)return;
  hd.insertAdjacentHTML("afterend",
  `
+  <style id="hubb-css">.hubb{display:flex;align-items:center;gap:14px;margin:0 0 12px;padding:16px 18px;border-radius:22px;background:linear-gradient(135deg,var(--h1),var(--h2));color:#fff!important;text-decoration:none;box-shadow:0 10px 24px rgba(15,23,42,.14);font-family:var(--hf);direction:rtl;-webkit-tap-highlight-color:transparent;transition:transform .18s ease}.hubb:active{transform:scale(.98)}.hubb i{font-style:normal;width:48px;height:48px;border-radius:15px;display:grid;place-items:center;font-size:26px;background:rgba(255,255,255,.2);flex:none}.hubb b{flex:1;font-size:18px;font-weight:800;line-height:1.4}.hubb em{font-style:normal;font-size:22px;opacity:.85}</style>
+  <a class="hubb" id="hubb-rec" href="/hub/#/recordings"><i>🎧</i><b>المحاضرات المسجلة</b><em>‹</em></a>
+  <a class="hubb" id="hubb-files" href="/hub/"><i>📑</i><b>تقارير الشرح والملفات</b><em>‹</em></a>
+  <a class="hubb" id="hubb-forum" href="/hub/#/questions"><i>💬</i><b>منتدى دفعة 63</b><em>‹</em></a>
   <div class="podbtn v21ic" id="podbtn-t"><a href="#pod" aria-label="POD"><span>💊</span></a><a href="#arch" aria-label="الامتحانات"><span>📚</span></a><a href="#qbankall" aria-label="بنك الأسئلة"><span>🏦</span></a></div>`);
  };
+/* ---------- hub entries in sections menu ---------- */
+const moreH=P.more;
+P.more=()=>{moreH();const t=app.querySelector(".tiles");if(!t||t.querySelector("[data-hubt]"))return;
+ t.insertAdjacentHTML("afterbegin",
+  '<a class="tile" data-hubt="1" style="--h:120" href="/hub/#/recordings"><span class="e">🎧</span><b>المحاضرات المسجلة</b><span>تسجيل المحاضرة + تلخيصها صوتيًا</span></a>'
+ +'<a class="tile" data-hubt="1" style="--h:120" href="/hub/"><span class="e">📑</span><b>تقارير الشرح والملفات</b><span>فيديوهات الشرح · الملخصات · الملفات</span></a>'
+ +'<a class="tile" data-hubt="1" style="--h:120" href="/hub/#/questions"><span class="e">💬</span><b>منتدى دفعة 63</b><span>اسأل واكتب رسالتك</span></a>');
+};
 /* ---------- watermark ---------- */
 const wm=document.createElement("img");wm.id="wm";wm.alt="";
 document.body.insertBefore(wm,document.body.children[1]||null);
