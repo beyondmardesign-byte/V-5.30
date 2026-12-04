@@ -1,0 +1,45 @@
+{
+ "label": "مش فاهم",
+ "chapters": [
+  {
+   "t": 0.0,
+   "mmss": "0:00",
+   "title": "Intro"
+  },
+  {
+   "t": 6.84,
+   "mmss": "0:06",
+   "title": "Opening and topics"
+  },
+  {
+   "t": 74.54,
+   "mmss": "1:14",
+   "title": "Extrachromosomal DNA: plasmids, transposons, phage"
+  },
+  {
+   "t": 336.96,
+   "mmss": "5:36",
+   "title": "Phage cycles: lytic vs lysogenic"
+  },
+  {
+   "t": 452.06,
+   "mmss": "7:32",
+   "title": "Variation: phenotypic vs genotypic"
+  },
+  {
+   "t": 549.78,
+   "mmss": "9:09",
+   "title": "Gene transfer"
+  },
+  {
+   "t": 763.84,
+   "mmss": "12:43",
+   "title": "Mutation types"
+  },
+  {
+   "t": 838.26,
+   "mmss": "13:58",
+   "title": "Closing"
+  }
+ ]
+}
