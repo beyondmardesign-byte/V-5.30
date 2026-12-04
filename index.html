@@ -2053,10 +2053,10 @@ P.jad=()=>{const p2=n=>String(n).padStart(2,"0"),tp=(d,t)=>{let[h,m]=t.split(":"
  const row=(x,k)=>{const at=tp(x[0],x[1]);return {d:x[0],at,h:`<div class="row"><span class="t">${hm(at)}</span><div><b>${E(x[3])}</b>${S[x[2]]?`<span class="tag ${S[x[2]][1]}">${E(S[x[2]][0])}</span>`:""}<span class="tag">${k==="sec"?"🔬 سكشن":"🎓 محاضرة"}</span><div class="mu">${dn[at.getDay()]} ${x[0].split("-").reverse().join("/")}${x[4]?" · "+E(x[4]):""}</div></div></div>`}};
  /* محاضرة ممكن يبقى لها حقل سادس: جروب أو حرف (فرعي لجروب معين). بدونه تبقى لكل الدفعة */
  const all=[...L.filter(x=>!x[5]||!g||x[5]===g).map(x=>row(x,"lec")),...(g?PR.filter(x=>x[5]===g).map(x=>row(x,"sec")):[])].sort((a,b)=>a.at-b.at);
- const day=d=>all.filter(r=>r.d===d),blk=(t,d)=>{const r=day(d);return `<h2>${t}</h2><div class="card">${r.map(x=>x.h).join("")||'<div class="mu">مفيش حاجة '+(t.includes("النهارده")?"النهارده":"بكرة")+'.</div>'}</div>`};
- const later=all.filter(r=>r.d>T1),days=[...new Set(later.map(r=>r.d))];
+ const day=d=>all.filter(r=>r.d===d),blk=(t,d)=>{const r=day(d);return `<h2>${t}</h2><div class="card">${r.map(x=>x.h).join("")||'<div class="mu">مفيش محاضرات.</div>'}</div>`};
+ 
  app.innerHTML=PH("🗓️","الجداول","موديول POD · الأسابيع 12 إلى 15")+
- `<div class="cdc" id="mysch" style="border-color:var(--g)"><div class="cdt" style="color:var(--g)">👤 جدولي الشخصي</div><div class="mu">اختار جروبك وهيظهر لك جدولك أنت بس</div>${GC(g)}${g?blk("☀️ النهارده",T0)+blk("🌙 بكرة",T1)+`<h2>📆 الأيام الجاية · جروب ${g}</h2>`+(days.map(d=>{const at=new Date(d+"T12:00:00");return `<div class="mu" style="margin:10px 4px 4px;font-weight:700">${dn[at.getDay()]} ${d.split("-").reverse().join("/")}</div><div class="card">${later.filter(r=>r.d===d).map(r=>r.h).join("")}</div>`}).join("")||'<div class="card"><div class="mu">لا توجد أيام قادمة.</div></div>'):""}</div>
+ `<div class="cdc" id="mysch" style="border-color:var(--g)"><div class="cdt" style="color:var(--g)">👤 جدولي الشخصي</div><div class="mu">اختار جروبك وهيظهر لك جدولك أنت بس</div>${GC(g)}${g?blk("☀️ النهارده",T0)+blk("🌙 بكرة",T1):""}</div>
   <a class="bigbtn bb1" href="#sched"><b>📅 جداول المحاضرات</b><span>فارماكولوجي · باثولوجي · جيناتكس — من ملف الكلية</span></a>
   <a class="bigbtn bb2" href="#prac"><b>🔬 جداول السكاشن</b><span>عملي وتوتوريال · جروبات A إلى E — من ملف الكلية</span></a>
   <div class="note">المحاضرات مشتركة لكل الدفعة. السكاشن حسب جروبك، واختيارك بيتحفظ على جهازك.</div>`};
