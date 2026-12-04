@@ -104,6 +104,10 @@ var VIDEOS = [
    contents:'شرح صور العملي صفحة صفحة: خطوات قراءة الـ Karyotype، الكاريوتايب الطبيعي، Barr body وFISH، الـ Trisomies، Klinefelter وTurner، الـ Deletions، الـ Ring، وجدول التعريف السريع.',
    file:'files/practical.pdf', fileLabel:'تحميل ملف العملي (PDF)', fileSoon:''}
 ];
+var HIST_REVIEW = [
+  {n:1, title:'مراجعة الهيستولوجي — نظري + عملي (٢٧ دقيقة)', dur:'27 دقيقة و11 ثانية', video:'https://github.com/data63-hub-team/data63-hub/releases/download/media/histology-review.mp4',
+   contents:'مراجعة سريعة للهيستولوجي كله: النظري والعملي في فيديو واحد.', file:null, fileLabel:'', fileSoon:''}
+];
 var SPEEDS = [0.1,0.25,0.5,0.75,1,1.25,1.5,1.75,2,3,4];
 
 /* ===== بيوكيمستري ===== */
@@ -344,9 +348,11 @@ function render(){
   if(r==='#/gen'){
     h=back('#/files','رجوع')+'<h2>'+esc(GEN)+'</h2><p class="meta">الموديول فيه مادتين: هيستولوجي وبيوكيمستري</p><div class="list">'+item(1,'هيستولوجي','الهيستولوجي بالكامل: نظري وعملي','#/gen/histology')+item(2,'بيوكيمستري',(BIOCHEM_VIDEOS.length||BIOCHEM_FILE)?'شرح وملفات':'','#/gen/biochem')+'</div>';
   }else if(r==='#/gen/histology'){
-    h=back('#/gen','رجوع لـ '+GEN)+'<h2>هيستولوجي</h2><div class="list">'+item(1,'المحاضرة 1','الهيستولوجي بالكامل: نظري وعملي. فيديوهين نظري وفيديو عملي، ومعاهم الملفات','#/gen/histology/1')+'</div>';
+    h=back('#/gen','رجوع لـ '+GEN)+'<h2>هيستولوجي</h2><div class="list">'+item(1,'المحاضرة 1','الهيستولوجي بالكامل: نظري وعملي. فيديوهين نظري وفيديو عملي، ومعاهم الملفات','#/gen/histology/1')+item(2,'مراجعة الهيستولوجي','نظري + عملي، فيديو واحد 27 دقيقة','#/gen/histology/review')+'</div>';
   }else if(r==='#/gen/histology/1'){
     h=back('#/gen/histology','رجوع لهيستولوجي')+'<h2>المحاضرة 1</h2><p class="meta">ده الهيستولوجي بالكامل: نظري وعملي.</p>'+VIDEOS.map(card).join('');
+  }else if(r==='#/gen/histology/review'){
+    h=back('#/gen/histology','رجوع لهيستولوجي')+'<h2>مراجعة الهيستولوجي</h2><p class="meta">نظري + عملي</p>'+HIST_REVIEW.map(card).join('');
   }else if(r==='#/gen/biochem'){
     h=back('#/gen','رجوع لـ '+GEN)+'<h2>بيوكيمستري</h2>';
     if(BIOCHEM_FILE)h+='<section class="card"><h3>ملف البيوكيمستري الكامل</h3><p class="contents">ده المحتوى الكامل للبيوكيمستري في ملف واحد، 27 صفحة، جاهز للتحميل.</p><a class="dl" href="#/view/'+encodeURIComponent(BIOCHEM_FILE.path)+'">عرض الملف بملء الشاشة</a> <a class="dl" href="'+BIOCHEM_FILE.path+'" download>'+esc(BIOCHEM_FILE.label)+'</a></section>';
