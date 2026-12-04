@@ -101,7 +101,7 @@ var SPEEDS = [0.1,0.25,0.5,0.75,1,1.25,1.5,1.75,2,3,4];
 /* لما توصل الملفات: حط الملف في files/ والفيديوهات في videos/ وزوّد عناصر هنا */
 var BIOCHEM_FILE = null; /* {path:'files/biochem.pdf', label:'تحميل ملف البيوكيمستري الكامل (PDF)'} */ /* مثال: {path:'files/biochem.pdf', label:'تحميل ملف البيوكيمستري (PDF)'} */
 var BIOCHEM_VIDEOS = [
-  /* {n:1, title:'بيوكيمستري، الفيديو 1', dur:'', video:'videos/biochem1.mp4', contents:'محتوى الفيديو', file:null, fileLabel:'', fileSoon:''} */
+  /* يوتيوب: {n:1, title:'..', dur:'..', contents:'..', yt:'VIDEO_ID'}  |  ملف: {n:1, title:'بيوكيمستري، الفيديو 1', dur:'', video:'videos/biochem1.mp4', contents:'محتوى الفيديو', file:null, fileLabel:'', fileSoon:''} */
 ];
 
 /* ===== تسجيلات المحاضرات ===== */
@@ -140,6 +140,14 @@ function card(v){
   h+='<div class="speed"><span class="lbl">Speed</span><button type="button" data-d="-0.1" aria-label="أبطأ">-</button><input type="range" min="0.1" max="4" step="0.05" value="1" aria-label="Playback speed"><button type="button" data-d="0.1" aria-label="أسرع">+</button><strong>1x</strong></div>';
   h+='<div class="chips">'+SPEEDS.map(function(s){return '<button type="button" data-s="'+s+'"'+(s===1?' class="on"':'')+'>'+s+'x</button>'}).join('')+'</div></div>';
   h+=v.file?'<a class="dl" href="'+v.file+'" download>'+esc(v.fileLabel)+'</a>':'<p class="soon">'+esc(v.fileSoon)+'</p>';
+  return h+'</section>';
+}
+function ytcard(v){
+  var id=String(v.yt).replace(/[^A-Za-z0-9_-]/g,'');
+  var h='<section class="card"><div class="num">'+v.n+'</div><h3>'+esc(v.title)+'</h3>';
+  if(v.dur)h+='<p class="dur">'+esc(v.dur)+'</p>';
+  if(v.contents)h+='<p class="contents">'+esc(v.contents)+'</p>';
+  h+='<div style="position:relative;width:100%;aspect-ratio:16/9;margin-top:8px"><iframe src="https://www.youtube-nocookie.com/embed/'+id+'?rel=0" title="'+esc(v.title)+'" loading="lazy" style="position:absolute;inset:0;width:100%;height:100%;border:0;border-radius:10px" allow="accelerometer; encrypted-media; picture-in-picture" allowfullscreen></iframe></div>';
   return h+'</section>';
 }
 function wire(){
@@ -209,7 +217,7 @@ function render(){
   }else if(r==='#/gen/biochem'){
     h=back('#/gen','رجوع لـ '+GEN)+'<h2>بيوكيمستري</h2>';
     if(BIOCHEM_FILE)h+='<section class="card"><h3>ملف البيوكيمستري الكامل</h3><p class="contents">ده المحتوى الكامل للبيوكيمستري في ملف واحد، 27 صفحة، جاهز للتحميل.</p><a class="dl" href="'+BIOCHEM_FILE.path+'" download>'+esc(BIOCHEM_FILE.label)+'</a></section>';
-    h+=BIOCHEM_VIDEOS.length?BIOCHEM_VIDEOS.map(card).join(''):(BIOCHEM_FILE?'<section class="card"><h3>فيديوهات الشرح</h3><p class="soon">لسه بيتجهز وهينزل قريب</p></section>':'<div class="list">'+item('','بيوكيمستري','لسه بيتجهز وهينزل قريب')+'</div>');
+    h+=BIOCHEM_VIDEOS.length?BIOCHEM_VIDEOS.map(function(v){return v.yt?ytcard(v):card(v)}).join(''):(BIOCHEM_FILE?'<section class="card"><h3>فيديوهات الشرح</h3><p class="soon">لسه بيتجهز وهينزل قريب</p></section>':'<div class="list">'+item('','بيوكيمستري','لسه بيتجهز وهينزل قريب')+'</div>');
   }else if(r==='#/questions'){
     h=back('#/','رجوع')+'<h2>منتدى دفعة 63</h2>';
     h+='<section class="card"><h3>اكتب سؤالك أو أي موضوع</h3><form id="qform"><textarea class="qta" id="qbody" maxlength="2000" placeholder="اكتب سؤالك أو رسالتك هنا"></textarea><input class="hp" type="text" id="qhp" tabindex="-1" autocomplete="off" aria-hidden="true"><button class="qbtn" type="submit">إرسال</button><p class="qnote" id="qmsg">سؤالك وإجابته بيظهروا للجميع هنا في المنتدى. مفيش تسجيل ولا اسم مطلوب، فمتكتبش بياناتك الشخصية.</p></form></section>';
