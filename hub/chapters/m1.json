@@ -1,0 +1,50 @@
+{
+ "label": "مش فاهم",
+ "chapters": [
+  {
+   "t": 0.0,
+   "mmss": "0:00",
+   "title": "Intro"
+  },
+  {
+   "t": 6.84,
+   "mmss": "0:06",
+   "title": "Opening and contents"
+  },
+  {
+   "t": 63.4,
+   "mmss": "1:03",
+   "title": "Topics and the four boxes"
+  },
+  {
+   "t": 135.52,
+   "mmss": "2:15",
+   "title": "Prokaryotes vs eukaryotes"
+  },
+  {
+   "t": 376.7,
+   "mmss": "6:16",
+   "title": "Shape and arrangement"
+  },
+  {
+   "t": 491.3,
+   "mmss": "8:11",
+   "title": "Gram stain exceptions"
+  },
+  {
+   "t": 693.7,
+   "mmss": "11:33",
+   "title": "Cell envelope Gram+ve vs Gram-ve"
+  },
+  {
+   "t": 891.48,
+   "mmss": "14:51",
+   "title": "Cell wall: DEF, FUN, EX"
+  },
+  {
+   "t": 968.82,
+   "mmss": "16:08",
+   "title": "Closing"
+  }
+ ]
+}
