@@ -1,0 +1,116 @@
+{
+ "video": 2,
+ "label": "مش فاهمه",
+ "chapters": [
+  {
+   "t": 0.0,
+   "mmss": "00:00",
+   "title": "مقدمة: اللي خلصناه واللي جاي"
+  },
+  {
+   "t": 72.6,
+   "mmss": "01:12",
+   "title": "الـ mitochondrial DNA"
+  },
+  {
+   "t": 119.53,
+   "mmss": "01:59",
+   "title": "denaturation و annealing و hybridization و Tm"
+  },
+  {
+   "t": 286.02,
+   "mmss": "04:46",
+   "title": "الكروموسومات وتنظيم الـ DNA"
+  },
+  {
+   "t": 366.44,
+   "mmss": "06:06",
+   "title": "الـ nucleosome والـ histones"
+  },
+  {
+   "t": 495.03,
+   "mmss": "08:15",
+   "title": "Genome و gene"
+  },
+  {
+   "t": 549.67,
+   "mmss": "09:09",
+   "title": "Alleles ومصطلحات وراثية"
+  },
+  {
+   "t": 601.44,
+   "mmss": "10:01",
+   "title": "تركيب الـ RNA"
+  },
+  {
+   "t": 659.58,
+   "mmss": "10:59",
+   "title": "tRNA و rRNA"
+  },
+  {
+   "t": 722.14,
+   "mmss": "12:02",
+   "title": "الـ nucleases"
+  },
+  {
+   "t": 765.37,
+   "mmss": "12:45",
+   "title": "DNA replication"
+  },
+  {
+   "t": 823.61,
+   "mmss": "13:43",
+   "title": "الـ replication fork"
+  },
+  {
+   "t": 895.35,
+   "mmss": "14:55",
+   "title": "فصل الشريطين والبروتينات"
+  },
+  {
+   "t": 968.93,
+   "mmss": "16:08",
+   "title": "خطوات التضاعف"
+  },
+  {
+   "t": 1003.2,
+   "mmss": "16:43",
+   "title": "الـ RNA primers وإزالتها"
+  },
+  {
+   "t": 1159.12,
+   "mmss": "19:19",
+   "title": "إنزيمات التضاعف و pol II و pol III"
+  },
+  {
+   "t": 1278.27,
+   "mmss": "21:18",
+   "title": "reverse transcriptase"
+  },
+  {
+   "t": 1354.66,
+   "mmss": "22:34",
+   "title": "DNA repair"
+  },
+  {
+   "t": 1410.17,
+   "mmss": "23:30",
+   "title": "جدول الأخطاء والتصليح"
+  },
+  {
+   "t": 1511.39,
+   "mmss": "25:11",
+   "title": "exam focus: thymine dimer"
+  },
+  {
+   "t": 1551.53,
+   "mmss": "25:51",
+   "title": "تنظيم تصنيع الـ DNA والـ cell cycle"
+  },
+  {
+   "t": 1613.11,
+   "mmss": "26:53",
+   "title": "مراجعة ختامية"
+  }
+ ]
+}
