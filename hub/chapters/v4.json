@@ -1,0 +1,191 @@
+{
+ "video": 4,
+ "label": "مش فاهم",
+ "chapters": [
+  {
+   "t": 3.0,
+   "mmss": "0:03",
+   "title": "Page 20: Regulation of prokaryotic genes, the lac operon, in simple words"
+  },
+  {
+   "t": 61.0,
+   "mmss": "1:01",
+   "title": "Page 20: the lac operon gene drawing and the components table"
+  },
+  {
+   "t": 120.0,
+   "mmss": "2:00",
+   "title": "Page 20: Repression and Induction tables"
+  },
+  {
+   "t": 168.0,
+   "mmss": "2:48",
+   "title": "Page 20: Glucose and lactose table"
+  },
+  {
+   "t": 225.0,
+   "mmss": "3:45",
+   "title": "Page 20: Exam focus on lac operon"
+  },
+  {
+   "t": 252.0,
+   "mmss": "4:12",
+   "title": "Page 21: 24. Regulation of eukaryotic genes, table of levels"
+  },
+  {
+   "t": 318.0,
+   "mmss": "5:18",
+   "title": "Page 21: Transcription, post-transcriptional and translation levels"
+  },
+  {
+   "t": 376.0,
+   "mmss": "6:16",
+   "title": "Page 21: enhancer drawing, DNA loops"
+  },
+  {
+   "t": 410.0,
+   "mmss": "6:50",
+   "title": "Page 21: Gene expression map"
+  },
+  {
+   "t": 451.0,
+   "mmss": "7:31",
+   "title": "Page 21: 25. Recombinant DNA technology, in simple words and terms table"
+  },
+  {
+   "t": 501.0,
+   "mmss": "8:21",
+   "title": "Page 22: insulin gene example and requirements for preparing chimeric DNA"
+  },
+  {
+   "t": 554.0,
+   "mmss": "9:14",
+   "title": "Page 22: Cloning vectors table (plasmids, phages, cosmids)"
+  },
+  {
+   "t": 599.0,
+   "mmss": "9:59",
+   "title": "Page 22: Restriction endonucleases table"
+  },
+  {
+   "t": 646.0,
+   "mmss": "10:46",
+   "title": "Page 22: Preparing and cloning the chimeric DNA, 5 steps"
+  },
+  {
+   "t": 697.0,
+   "mmss": "11:37",
+   "title": "Page 22: Blunt-end method, Importance, and 26. PCR in simple words"
+  },
+  {
+   "t": 755.0,
+   "mmss": "12:35",
+   "title": "Page 23: PCR requirements and the 3 steps"
+  },
+  {
+   "t": 813.0,
+   "mmss": "13:33",
+   "title": "Page 23: PCR drawing doubling, and the Cycles box"
+  },
+  {
+   "t": 859.0,
+   "mmss": "14:19",
+   "title": "Page 23: Uses of PCR and the Exam focus"
+  },
+  {
+   "t": 916.0,
+   "mmss": "15:16",
+   "title": "Page 23: Libraries, genomic library and cDNA library"
+  },
+  {
+   "t": 971.0,
+   "mmss": "16:11",
+   "title": "Page 23: 27. Blotting techniques, in simple words and the table"
+  },
+  {
+   "t": 1028.0,
+   "mmss": "17:08",
+   "title": "Page 24: Blotting steps, 5 steps"
+  },
+  {
+   "t": 1074.0,
+   "mmss": "17:54",
+   "title": "Page 24: Probe table and Uses of blotting"
+  },
+  {
+   "t": 1113.0,
+   "mmss": "18:33",
+   "title": "Page 24: In-situ hybridization and FISH, 4 circles and table"
+  },
+  {
+   "t": 1180.0,
+   "mmss": "19:40",
+   "title": "Page 24: Exam focus on blotting and FISH"
+  },
+  {
+   "t": 1205.0,
+   "mmss": "20:05",
+   "title": "Page 24: 28. DNA sequencing, in simple words and the Sanger steps"
+  },
+  {
+   "t": 1256.0,
+   "mmss": "20:56",
+   "title": "Page 25: Sanger gel drawing and Dideoxynucleotides box"
+  },
+  {
+   "t": 1326.0,
+   "mmss": "22:06",
+   "title": "Page 25: Summary of molecular biology techniques"
+  },
+  {
+   "t": 1374.0,
+   "mmss": "22:54",
+   "title": "Page 25: Biochemical importance of recombinant DNA technology table"
+  },
+  {
+   "t": 1451.0,
+   "mmss": "24:11",
+   "title": "Page 25: 29. Polymorphism and RFLP drawing"
+  },
+  {
+   "t": 1491.0,
+   "mmss": "24:51",
+   "title": "Page 26: RFLP box"
+  },
+  {
+   "t": 1513.0,
+   "mmss": "25:13",
+   "title": "Page 26: VNTR and DNA fingerprinting, Exam focus"
+  },
+  {
+   "t": 1571.0,
+   "mmss": "26:11",
+   "title": "Page 26: Human Genome Project, timeline and goals and benefits"
+  },
+  {
+   "t": 1623.0,
+   "mmss": "27:03",
+   "title": "Page 26: HGP findings table"
+  },
+  {
+   "t": 1711.0,
+   "mmss": "28:31",
+   "title": "Page 27: Molecular biology tools mind map"
+  },
+  {
+   "t": 1752.0,
+   "mmss": "29:12",
+   "title": "Page 27: The whole module in one flow"
+  },
+  {
+   "t": 1792.0,
+   "mmss": "29:52",
+   "title": "Page 27: Numbers worth memorising table"
+  },
+  {
+   "t": 1854.0,
+   "mmss": "30:54",
+   "title": "Page 27: Final word"
+  }
+ ]
+}
