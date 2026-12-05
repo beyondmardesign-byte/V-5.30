@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Data 63 Hub</title>
-<meta http-equiv="cache-control" content="no-store"><meta name="d63build" content="20261205o">
+<meta http-equiv="cache-control" content="no-store"><meta name="d63build" content="20261205p">
 <link rel="icon" type="image/png" href="assets/favicon.png?v=20261205a">
 <style>
 :root{--ink:#1f2a2b;--ink2:#5a6566;--line:#e3e8e8;--teal:#0f5f61;--bg:#f4f7f7;--card:#fff}
@@ -95,6 +95,9 @@ textarea.qta{width:100%;min-height:110px;border:1px solid var(--line);border-rad
 .qa .atts{margin-top:10px;display:flex;flex-direction:column;gap:8px}
 .qa .atts img{max-width:100%;border-radius:10px;display:block}
 .qa .atts audio,.qa .atts video{width:100%;border-radius:10px}
+.qa .qown{display:flex;gap:8px;margin-top:8px}
+.qa .qown button{min-height:40px;padding:0 14px;border:1px solid var(--line);background:#fff;border-radius:10px;font:inherit;color:var(--teal);font-weight:700;cursor:pointer}
+.qa .qown button[data-del]{color:#b3261e;border-color:#e6b8b4}
 .qa .atts a.filelink{display:inline-block;padding:10px 12px;border:1px solid var(--line);border-radius:10px;color:var(--teal);font-weight:700;text-decoration:none}
 #qbody{white-space:pre-wrap;overflow-wrap:anywhere}
 .qa .q{white-space:pre-wrap}
@@ -450,7 +453,7 @@ function qclamp(box){
 }
 
 /* ===== مرفقات السؤال ===== */
-var ATT_LIMITS={image:8*1024*1024,audio:15*1024*1024,video:25*1024*1024,file:20*1024*1024};
+var ATT_LIMITS={image:31457280,audio:31457280,video:31457280,file:31457280};
 var ATT_MIME={'image/jpeg':'image','image/png':'image','image/webp':'image','image/gif':'image',
  'audio/ogg':'audio','audio/mpeg':'audio','audio/mp4':'audio','audio/wav':'audio','audio/webm':'audio','audio/x-m4a':'audio',
  'video/mp4':'video','video/webm':'video','video/quicktime':'video',
@@ -503,12 +506,48 @@ function splitAtt(body){
   var t=body.slice(0,i),j=body.slice(i+7);
   try{return {text:t,atts:JSON.parse(j)||[]}}catch(e){return {text:t,atts:[]}}
 }
+
+var OWN_KEY='d63q_own';
+function ownMap(){try{return JSON.parse(localStorage.getItem(OWN_KEY)||'{}')}catch(e){return {}}}
+function ownSet(id,tok){var m=ownMap();m[String(id)]=tok;try{localStorage.setItem(OWN_KEY,JSON.stringify(m))}catch(e){}}
+function ownGet(id){return ownMap()[String(id)]||null}
+function ownDel(id){var m=ownMap();delete m[String(id)];try{localStorage.setItem(OWN_KEY,JSON.stringify(m))}catch(e){}}
+var editing=null;
 function qcard(it){
   var btn='<button class="qatg" type="button" aria-expanded="false">أظهر الإجابة</button>';
   var more='<button class="qmore" type="button" aria-expanded="false" hidden>إظهار المزيد</button>';
   var sp=splitAtt(it.q);
-  return '<div class="qa"><span class="lbl">سؤال '+it.n+'</span><p class="q">'+renderFmt(sp.text)+'</p>'+renderAtts(sp.atts)+more+(it.a?btn+'<div class="qaw" hidden><span class="lbl" style="margin-top:12px">الإجابة</span><p class="a">'+renderFmt(it.a)+'</p></div>':'<p class="soon" style="margin:0">في انتظار الرد</p>')+'</div>';
+  var mine=ownGet(it.n);
+  var own=mine?'<div class="qown"><button type="button" data-edit="'+it.n+'">تعديل</button><button type="button" data-del="'+it.n+'">حذف</button></div>':'';
+  return '<div class="qa"><span class="lbl">سؤال '+it.n+'</span><p class="q">'+renderFmt(sp.text)+'</p>'+renderAtts(sp.atts)+more+own+(it.a?btn+'<div class="qaw" hidden><span class="lbl" style="margin-top:12px">الإجابة</span><p class="a">'+renderFmt(it.a)+'</p></div>':'<p class="soon" style="margin:0">في انتظار الرد</p>')+'</div>';
 }
+function setSubmitLabel(t){var b=document.querySelector('#qform .qbtn');if(b)b.textContent=t;}
+document.addEventListener('click',function(e){
+  var eb=e.target.closest?e.target.closest('[data-edit]'):null;
+  if(eb){
+    var id=eb.getAttribute('data-edit'),tok=ownGet(id);if(!tok)return;
+    var card=eb.closest('.qa'),sp=splitAtt((QUESTIONS.find(function(x){return String(x.n)===String(id)})||{}).q||'');
+    var qEl=card.querySelector('.q');
+    editing={id:id,token:tok,marker:sp.atts.length?('\n[[ATT]]'+JSON.stringify(sp.atts)):''};
+    var ed=document.getElementById('qbody');
+    ed.innerHTML=qEl.innerHTML;setSubmitLabel('حفظ التعديل');
+    ed.scrollIntoView({block:'center'});ed.focus();
+    return;
+  }
+  var db=e.target.closest?e.target.closest('[data-del]'):null;
+  if(db){
+    var did=db.getAttribute('data-del'),dtok=ownGet(did);if(!dtok)return;
+    if(!confirm('متأكد إنك عايز تحذف السؤال؟ مفيش رجوع بعد الحذف.'))return;
+    fetch(SUPA_URL+'/rest/v1/rpc/q_delete',{method:'POST',
+      headers:{'apikey':SUPA_KEY,'Authorization':'Bearer '+SUPA_KEY,'Content-Type':'application/json'},
+      body:JSON.stringify({p_id:did,p_token:dtok})
+    }).then(function(r){
+      if(r.ok){ownDel(did);loadFeed();}
+      else{var m=document.getElementById('qmsg');if(m)m.textContent='مش قادر أحذف السؤال، جرب تاني';}
+    });
+    return;
+  }
+});
 document.addEventListener('click',function(e){
   var fb=e.target.closest?e.target.closest('.qfmt button'):null;
   if(fb){
@@ -605,14 +644,31 @@ function wireQuestions(){
     if(body.length<5 && !pendingAtt.length){msg.textContent='اكتب السؤال الأول';return}
     msg.textContent=pendingAtt.length?'جاري رفع المرفقات...':'جاري الإرسال...';
     Promise.all(pendingAtt.map(uploadAtt)).then(function(list){
-      var full=body+((list&&list.length)?('\n[[ATT]]'+JSON.stringify(list)):'');
+      var full=body+((list&&list.length)?('\n[[ATT]]'+JSON.stringify(list)):((editing&&editing.marker)?editing.marker:''));
       msg.textContent='جاري الإرسال...';
-      return fetch(SUPA_URL+'/rest/v1/questions',{method:'POST',
-        headers:{'apikey':SUPA_KEY,'Authorization':'Bearer '+SUPA_KEY,'Content-Type':'application/json'},
-        body:JSON.stringify({body:full})
+      if(editing){
+        return fetch(SUPA_URL+'/rest/v1/rpc/q_edit',{method:'POST',
+          headers:{'apikey':SUPA_KEY,'Authorization':'Bearer '+SUPA_KEY,'Content-Type':'application/json'},
+          body:JSON.stringify({p_id:editing.id,p_token:editing.token,p_body:full})
+        }).then(function(r){
+          if(r.ok){msg.textContent='تم تعديل سؤالك ✅';editing=null;document.getElementById('qbody').innerHTML='';pendingAtt=[];renderPending();setSubmitLabel('إرسال');loadFeed();}
+          else{msg.textContent='مش قادر أعدل السؤال، جرب تاني';}
+        });
+      }
+      var tok=Math.random().toString(36).slice(2)+Date.now().toString(36);
+      return fetch(SUPA_URL+'/rest/v1/questions?select=id',{method:'POST',
+        headers:{'apikey':SUPA_KEY,'Authorization':'Bearer '+SUPA_KEY,'Content-Type':'application/json','Prefer':'return=representation'},
+        body:JSON.stringify({body:full,edit_token:tok})
       }).then(function(r){
-        if(r.ok){msg.textContent='وصلنا سؤالك ✅ ظهر في المنتدى وهيتم الرد عليه قريبًا';document.getElementById('qbody').innerHTML='';pendingAtt=[];renderPending();loadFeed();}
-        else{msg.textContent='حصلت مشكلة في الإرسال، جرب تاني';}
+        if(r.ok)return r.json().then(function(rows){return {rows:rows,tok:tok};});
+        return fetch(SUPA_URL+'/rest/v1/questions?select=id',{method:'POST',
+          headers:{'apikey':SUPA_KEY,'Authorization':'Bearer '+SUPA_KEY,'Content-Type':'application/json','Prefer':'return=representation'},
+          body:JSON.stringify({body:full})
+        }).then(function(r2){return r2.ok?r2.json().then(function(rows){return {rows:rows,tok:null};}):null;});
+      }).then(function(res){
+        if(!res){msg.textContent='حصلت مشكلة في الإرسال، جرب تاني';return;}
+        if(res.tok&&res.rows&&res.rows[0])ownSet(res.rows[0].id,res.tok);
+        msg.textContent='وصلنا سؤالك ✅ ظهر في المنتدى وهيتم الرد عليه قريبًا';document.getElementById('qbody').innerHTML='';pendingAtt=[];renderPending();loadFeed();
       });
     }).catch(function(e){msg.textContent='فشل رفع المرفق، جرب ملف أصغر أو نوع تاني';});
   });
