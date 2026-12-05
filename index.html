@@ -6026,9 +6026,9 @@ function adminHTML(list,q,err){
  return '<div class="card" style="margin:0 0 14px"><b style="font-size:16px">🔐 لوحة الأكواد</b>'
  +(list?'<div style="display:flex;gap:6px;flex-wrap:wrap;margin:10px 0 0"><span style="background:#eef4fe;border:1px solid #b9cdee;border-radius:999px;padding:4px 10px;font-size:13px">المسجلين: <b>'+list.length+'</b></span>'+["A","B","C","D","E"].map(function(g){var n=list.filter(function(x){return (x.grp||"").toUpperCase()===g}).length;return '<span style="background:#f4f7fc;border:1px solid #dbe3ef;border-radius:999px;padding:4px 10px;font-size:13px">جروب '+g+': <b>'+n+'</b></span>'}).join("")+'<span style="background:#e8f7ee;border:1px solid #bfe6cf;border-radius:999px;padding:4px 10px;font-size:13px">متصل الآن: <b>'+d63onN()+'</b></span><span style="background:#f4f7fc;border:1px solid #dbe3ef;border-radius:999px;padding:4px 10px;font-size:13px">بدون جروب: <b>'+list.filter(function(x){return !x.grp}).length+'</b></span></div>':'')
  +'<div class="mu" style="margin:6px 0 10px">'+(err?esc(err):"الكود بيدي اسم صاحبه وكل بياناته")+'</div>'
- +'<input id="d63admcode" type="password" placeholder="الكود الإداري" style="width:100%;box-sizing:border-box;padding:10px;border-radius:12px;border:1px solid #d7dfea;font:inherit">'
+ +(list?'':'<input id="d63admcode" type="password" placeholder="الكود الإداري" style="width:100%;box-sizing:border-box;padding:10px;border-radius:12px;border:1px solid #d7dfea;font:inherit">'
  +'<button type="button" id="d63admload" class="btn" style="margin-top:8px">اعرض الأكواد</button>'
- +'<label style="display:flex;align-items:center;gap:7px;margin-top:9px;font-size:13px;color:#5b6b82"><input type="checkbox" id="d63admrem" style="width:16px;height:16px"> تذكرني على الجهاز (من غير ما تكتب الكود تاني)</label>'
+ +'<div class="mu" style="margin-top:8px;font-size:12px">الدخول بيتحفظ على الجهاز ده تلقائياً، وتقدر تلغيه من «الأجهزة والأمان».</div>')
  +'<div id="d63admout" class="mu" style="margin-top:8px"></div>'
  +(list&&list.length?'<input id="d63admq" placeholder="دوّر بكود أو اسم" value="'+esc(q||"")+'" style="width:100%;box-sizing:border-box;padding:10px;border-radius:12px;border:1px solid #d7dfea;font:inherit;margin:12px 0 0">':'')
  +(list?(rows.length?rows.map(function(x){
@@ -6051,22 +6051,32 @@ function statsHTML(){
  +'</div>';
 }
 var Q="";
+var ADMTAB="users";
+function admTabs(){
+ var T=[["users","\uD83D\uDC65 \u0627\u0644\u0645\u0633\u062a\u062e\u062f\u0645\u064a\u0646 \u0648\u0627\u0644\u0646\u0634\u0627\u0637"],["mail","\u2709\uFE0F \u0627\u0644\u0631\u0633\u0627\u0626\u0644 \u0648\u0627\u0644\u0628\u0631\u064a\u062f"],["content","\uD83D\uDCDA \u0627\u0644\u0645\u062d\u062a\u0648\u0649 \u0648\u0627\u0644\u0645\u0646\u062a\u062f\u0649"],["sec","\uD83D\uDD10 \u0627\u0644\u0623\u062c\u0647\u0632\u0629 \u0648\u0627\u0644\u0623\u0645\u0627\u0646"]];
+ return '<div style="display:flex;gap:6px;overflow-x:auto;padding:2px 0 12px;-webkit-overflow-scrolling:touch">'+T.map(function(t){var on=(ADMTAB===t[0]);return '<button type="button" class="d63admtab" data-tab="'+t[0]+'" style="flex:none;border:1px solid '+(on?'#1f6b45':'#dbe3ef')+';background:'+(on?'#e8f5ee':'#fff')+';color:'+(on?'#1f6b45':'#40506a')+';border-radius:999px;padding:8px 12px;font:inherit;font-size:12.5px;font-weight:700;cursor:pointer">'+t[1]+'</button>'}).join("")+'</div>';
+}
 function renderAdmin(){
  var app=document.getElementById("app");if(!app)return;
- app.innerHTML='<div class="ph"><div class="mu">DATA 63 TEAM</div><h2>لوحة الإدارة</h2></div>'+statsHTML()+bcastHTML()+tokenHTML()+msgAdminHTML()+adminForumHTML()+adminHTML(ADMIN||null,Q,ADMIN===false?"الكود الإداري غلط":null);
+ var body;
+ if(!ADMIN){body=adminHTML(ADMIN||null,Q,ADMIN===false?"\u0627\u0644\u0643\u0648\u062f \u0627\u0644\u0625\u062f\u0627\u0631\u064a \u063a\u0644\u0637":null);}
+ else if(ADMTAB==="mail"){body=bcastHTML()+msgAdminHTML();}
+ else if(ADMTAB==="content"){body=adminForumHTML();}
+ else if(ADMTAB==="sec"){body=tokenHTML();}
+ else {body=statsHTML()+adminHTML(ADMIN,Q,null);}
+ app.innerHTML='<div class="ph"><div class="mu">DATA 63 TEAM</div><h2>\u0644\u0648\u062d\u0629 \u0627\u0644\u0625\u062f\u0627\u0631\u0629</h2></div>'+(ADMIN?admTabs():'')+body;
  bindAdmin();
 }
 function bindAdmin(){
  var btn=document.getElementById("d63admload");
  function loadAdmin(v,fromTok){
   SEC=v;
-  rpc("profile_admin",{p_secret:v}).then(function(list){ADMIN=list;Q="";return rpc("admin_stats",{p_secret:v}).then(function(st){STATS=st}).catch(function(){STATS=null})}).then(function(){return rpc("msg_admin_list",{p_secret:v}).then(function(l){MMSGS=l||[]}).catch(function(){MMSGS=[]})}).then(function(){return rpc("admin_token_list",{p_secret:v}).then(function(l){TOKS=l||[]}).catch(function(){TOKS=[]})}).then(function(){return rpc("admin_broadcast_list",{p_secret:v}).then(function(l){BCASTS=l||[]}).catch(function(){BCASTS=[]})}).then(function(){return rpc("admin_presence",{p_secret:v}).then(function(l){PRES={};(l||[]).forEach(function(x){if(x&&x.code)PRES[String(x.code).toUpperCase()]={t:x.last_seen,p:x.page||""}})}).catch(function(){PRES={}})}).then(function(){renderAdmin()}).catch(function(){ADMIN=false;if(fromTok){try{localStorage.removeItem("d63_admin_tok")}catch(e){}}renderAdmin()});
+  rpc("profile_admin",{p_secret:v}).then(function(list){ADMIN=list;Q="";return rpc("admin_stats",{p_secret:v}).then(function(st){STATS=st}).catch(function(){STATS=null})}).then(function(){return rpc("msg_admin_list",{p_secret:v}).then(function(l){MMSGS=l||[]}).catch(function(){MMSGS=[]})}).then(function(){return rpc("admin_token_list",{p_secret:v}).then(function(l){TOKS=l||[]}).catch(function(){TOKS=[]})}).then(function(){return rpc("admin_broadcast_list",{p_secret:v}).then(function(l){BCASTS=l||[]}).catch(function(){BCASTS=[]})}).then(function(){return rpc("admin_presence",{p_secret:v}).then(function(l){PRES={};(l||[]).forEach(function(x){if(x&&x.code)PRES[String(x.code).toUpperCase()]={t:x.last_seen,p:x.page||""}})}).catch(function(){PRES={}})}).then(function(){renderAdmin()}).catch(function(){ADMIN=false;if(fromTok&&String(arguments[0]||"").indexOf("unauthorized")>=0){try{localStorage.removeItem("d63_admin_tok")}catch(e){}}renderAdmin()});
  }
  if(btn)btn.onclick=function(){
   var c=document.getElementById("d63admcode");var v=c?c.value.trim():"";if(!v)return;
   btn.disabled=true;btn.textContent="بنجيب…";
-  var rem=document.getElementById("d63admrem");
-  if(rem&&rem.checked){rpc("admin_token_new",{p_secret:v,p_label:"جهاز محفوظ",p_days:365}).then(function(o){if(o&&o.token){try{localStorage.setItem("d63_admin_tok",o.token)}catch(e){}}}).catch(function(){})}
+  rpc("admin_token_new",{p_secret:v,p_label:"جهاز محفوظ",p_days:365}).then(function(o){if(o&&o.token){try{localStorage.setItem("d63_admin_tok",o.token)}catch(e){}}}).catch(function(){})
   loadAdmin(v,false);
  };
  var tk="";try{tk=localStorage.getItem("d63_admin_tok")||""}catch(e){}
@@ -6095,6 +6105,8 @@ function bindAdmin(){
    }).catch(function(){sb.disabled=false;sp.style.color="#b3261e";sp.textContent="مش قادر أبعت دلوقتي"});
   };
  });}
+ var appT=document.getElementById("app");
+ if(appT&&!appT.__d63tabs){appT.__d63tabs=1;appT.addEventListener("click",function(e){var b=e.target.closest?e.target.closest(".d63admtab"):null;if(!b)return;ADMTAB=b.getAttribute("data-tab");renderAdmin()})}
  var bc=document.getElementById("d63bcsend");
  if(bc)bc.onclick=function(){
   var ta=document.getElementById("d63bcta"),ms=document.getElementById("d63bcmsg"),tx=document.getElementById("d63bctest");
@@ -6350,7 +6362,29 @@ function paint(){
  var au=N.filter(function(x){return x.kind==="ai"&&!x.read_at}).length;
  a.innerHTML="AI"+(au?'<span class="nb">'+(au>9?"9+":au)+'</span>':'');
 }
-function d63page(){try{var h=(location.hash||"#home").slice(1).split("/")[0]||"home";var M={home:"الرئيسية",jad:"الجداول",sched:"الجداول",search:"البحث الشامل",acad:"الأكاديمية",prof:"الملف الشخصي",more:"كل الأقسام",updates:"التحديثات",upd:"التحديثات",imp:"تحديثات مهمة",forum:"المنتدى",questions:"المنتدى",qbank:"بنك الأسئلة",pod:"داتا POD",glos:"القاموس",ai:"مساعد الملفات",aihelp:"مساعد الملفات",admin63:"لوحة الإدارة",tasks:"المهام",focus:"التركيز",favs:"المحفوظات",today:"ملخص اليوم",weekrep:"تقرير الأسبوع",exhist:"سجل الامتحانات",sharecard:"كارت المشاركة",v4chal:"التحدي اليومي"};return M[h]||h}catch(e){return ""}}function d63ping(){try{var p=prof();if(!p||!p.code)return;rpc("presence_ping",{p_dev:dev(),p_page:d63page()}).catch(function(){})}catch(e){}}
+function d63page(){try{var h=(location.hash||"#home").slice(1).split("/")[0]||"home";var M={home:"الرئيسية",jad:"الجداول",sched:"الجداول",search:"البحث الشامل",acad:"الأكاديمية",prof:"الملف الشخصي",more:"كل الأقسام",updates:"التحديثات",upd:"التحديثات",imp:"تحديثات مهمة",forum:"المنتدى",questions:"المنتدى",qbank:"بنك الأسئلة",pod:"داتا POD",glos:"القاموس",ai:"مساعد الملفات",aihelp:"مساعد الملفات",admin63:"لوحة الإدارة",tasks:"المهام",focus:"التركيز",favs:"المحفوظات",today:"ملخص اليوم",weekrep:"تقرير الأسبوع",exhist:"سجل الامتحانات",sharecard:"كارت المشاركة",v4chal:"التحدي اليومي"};return M[h]||h}catch(e){return ""}}function d63fbShow(){
+ try{
+  if(localStorage.getItem("d63_fb_2026"))return;
+  var h=(location.hash||"#home").slice(1);
+  if(h!==""&&h!=="home")return;
+  if(document.getElementById("d63fb"))return;
+  if(document.getElementById("d63nbox")){if((window.__fbTries=(window.__fbTries||0)+1)<25)setTimeout(d63fbShow,1200);return}
+  var ov=document.createElement("div");ov.id="d63fb";
+  ov.style.cssText="position:fixed;inset:0;z-index:10055;background:rgba(10,20,30,.5);display:flex;align-items:flex-end;justify-content:center;padding:10px";
+  ov.innerHTML='<div style="background:#fff;border-radius:20px;padding:16px;max-width:420px;width:100%;direction:rtl;box-shadow:0 18px 50px rgba(0,0,0,.25);font-family:var(--hf,system-ui)">'
+   +'<div style="display:flex;align-items:center;gap:8px;margin-bottom:6px"><b style="font-size:16px">\uD83D\uDCAC \u0631\u0623\u064a\u0643 \u064a\u0647\u0645\u0646\u0627</b><button type="button" id="d63fbx" style="margin-right:auto;border:0;background:#eef2f8;border-radius:10px;padding:6px 10px;font:inherit;cursor:pointer">\u0625\u063a\u0644\u0627\u0642</button></div>'
+   +'<div style="font-size:14px;line-height:1.9;color:#243043">\u0644\u0648 \u0627\u0644\u0645\u0648\u0642\u0639 \u0645\u0641\u064a\u062f \u0644\u064a\u0643 \u0623\u0648 \u0639\u062c\u0628\u0643\u060c \u064a\u0633\u0639\u062f\u0646\u0627 \u0631\u0623\u064a\u0643 \u0648\u0647\u064a\u0641\u064a\u062f\u0646\u0627 \u062c\u062f\u0627\u064b\u060c \u0648\u0645\u0647\u0645 \u062c\u062f\u0627\u064b \u062a\u0643\u062a\u0628 \u0631\u0623\u064a\u0643 \u0641\u064a \u0627\u0644\u062a\u0639\u0644\u064a\u0642\u0627\u062a \u0639\u0644\u0649 \u0627\u0644\u0631\u0633\u0627\u0644\u0629 \u062f\u064a.</div>'
+   +'<a href="https://t.me/Data63medicine/402" target="_blank" rel="noopener" id="d63fbl" style="display:block;text-align:center;margin-top:12px;background:#0f6b5f;color:#fff!important;text-decoration:none;border-radius:14px;padding:12px;font-weight:800">\u0627\u0643\u062a\u0628 \u0631\u0623\u064a\u0643</a>'
+   +'</div>';
+  document.body.appendChild(ov);
+  function done(){try{localStorage.setItem("d63_fb_2026","1")}catch(e){};var e2=document.getElementById("d63fb");if(e2)e2.remove()}
+  document.getElementById("d63fbx").onclick=done;
+  document.getElementById("d63fbl").addEventListener("click",done);
+  ov.addEventListener("click",function(e){if(e.target===ov)done()});
+ }catch(e){}
+}
+setTimeout(d63fbShow,1500);
+function d63ping(){try{var p=prof();if(!p||!p.code)return;rpc("presence_ping",{p_dev:dev(),p_page:d63page()}).catch(function(){})}catch(e){}}
 d63ping();setInterval(d63ping,60000);document.addEventListener("visibilitychange",function(){if(document.visibilityState==="visible")d63ping()});
 function load(){var p=prof();if(!p||!p.code)return Promise.resolve([]);return rpc("msg_mine",{p_dev:dev()}).then(function(l){N=l||[];paint();return N}).catch(function(){return []})}
 function loadAI(){var p=prof();if(!p||!p.code)return Promise.resolve([]);return rpc("ai_mine",{p_dev:dev()}).then(function(l){AI=l||[];return AI}).catch(function(){return []})}
