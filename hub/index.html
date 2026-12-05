@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Data 63 Hub</title>
-<meta http-equiv="cache-control" content="no-store"><meta name="d63build" content="20261205e">
+<meta http-equiv="cache-control" content="no-store"><meta name="d63build" content="20261205f">
 <link rel="icon" type="image/png" href="assets/favicon.png?v=20261205a">
 <style>
 :root{--ink:#1f2a2b;--ink2:#5a6566;--line:#e3e8e8;--teal:#0f5f61;--bg:#f4f7f7;--card:#fff}
@@ -83,6 +83,8 @@ textarea.qta{width:100%;min-height:110px;border:1px solid var(--line);border-rad
 .qa .q{font-weight:700;margin:0 0 8px}
 .qa .a{margin:0;color:var(--ink);white-space:pre-wrap}
 .qa .lbl{color:var(--teal);font-size:13px;font-weight:700;display:block;margin-bottom:4px}
+.qa .qatg{display:block;width:100%;min-height:44px;margin-top:10px;border:1px solid var(--teal);background:#fff;color:var(--teal);border-radius:10px;font:inherit;font-weight:700;cursor:pointer}
+.qa .qatg:hover{background:var(--teal);color:#fff}
 .recbtns{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 @media(max-width:480px){.recbtns{grid-template-columns:1fr}}
 .recb{min-height:52px;border:1px solid var(--teal);background:#fff;color:var(--teal);border-radius:12px;font:inherit;font-weight:700;cursor:pointer;padding:8px 12px}
@@ -348,8 +350,14 @@ function openRec(btn,src){
   box.innerHTML='<audio controls autoplay preload="auto" src="'+src+'"></audio>';
 }
 function qcard(it){
-  return '<div class="qa"><span class="lbl">سؤال '+it.n+'</span><p class="q">'+esc(it.q)+'</p>'+(it.a?'<span class="lbl">الإجابة</span><p class="a">'+esc(it.a)+'</p>':'<p class="soon" style="margin:0">في انتظار الرد</p>')+'</div>';
+  var btn='<button class="qatg" type="button" aria-expanded="false">أظهر الإجابة</button>';
+  return '<div class="qa"><span class="lbl">سؤال '+it.n+'</span><p class="q">'+esc(it.q)+'</p>'+(it.a?btn+'<div class="qaw" hidden><span class="lbl" style="margin-top:12px">الإجابة</span><p class="a">'+esc(it.a)+'</p></div>':'<p class="soon" style="margin:0">في انتظار الرد</p>')+'</div>';
 }
+document.addEventListener('click',function(e){
+  var b=e.target.closest?e.target.closest('.qatg'):null;if(!b)return;
+  var w=b.nextElementSibling;if(!w)return;var h=w.hidden;w.hidden=!h;
+  b.textContent=h?'اخفي الإجابة':'أظهر الإجابة';b.setAttribute('aria-expanded',h?'true':'false');
+});
 function loadFeed(){
   var box=document.getElementById('qlist');if(!box)return;
   fetch(SUPA_URL+'/rest/v1/questions?select=id,body,answer&order=id.desc&limit=200',{headers:{'apikey':SUPA_KEY,'Authorization':'Bearer '+SUPA_KEY}})
