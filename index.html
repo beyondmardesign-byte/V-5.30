@@ -5853,7 +5853,7 @@ function cardHTML(p){
  return '<div class="card" id="d63prof" style="margin:0 0 14px">'
  +'<div class="mu" style="margin:0 0 8px">ملفك على الموقع · بيتحفظ في قاعدة بيانات الموقع</div>'
  +formHTML(p)
- +'<div style="margin-top:10px;border-top:1px dashed #dbe3ef;padding-top:10px"><button type="button" id="d63adm" style="border:0;background:transparent;color:#5b6b86;font:inherit;font-size:13px;cursor:pointer">🔐 لوحة الأكواد (إدارة)</button></div>'
+ +''
  +'</div>';
 }
 function bind(root,profile,rerender){
@@ -5883,6 +5883,7 @@ function openAdmin(){
 function adminHTML(list,q,err){
  var rows=(list||[]).filter(function(x){if(!q)return true;var s=(x.code+" "+x.name+" "+(x.grp||"")+" "+(x.seat||"")).toLowerCase();return s.indexOf(q.toLowerCase())>=0});
  return '<div class="card" style="margin:0 0 14px"><b style="font-size:16px">🔐 لوحة الأكواد</b>'
+ +(list?'<div style="display:flex;gap:6px;flex-wrap:wrap;margin:10px 0 0"><span style="background:#eef4fe;border:1px solid #b9cdee;border-radius:999px;padding:4px 10px;font-size:13px">المسجلين: <b>'+list.length+'</b></span>'+["A","B","C","D","E"].map(function(g){var n=list.filter(function(x){return (x.grp||"").toUpperCase()===g}).length;return '<span style="background:#f4f7fc;border:1px solid #dbe3ef;border-radius:999px;padding:4px 10px;font-size:13px">جروب '+g+': <b>'+n+'</b></span>'}).join("")+'<span style="background:#f4f7fc;border:1px solid #dbe3ef;border-radius:999px;padding:4px 10px;font-size:13px">بدون جروب: <b>'+list.filter(function(x){return !x.grp}).length+'</b></span></div>':'')
  +'<div class="mu" style="margin:6px 0 10px">'+(err?esc(err):"الكود بيدي اسم صاحبه وكل بياناته")+'</div>'
  +'<input id="d63admcode" type="password" placeholder="الكود الإداري" style="width:100%;box-sizing:border-box;padding:10px;border-radius:12px;border:1px solid #d7dfea;font:inherit">'
  +'<button type="button" id="d63admload" class="btn" style="margin-top:8px">اعرض الأكواد</button>'
@@ -5898,7 +5899,7 @@ function adminHTML(list,q,err){
 var Q="";
 function renderAdmin(){
  var app=document.getElementById("app");if(!app)return;
- app.innerHTML='<div class="ph"><div class="mu">DATA 63 TEAM</div><h2>لوحة الأكواد</h2></div>'+adminHTML(ADMIN||null,Q,ADMIN===false?"الكود الإداري غلط":null);
+ app.innerHTML='<div class="ph"><div class="mu">DATA 63 TEAM</div><h2>لوحة الإدارة</h2></div>'+adminHTML(ADMIN||null,Q,ADMIN===false?"الكود الإداري غلط":null);
  bindAdmin();
 }
 function bindAdmin(){
@@ -5923,22 +5924,34 @@ function renderProf(){
 (function hook(){
  if(typeof P==="undefined"||!P.prof){return setTimeout(hook,120)}
  var old=P.prof;P.prof=function(){old();try{renderProf()}catch(e){}};
- P.codes=function(){renderAdmin()};
+ P.admin63=function(){renderAdmin()};
  loadProfile().catch(function(){});
- if(location.hash==="#prof"||location.hash==="#codes"){try{route()}catch(e){}}
+ if(location.hash==="#prof"||location.hash==="#admin63"){try{route()}catch(e){}}
 })();
-function firstVisit(){
- var p=cached();var hid=false;try{hid=sessionStorage.getItem("d63_alert_x")==="1"}catch(e){}
- if(p||hid||document.getElementById("d63alert"))return;
- var b=document.createElement("div");b.id="d63alert";
- b.style.cssText="position:fixed;top:58px;left:8px;right:8px;z-index:9998;background:#fff;border:2px solid #d32f2f;border-radius:16px;box-shadow:0 10px 26px rgba(0,0,0,.22);padding:10px 12px;display:flex;gap:10px;align-items:center;direction:rtl";
- b.innerHTML='<div style="flex:1 1 auto;min-width:0"><b style="color:#d32f2f;font-size:15px">⚠️ انتباه</b><div style="font-size:13px;color:#40506a;margin-top:2px">سجّل بياناتك في الملف الشخصي (الاسم والجروب) وهتاخد كودك الشخصي.</div></div><button type="button" id="d63ago" style="flex:0 0 auto;background:#d32f2f;color:#fff;border:0;border-radius:12px;padding:10px 14px;font:inherit;font-size:14px;cursor:pointer">سجّل دلوقتي</button><button type="button" id="d63ax" aria-label="إغلاق" style="flex:0 0 auto;background:transparent;border:0;font-size:20px;color:#8a97a8;cursor:pointer;line-height:1">×</button>';
- document.body.appendChild(b);
- var go=function(){location.hash="#prof";try{route()}catch(e){}};
- document.getElementById("d63ago").onclick=function(){b.remove();go()};
- document.getElementById("d63ax").onclick=function(){try{sessionStorage.setItem("d63_alert_x","1")}catch(e){};b.remove()};
+function showGate(){
+ var p=cached();
+ if(p&&p.name&&p.grp){var g0=document.getElementById("d63gate");if(g0)g0.remove();return}
+ if(document.getElementById("d63gate"))return;
+ var ov=document.createElement("div");ov.id="d63gate";
+ ov.style.cssText="position:fixed;inset:0;z-index:9999;background:rgba(255,255,255,.95);backdrop-filter:blur(3px);display:flex;align-items:center;justify-content:center;padding:14px;overflow:auto";
+ ov.innerHTML='<div style="background:#fff;border:2px solid #d32f2f;border-radius:18px;box-shadow:0 16px 40px rgba(0,0,0,.22);padding:16px;max-width:420px;width:100%;direction:rtl">'
+ +'<b style="color:#d32f2f;font-size:17px">⚠️ انتباه</b>'
+ +'<div style="font-size:13.5px;color:#40506a;line-height:1.7;margin:6px 0 12px">لازم تسجل الاسم والجروب الأول قبل ما تستخدم الموقع.</div>'
+ +'<label style="display:block;margin:0 0 10px"><span style="font-size:13px">الاسم *</span><input id="d63gname" style="width:100%;box-sizing:border-box;padding:10px;border-radius:12px;border:1px solid #d7dfea;font:inherit"></label>'
+ +'<label style="display:block;margin:0 0 12px"><span style="font-size:13px">الجروب *</span><select id="d63ggrp" style="width:100%;box-sizing:border-box;padding:10px;border-radius:12px;border:1px solid #d7dfea;font:inherit;background:#fff"><option value="">اختار الجروب</option>'+["A","B","C","D","E"].map(function(o){return '<option value="'+o+'">'+o+'</option>'}).join("")+'</select></label>'
+ +'<button type="button" id="d63gsave" style="width:100%;background:#d32f2f;color:#fff;border:0;border-radius:12px;padding:12px;font:inherit;font-size:15px;cursor:pointer">سجّل وادخل</button>'
+ +'<div id="d63gmsg" style="min-height:18px;font-size:13px;margin-top:8px;color:#b3261e"></div></div>';
+ document.body.appendChild(ov);
+ var m=function(t){var e=document.getElementById("d63gmsg");if(e)e.textContent=t};
+ document.getElementById("d63gsave").onclick=function(){
+  var n=document.getElementById("d63gname").value.trim(),g=document.getElementById("d63ggrp").value;
+  if(!n){m("اكتب اسمك");return}
+  if(!g){m("اختار الجروب");return}
+  var btn=this;btn.disabled=true;m("بنسجل…");
+  rpc("profile_upsert",{p_dev:dev(),p_name:n,p_grp:g}).then(function(o){setCache(o);var e=document.getElementById("d63gate");if(e)e.remove();try{route()}catch(x){}}).catch(function(){btn.disabled=false;m("مش قادر أسجل دلوقتي، جرب تاني")});
+ };
 }
-if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",function(){setTimeout(firstVisit,1200)});else setTimeout(firstVisit,1200);
+if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",function(){setTimeout(showGate,900)});else setTimeout(showGate,900);
 })();
 
 </script>
