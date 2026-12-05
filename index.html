@@ -5601,6 +5601,7 @@ document.addEventListener("click",e=>{
 .v21rv{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
 .v21rv button{min-height:42px;padding:0 14px;border-radius:11px;border:1px solid #b9cdee;background:#eef4fe;color:#2f4a6b;font:inherit;font-size:14px;cursor:pointer}
 .v21rv button[disabled]{opacity:.85;background:#e8f5ee;border-color:#b7dcc6;color:#2a6b4b;cursor:default}
+.rvq [data-save]{display:none}
 .v21rvdel{display:block;margin:6px 0 14px;min-height:40px;padding:0 14px;border-radius:11px;border:1px solid #f3c2bc;background:#fdecea;color:#b3261e;font:inherit;font-size:14px;cursor:pointer}
 .v21ai{margin:6px 0 8px;background:#fff3e0;color:#7a5220;direction:rtl;text-align:right;font-size:15px;line-height:1.7}
 
@@ -5753,8 +5754,8 @@ const OLD=[["qbm","🦠","Microbiology","500 سؤال",145],["qbp","🪱","Paras
 P.revlist=()=>{const m=rvAll(),keys=Object.keys(m).sort(function(a,b){return (m[b].ts||0)-(m[a].ts||0)}),arr=keys.map(function(k){return m[k]});
  go(PHh("🔖","الأسئلة المحفوظة للمراجعة",arr.length?(arr.length+" سؤال محفوظ على جهازك"):"لسه مفيش حاجة محفوظة")
   +(arr.length
-    ?showAllBtn+keys.map(function(k,i){return mcqH(arr[i])+'<button type="button" class="v21rvdel" data-rvdel="'+k+'">🗑️ شيل من القائمة</button>'}).join("")+`<div class="v21foot">${back("#qbankall","بنك الأسئلة")}</div>`
-    :'<p class="v21na" style="direction:rtl;text-align:right">مفيش أسئلة محفوظة لسه. في بنك الأسئلة، أي سؤال مالهوش إجابة معتمدة هتلاقي جنبه زرار «حفظ للمراجعة»، وهيتحفظ هنا على جهازك.</p><div class="v21foot">'+back("#qbankall","بنك الأسئلة")+'</div>'))};
+    ?showAllBtn+keys.map(function(k,i){return '<div class="rvq">'+mcqH(arr[i])+'<button type="button" class="v21rvdel" data-rvdel="'+k+'">🗑️ شيل من القائمة</button></div>'}).join("")+'<div style="height:110px"></div>'+`<div class="v21foot">${back("#qbankall","بنك الأسئلة")}</div>`
+    :'<p class="v21na" style="direction:rtl;text-align:right">مفيش أسئلة محفوظة لسه. في بنك الأسئلة، أي سؤال مالهوش إجابة معتمدة هتلاقي جنبه زرار «حفظ للمراجعة»، وهيتحفظ هنا على جهازك.</p><div style="height:110px"></div><div class="v21foot">'+back("#qbankall","بنك الأسئلة")+'</div>'))};
 P.qbankall=()=>{
  const grp=m=>card("#qbmod-"+m.id,m.ic,m.n,m.tot+" سؤال · "+DATA[m.id].subs.map(s=>s.n).join(" · "),m.h);
  const sg=m=>card("#sq-"+m.id+"-all",m.ic,m.n,m.tot+" سؤال",m.h);
