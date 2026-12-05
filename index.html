@@ -5825,7 +5825,7 @@ function loadProfile(){return rpc("profile_get",{p_dev:dev()}).then(function(o){
 function uploadPhoto(file){var safe=(file.name||"photo").replace(/[^\w.\-]+/g,"_").slice(-40);var path="prof-"+dev()+"-"+Date.now().toString(36)+"-"+safe;
  return fetch(U+"/storage/v1/object/qmedia/"+encodeURIComponent(path),{method:"POST",headers:{apikey:K,Authorization:"Bearer "+K,"Content-Type":file.type||"application/octet-stream","x-upsert":"true"},body:file})
  .then(function(r){if(!r.ok)throw new Error("upload "+r.status);return U+"/storage/v1/object/public/qmedia/"+encodeURIComponent(path)})}
-var F=[["name","الاسم","text",true],["bio","نبذة شخصية","textarea",false],["tg","يوزر تيليجرام","text",false],["wa","يوزر واتساب","text",false],["phone","رقم الهاتف","tel",false],["seat","رقم الجلوس","text",false],["grp","الجروب / السكشن","text",false]];
+var F=[["name","الاسم","text",true],["bio","نبذة شخصية","textarea",false],["tg","يوزر تيليجرام","text",false],["wa","يوزر واتساب","text",false],["phone","رقم الهاتف","tel",false],["seat","رقم الجلوس","text",false],["grp","الجروب / السكشن — اكتب حرف السكشن لو موجود (A-E)","text",false]];
 function fieldHTML(k,label,type,req,v){
  var id="d63_"+k;
  if(type==="textarea")return '<label class="d63f"><span>'+label+(req?' <b style="color:#b3261e">*</b>':' <i style="opacity:.6;font-style:normal">(اختياري)</i>')+'</span><textarea id="'+id+'" rows="2" style="width:100%;box-sizing:border-box;padding:10px;border-radius:12px;border:1px solid #d7dfea;font:inherit">'+esc(v||"")+'</textarea></label>';
@@ -5836,7 +5836,7 @@ function formHTML(p){p=p||{};
  +'<div style="display:flex;align-items:center;gap:10px;margin:0 0 10px"><b style="font-size:16px">'+(p.code?"بياناتك":"سجّل بياناتك")+'</b>'
  +(p.code?'<span style="margin-right:auto;display:flex;align-items:center;gap:6px;background:#eef4fe;border:1px solid #b9cdee;border-radius:12px;padding:4px 10px"><b style="font-size:17px;letter-spacing:2px">'+esc(p.code)+'</b><button type="button" id="d63copy" style="border:0;background:#fff;border-radius:8px;padding:4px 8px;font:inherit;font-size:12px;cursor:pointer">نسخ</button></span>':'')
  +'</div>'
- +(p.code?'<div class="mu" style="margin:0 0 10px">ده كودك الشخصي (6 أرقام). احتفظ بيه، بيوصّل لبياناتك عند الإدارة.</div>':'<div class="mu" style="margin:0 0 10px">الاسم بس إجباري، والباقي اختياري. البيانات بتتحفظ في ملفك على الموقع.</div>')
+ +(p.code?'<div class="mu" style="margin:0 0 10px">ده كودك الشخصي. احتفظ بيه، بيوصّل لبياناتك عند الإدارة.</div>':'<div class="mu" style="margin:0 0 10px">الاسم بس إجباري، والباقي اختياري. البيانات بتتحفظ في ملفك على الموقع.</div>')
  +'<div style="display:flex;align-items:center;gap:10px;margin:0 0 10px">'
  +'<div style="width:64px;height:64px;border-radius:50%;overflow:hidden;background:#eef2f8;display:flex;align-items:center;justify-content:center;font-size:24px">'+(p.photo?'<img src="'+esc(p.photo)+'" alt="" style="width:100%;height:100%;object-fit:cover">':'👤')+'</div>'
  +'<label style="cursor:pointer;border:1px solid #d7dfea;border-radius:12px;padding:8px 12px;font-size:13px">📷 الصورة الشخصية<input id="d63_photo" type="file" accept="image/*" style="display:none"></label>'
@@ -5930,7 +5930,7 @@ function firstVisit(){
  ov.style.cssText="position:fixed;inset:0;background:rgba(10,20,40,.45);z-index:9999;display:flex;align-items:flex-end;justify-content:center;padding:14px";
  ov.innerHTML='<div style="background:#fff;border-radius:20px;padding:18px;max-width:420px;width:100%;box-shadow:0 20px 50px rgba(0,0,0,.25)">'
  +'<b style="font-size:17px">أهلاً بيك في Data 63 👋</b>'
- +'<p style="margin:8px 0 12px;font-size:14px;line-height:1.7;color:#40506a">سجّل بياناتك في الملف الشخصي (الاسم بس إجباري) وهتاخد كود شخصي من 6 أرقام يخصك.</p>'
+ +'<p style="margin:8px 0 12px;font-size:14px;line-height:1.7;color:#40506a">سجّل بياناتك في الملف الشخصي (الاسم بس إجباري) وهتاخد كود شخصي يخصك.</p>'
  +'<div style="display:flex;gap:8px;flex-wrap:wrap"><button type="button" id="d63wgo" class="btn" style="flex:1 1 140px">افتح الملف الشخصي</button><button type="button" id="d63wlater" style="flex:0 0 auto;border:1px solid #d7dfea;background:#fff;border-radius:12px;padding:10px 14px;font:inherit;cursor:pointer">بعدين</button></div></div>';
  document.body.appendChild(ov);
  var close=function(){try{localStorage.setItem(SEEN,"1")}catch(e){};ov.remove()};
