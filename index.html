@@ -5682,7 +5682,7 @@ function wire(){
  const bt=document.getElementById("v21all");
  if(bt)bt.onclick=()=>{app.querySelectorAll(".v21q").forEach(q=>reveal(q,null));app.querySelectorAll(".v21q details").forEach(d=>d.open=true);bt.style.display="none"};
 }
-const go=html=>{app.innerHTML=html;wire();try{addSaveButtons()}catch(e){}};
+const go=html=>{CARD_Q=[];app.innerHTML=html;wire();try{addSaveButtons()}catch(e){}};
 document.addEventListener("click",function(e){var t=e.target;if(!t||!t.closest)return;
  var sv=t.closest("[data-save]");
  if(sv){var k=sv.getAttribute("data-save");if(rvSave(k)){sv.textContent="✅ اتحفظ للمراجعة";sv.disabled=true}else{sv.textContent="مش قادر أحفظ، مساحة الجهاز مليانة"}return}
@@ -5693,10 +5693,11 @@ document.addEventListener("click",function(e){var t=e.target;if(!t||!t.closest)r
  if(rd){rvDel(rd.getAttribute("data-rvdel"));P.revlist();return}
 });
 let LAST_ARR=[];
+let CARD_Q=[];
 function addSaveButtons(){
  const cards=app.querySelectorAll(".v21q");if(!cards.length)return;
  cards.forEach(function(c,i){
-  const q=LAST_ARR[i];if(!q)return;
+  const q=CARD_Q[i]||LAST_ARR[i];if(!q)return;
   const k=qk(q);QREG[k]=q;
   if(c.querySelector("[data-save]"))return;
   const d=document.createElement("div");
@@ -5713,7 +5714,7 @@ function addSaveButtons(){
   c.appendChild(d);
  });
 }
-function listH(arr){LAST_ARR=arr;let html="",lastKey=null,lastOlK=null;
+function listH(arr){LAST_ARR=arr;CARD_Q=CARD_Q.concat(arr);let html="",lastKey=null,lastOlK=null;
  arr.forEach(q=>{const key=q.sec||(q.k==="w"?"✍️":q.sub);
   if(key!==lastKey){lastKey=key;lastOlK=null;const lab=q.sec?q.sec:(q.k==="w"?"✍️ أسئلة مقالية":q.sub==="Parasitology"?"🪱 Parasitology":q.sub==="Microbiology"?"🦠 Microbiology":q.sub);if(lab)html+=`<div class="v21sh" dir="auto">${esc(lab)}</div>`}
   if(q.k==="e"&&q.ol&&q.ol.length){const k=JSON.stringify(q.ol);if(k!==lastOlK){lastOlK=k;html+=olH(q.ol)}}
