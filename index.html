@@ -5821,6 +5821,12 @@ function dev(){var d=null;try{d=localStorage.getItem(LSK)}catch(e){}
 function cached(){try{return JSON.parse(localStorage.getItem(CACHE)||"null")}catch(e){return null}}
 function setCache(o){try{if(o)localStorage.setItem(CACHE,JSON.stringify(o));else localStorage.removeItem(CACHE)}catch(e){}}
 function rpc(fn,body){return fetch(U+"/rest/v1/rpc/"+fn,{method:"POST",headers:{apikey:K,Authorization:"Bearer "+K,"Content-Type":"application/json"},body:JSON.stringify(body)}).then(function(r){return r.text().then(function(t){if(!r.ok)throw new Error(t||("HTTP "+r.status));return t?JSON.parse(t):null})})}
+var SECL={home:"الرئيسية",sched:"الجداول",jad:"الجداول",search:"البحث",acad:"الأكاديمية",prof:"الملف الشخصي",more:"الأقسام",glos:"القاموس الطبي",qbankall:"بنك الأسئلة",arch:"امتحانات السنين",pod:"داتا POD",questions:"المنتدى",revlist:"المراجعة",flash:"فلاش كاردز",seat:"رقم الجلوس",ai:"مساعد الملفات",tr:"الترجمة",src:"مكتبة الروابط",ram:"رمضان",abms:"أرشيف BMS",agen:"أرشيف الجيناتكس",exsched:"جدول الامتحانات",admin63:"الإدارة",lect:"المحاضرون",faq:"أسئلة شائعة"};
+var __hit={};
+function secName(){var h=(location.hash||"").replace(/^#\/?/,"");if(!h)h="home";return h.split("-")[0].slice(0,20)}
+function sendHit(){try{var k=secName();if(__hit[k])return;__hit[k]=1;rpc("hit",{p_dev:dev(),p_sec:k}).catch(function(){})}catch(e){}}
+addEventListener("hashchange",function(){setTimeout(sendHit,400)});
+setTimeout(sendHit,1800);
 function loadProfile(){return rpc("profile_get",{p_dev:dev()}).then(function(o){setCache(o);return o})}
 function uploadPhoto(file){var safe=(file.name||"photo").replace(/[^\w.\-]+/g,"_").slice(-40);var path="prof-"+dev()+"-"+Date.now().toString(36)+"-"+safe;
  return fetch(U+"/storage/v1/object/qmedia/"+encodeURIComponent(path),{method:"POST",headers:{apikey:K,Authorization:"Bearer "+K,"Content-Type":file.type||"application/octet-stream","x-upsert":"true"},body:file})
@@ -5896,10 +5902,20 @@ function adminHTML(list,q,err){
    +'</div>'}).join(""):'<div class="mu" style="margin-top:10px">مفيش نتايج مطابقة</div>'):'')
  +'<div style="margin-top:12px"><a class="lnk" href="#prof"><span>← رجوع للملف الشخصي</span><i>←</i></a></div></div>';
 }
+var Q="",STATS=null,SEC="";
+function statsHTML(){
+ if(!STATS)return '';
+ var rows=(STATS.sections||[]).map(function(x){var nm=SECL[x.sec]||x.sec;return '<div style="display:flex;align-items:center;gap:8px;padding:6px 0;border-bottom:1px solid #eef2f8"><span style="flex:1 1 auto;font-size:14px">'+esc(nm)+'</span><b style="font-size:15px">'+x.devs+'</b><span class="mu" style="font-size:11px">جهاز</span></div>'}).join("");
+ return '<div class="card" style="margin:0 0 14px"><b style="font-size:16px">📊 إحصائيات الدخول</b>'
+ +'<div style="display:flex;gap:6px;flex-wrap:wrap;margin:10px 0 4px"><span style="background:#eef4fe;border:1px solid #b9cdee;border-radius:999px;padding:4px 10px;font-size:13px">فتحوا الموقع: <b>'+STATS.visitors+'</b></span><span style="background:#f4f7fc;border:1px solid #dbe3ef;border-radius:999px;padding:4px 10px;font-size:13px">آخر 24 ساعة: <b>'+STATS.visitors_24h+'</b></span><span style="background:#f4f7fc;border:1px solid #dbe3ef;border-radius:999px;padding:4px 10px;font-size:13px">مسجلين: <b>'+STATS.registered+'</b></span></div>'
+ +'<div class="mu" style="margin:8px 0 2px">داخلين كل قسم (بالجهاز)</div>'
+ +(rows||'<div class="mu">لسه مفيش زيارات متسجلة</div>')
+ +'</div>';
+}
 var Q="";
 function renderAdmin(){
  var app=document.getElementById("app");if(!app)return;
- app.innerHTML='<div class="ph"><div class="mu">DATA 63 TEAM</div><h2>لوحة الإدارة</h2></div>'+adminHTML(ADMIN||null,Q,ADMIN===false?"الكود الإداري غلط":null);
+ app.innerHTML='<div class="ph"><div class="mu">DATA 63 TEAM</div><h2>لوحة الإدارة</h2></div>'+statsHTML()+adminHTML(ADMIN||null,Q,ADMIN===false?"الكود الإداري غلط":null);
  bindAdmin();
 }
 function bindAdmin(){
@@ -5907,7 +5923,8 @@ function bindAdmin(){
  if(btn)btn.onclick=function(){
   var c=document.getElementById("d63admcode");var v=c?c.value.trim():"";if(!v)return;
   btn.disabled=true;btn.textContent="بنجيب…";
-  rpc("profile_admin",{p_secret:v}).then(function(list){ADMIN=list;Q="";renderAdmin()}).catch(function(){ADMIN=false;renderAdmin()})};
+  SEC=v;
+  rpc("profile_admin",{p_secret:v}).then(function(list){ADMIN=list;Q="";return rpc("admin_stats",{p_secret:v}).then(function(st){STATS=st}).catch(function(){STATS=null})}).then(function(){renderAdmin()}).catch(function(){ADMIN=false;renderAdmin()})};
  var q=document.getElementById("d63admq");
  if(q)q.oninput=function(){Q=q.value;var pos=q.selectionStart;renderAdmin();var q2=document.getElementById("d63admq");if(q2){q2.focus();try{q2.setSelectionRange(pos,pos)}catch(e){}}}};
 function renderProf(){
