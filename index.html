@@ -3865,7 +3865,13 @@ P.pdfexp=function(){const M=ls("amh_qb_meta",{}),H=ls("amh_qb_examhist",[]),D=ls
 nav{overflow-x:auto!important;overflow-y:hidden!important;scrollbar-width:none;-ms-overflow-style:none;-webkit-overflow-scrolling:touch}
 nav::-webkit-scrollbar{display:none}
 nav a{flex:0 0 auto!important;min-width:60px;padding-left:6px!important;padding-right:6px!important}
-@media (max-width:430px){nav a{min-width:56px;font-size:11px!important}nav a b{font-size:19px!important}}
+@media (max-width:430px){
+ nav{height:52px;padding:2px 4px calc(2px + env(safe-area-inset-bottom,0px))!important;border-radius:22px!important}
+ nav a{min-width:46px!important;padding:2px 3px!important;font-size:0!important;gap:0!important;opacity:.72}
+ nav a b{font-size:17px!important;line-height:1.1}
+ nav a.on{opacity:1;font-size:10px!important;gap:3px!important}
+ nav a.on b{font-size:16px!important}
+}
 </style>
 </head><body>`
   +`<div class="hd">${logo?`<img src="${logo}">`:""}<div><h1>تقريري الدراسي — Data 63 Team</h1><div>${new Date().toLocaleDateString("ar-EG")}</div></div></div>`
@@ -6398,6 +6404,53 @@ function page(){
  P.updates=page;
  if(location.hash==="#updates"){try{route()}catch(e){}}
 })();
+})();
+</script>
+
+<script id="d63sync">
+(function(){
+"use strict";
+var U="https://jcdhblowdkwojxrfnedl.supabase.co", K="sb_publishable_Q_ne827DJAYy3iyo3n2wMg_iAf6wPxC";
+var SKIP={d63_dev:1,d63_prof_cache:1,d63_splash_ts:1,amh_tour_ts:1,d63_build:1,d63_reloading:1,d63_admin_tok:1,d63sync_ts:1};
+var timer=null, busy=false, applied=false;
+function prof(){try{return JSON.parse(localStorage.getItem("d63_prof_cache")||"null")}catch(e){return null}}
+function dev(){try{return localStorage.getItem("d63_dev")||""}catch(e){return ""}}
+function rpc(fn,body){return fetch(U+"/rest/v1/rpc/"+fn,{method:"POST",headers:{apikey:K,Authorization:"Bearer "+K,"Content-Type":"application/json"},body:JSON.stringify(body)}).then(function(r){if(!r.ok)throw 0;return r.text()}).then(function(t){return t?JSON.parse(t):null})}
+function collect(){
+ var out={};
+ try{for(var i=0;i<localStorage.length;i++){var k=localStorage.key(i);if(!k||SKIP[k])continue;out[k]=localStorage.getItem(k)}}catch(e){}
+ return out;
+}
+function push(){
+ var p=prof(),d=dev();if(!p||!p.code||!d)return;
+ if(busy)return;busy=true;
+ rpc("prog_put",{p_dev:d,p_data:collect()}).catch(function(){}).then(function(){busy=false});
+}
+function later(){clearTimeout(timer);timer=setTimeout(push,4000)}
+function pull(){
+ var p=prof(),d=dev();if(!p||!p.code||!d)return Promise.resolve();
+ return rpc("prog_get",{p_dev:d}).then(function(o){
+  if(!o)return;
+  var local=collect(),changed=0;
+  Object.keys(o).forEach(function(k){
+   if(SKIP[k])return;
+   var v=o[k];if(v==null)return;
+   if(local[k]==null){try{localStorage.setItem(k,v);changed++}catch(e){}}
+  });
+  applied=true;
+  if(changed)later();
+ }).catch(function(){});
+}
+try{
+ var _set=localStorage.setItem.bind(localStorage);
+ localStorage.setItem=function(k,v){var r=_set(k,v);try{if(!SKIP[k])later()}catch(e){}return r};
+ var _rem=localStorage.removeItem.bind(localStorage);
+ localStorage.removeItem=function(k){var r=_rem(k);try{if(!SKIP[k])later()}catch(e){}return r};
+}catch(e){}
+setTimeout(pull,2200);
+setTimeout(function(){if(!applied)pull()},6000);
+addEventListener("visibilitychange",function(){if(document.visibilityState==="hidden")push()});
+addEventListener("pagehide",push);
 })();
 </script>
 </body></html>
