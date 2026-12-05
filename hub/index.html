@@ -1086,7 +1086,7 @@ function openAI(){
 }
 function closeAI(){var ov=document.getElementById("d63ai");if(ov)ov.remove();AIOPEN=false}
 function entry(){
- load().then(function(){var u=unread();if(!u.length)return;var top=u[0],m=meta(top.kind);
+ load().then(function(){var u=unread().filter(function(x){return x.kind!=="ai"});if(!u.length)return;var top=u[0],m=meta(top.kind);
   var ov=document.createElement("div");ov.id="d63nbox";ov.style.zIndex=10066;
   ov.innerHTML='<div class="sh" style="border-radius:18px;margin:auto;max-width:420px"><div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap">'+badge(top.kind)+'<b style="font-size:16px;color:#0f6b5f">عندك جديد</b></div>'
    +'<div class="bd" style="margin-top:10px;background:#f6f9fd;border:1px solid #e1e9f4;border-radius:12px;padding:10px;white-space:pre-wrap;line-height:1.8">'+esc(top.body)+'</div>'
