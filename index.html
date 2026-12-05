@@ -5929,6 +5929,7 @@ function renderProf(){
  if(location.hash==="#prof"||location.hash==="#admin63"){try{route()}catch(e){}}
 })();
 function showGate(){
+ if(location.hash==="#admin63")return;
  var p=cached();
  if(p&&p.name&&p.grp){var g0=document.getElementById("d63gate");if(g0)g0.remove();return}
  if(document.getElementById("d63gate"))return;
