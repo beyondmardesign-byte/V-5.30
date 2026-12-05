@@ -5934,6 +5934,18 @@ function renderProf(){
  var ph=app.querySelector(".ph");
  var p=cached();
  var wrap=document.createElement("div");wrap.innerHTML=cardHTML(p);
+ var oldCard=document.getElementById("v4prof");
+ if(oldCard){
+  var statsEl=null;
+  for(var ci=0;ci<oldCard.children.length;ci++){var ch=oldCard.children[ci];if((ch.innerText||"").indexOf("سؤال اتحل")>=0){statsEl=ch;break}}
+  if(statsEl){
+   var sb=document.createElement("div");sb.id="d63stats";
+   sb.innerHTML='<div class="mu" style="margin:12px 0 6px">إحصائياتك</div>';
+   sb.appendChild(statsEl);
+   wrap.firstChild.insertBefore(sb,wrap.firstChild.querySelector("#d63codebox")||null);
+  }
+  oldCard.remove();
+ }
  var node=wrap.firstChild;
  if(ph&&ph.parentNode)ph.parentNode.insertBefore(node,ph.nextSibling);else app.insertBefore(node,app.firstChild);
  bind(node,p,function(o){p=o;renderProf()});
