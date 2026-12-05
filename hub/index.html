@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Data 63 Hub</title>
-<meta http-equiv="cache-control" content="no-store"><meta name="d63build" content="20261205b">
+<meta http-equiv="cache-control" content="no-store"><meta name="d63build" content="20261205c">
 <link rel="icon" type="image/png" href="assets/favicon.png?v=20261205a">
 <style>
 :root{--ink:#1f2a2b;--ink2:#5a6566;--line:#e3e8e8;--teal:#0f5f61;--bg:#f4f7f7;--card:#fff}
@@ -109,15 +109,23 @@ var MODULES = [
 /* ===== موديول POD: قسمين ===== */
 /* لما الملفات تتوافق: حط file:'files/xxx.pdf' و yt:'<youtube id>' (الفيديو أفقي 16:9) */
 var POD_SECTIONS = [
-  {key:'pharma', name:'Pharmacology', desc:'فارماكولوجي — ملف التأسيس وشرحه', file:null, fileLabel:'', yt:null},
-  {key:'path',   name:'Pathology',    desc:'باثولوجي — ملف التأسيس وشرحه',  file:null, fileLabel:'', yt:null}
+  {key:'pharma', name:'Pharmacology', desc:'فارماكولوجي — ملف التأسيس وشرحه', file:'files/pod-pharmacology-lec0-foundation.pdf', fileLabel:'تحميل ملف التأسيس (PDF، 17 صفحة)', yt:null},
+  {key:'path',   name:'Pathology',    desc:'باثولوجي — ملف التأسيس وشرحه',  file:'files/pod-pathology-lec0-foundation.pdf', fileLabel:'تحميل ملف التأسيس (PDF، 31 صفحة)', yt:null}
 ];
 
 /* ===== ذاكر ملفات اليوم ===== */
 /* كل عنصر: {n, tag:'Lecture 0 · Foundation', title, desc, file:'files/x.pdf', fileLabel:'تحميل الملف (PDF)', yt:'<youtube id>'} */
 var DAILY = [
-  {key:'path',   name:'باثولوجي', items:[]},
-  {key:'pharma', name:'فارما',    items:[]}
+  {key:'path', name:'باثولوجي', items:[
+    {n:0, tag:'Lecture 0 · Foundation', title:'ملف التأسيس — باثولوجي',
+     desc:'تأسيس الباثولوجي من الصفر: لغة المادة، الخلية، الالتهاب والشفاء، الدورة الدموية، الأورام، والتشخيص. ستة أجزاء وكل موضوع على شكل رحلة بمحطات مرقّمة.',
+     file:'files/pod-pathology-lec0-foundation.pdf', fileLabel:'تحميل ملف التأسيس (PDF، 31 صفحة)', yt:null}
+  ]},
+  {key:'pharma', name:'فارما', items:[
+    {n:0, tag:'Lecture 0 · Foundation', title:'ملف التأسيس — فارما',
+     desc:'تأسيس الفارماكولوجي من الصفر: رحلة الدوا ADME، القرص لحد الدم وfirst pass، التوزيع وVd، الميتابوليزم، عمر النص وsteady state، المستقبلات، الإشارة اللاإرادية، المضاد الحيوي وأهدافه، الأعراض الجانبية، والوصفة.',
+     file:'files/pod-pharmacology-lec0-foundation.pdf', fileLabel:'تحميل ملف التأسيس (PDF، 17 صفحة)', yt:null}
+  ]}
 ];
 
 var VIDEOS = [
