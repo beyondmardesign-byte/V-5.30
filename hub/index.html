@@ -4,7 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Data 63 Hub</title>
-<link rel="icon" type="image/png" href="assets/favicon.png">
+<meta http-equiv="cache-control" content="no-store"><meta name="d63build" content="20261205a">
+<link rel="icon" type="image/png" href="assets/favicon.png?v=20261205a">
 <style>
 :root{--ink:#1f2a2b;--ink2:#5a6566;--line:#e3e8e8;--teal:#0f5f61;--bg:#f4f7f7;--card:#fff}
 *{box-sizing:border-box}
@@ -90,7 +91,7 @@ textarea.qta{width:100%;min-height:110px;border:1px solid var(--line);border-rad
 </style>
 </head>
 <body>
-<header><img src="assets/logo.png" alt="Data 63 Team"><h1>Data 63 Hub</h1><p>كل فيديوهات وملفات الدفعة في مكان واحد</p></header>
+<header><img src="assets/logo.png?v=20261205a" alt="Data 63 Team"><h1>Data 63 Hub</h1><p>كل فيديوهات وملفات الدفعة في مكان واحد</p></header>
 <div class="wrap" id="app"></div>
 <footer>Data 63 Team</footer>
 <script>
@@ -360,8 +361,8 @@ var PDFV=null;
 function closeViewer(){if(PDFV){PDFV.dead=true;try{PDFV.el.remove()}catch(e){}PDFV=null}document.body.style.overflow=''}
 function loadPdfJs(cb){
   if(window.pdfjsLib){cb();return}
-  var sc=document.createElement('script');sc.src='assets/pdf.min.js';
-  sc.onload=function(){pdfjsLib.GlobalWorkerOptions.workerSrc='assets/pdf.worker.min.js';cb()};
+  var sc=document.createElement('script');sc.src='assets/pdf.min.js?v=20261205a';
+  sc.onload=function(){pdfjsLib.GlobalWorkerOptions.workerSrc='assets/pdf.worker.min.js?v=20261205a';cb()};
   sc.onerror=function(){cb(true)};document.head.appendChild(sc);
 }
 function openViewer(path){
