@@ -5902,6 +5902,7 @@ function adminHTML(list,q,err){
    +'<div style="display:flex;gap:8px;align-items:center"><b style="font-size:17px;letter-spacing:2px">'+esc(x.code)+'</b><span style="font-weight:600">'+esc(x.name)+'</span></div>'
    +'<div class="mu" style="margin-top:4px">'+(x.grp?'جروب: '+esc(x.grp)+' · ':'')+(x.seat?'جلوس: '+esc(x.seat)+' · ':'')+(x.tg?'تليجرام: '+esc(x.tg)+' · ':'')+(x.wa?'واتساب: '+esc(x.wa)+' · ':'')+(x.phone?'هاتف: '+esc(x.phone):'')+'</div>'
    +(x.bio?'<div class="mu" style="margin-top:4px">'+esc(x.bio)+'</div>':'')
+   +'<button type="button" class="d63sendto" data-code="'+esc(x.code)+'" style="margin-top:8px;border:1px solid #b9cdee;background:#eef4fe;color:#1c5fa8;border-radius:10px;padding:6px 10px;font:inherit;font-size:12.5px;cursor:pointer">✉️ إرسال رسالة</button>'
    +'</div>'}).join(""):'<div class="mu" style="margin-top:10px">مفيش نتايج مطابقة</div>'):'')
  +'<div style="margin-top:12px"><a class="lnk" href="#prof"><span>← رجوع للملف الشخصي</span><i>←</i></a></div></div>';
 }
@@ -5931,6 +5932,23 @@ function bindAdmin(){
  };
  var q=document.getElementById("d63admq");
  if(q)q.oninput=function(){Q=q.value;var pos=q.selectionStart;renderAdmin();var q2=document.getElementById("d63admq");if(q2){q2.focus();try{q2.setSelectionRange(pos,pos)}catch(e){}}};
+ var appA=document.getElementById("app");
+ if(appA&&!appA.__d63msg){appA.__d63msg=1;appA.addEventListener("click",function(e){
+  var b=e.target.closest?e.target.closest(".d63sendto"):null;if(!b)return;
+  var row=b.parentNode,old=row.querySelector(".d63inl");if(old){old.remove();return}
+  var d=document.createElement("div");d.className="d63inl";d.style.cssText="margin-top:8px";
+  d.innerHTML='<textarea rows="2" placeholder="اكتب الرسالة" style="width:100%;box-sizing:border-box;padding:9px;border-radius:10px;border:1px solid #d7dfea;font:inherit"></textarea><div style="margin-top:6px;display:flex;align-items:center;gap:8px"><button type="button" class="btn">إرسال</button><span class="mu"></span></div>';
+  row.appendChild(d);
+  var ta=d.querySelector("textarea"),sb=d.querySelector("button"),sp=d.querySelector("span");
+  sb.onclick=function(){
+   var body=ta.value.trim();if(!body){sp.textContent="اكتب الرسالة الأول";return}
+   sb.disabled=true;sp.textContent="بنبعت…";
+   rpc("msg_send",{p_secret:SEC,p_code:b.getAttribute("data-code"),p_body:body}).then(function(){
+    sp.style.color="#2a6b4b";sp.textContent="اتبعتت ✅";ta.value="";
+    return rpc("msg_admin_list",{p_secret:SEC}).then(function(l){MMSGS=l||[]}).catch(function(){});
+   }).catch(function(){sb.disabled=false;sp.style.color="#b3261e";sp.textContent="مش قادر أبعت دلوقتي"});
+  };
+ });}
  var msb=document.getElementById("d63msend");
  if(msb)msb.onclick=function(){
   var c=document.getElementById("d63mcode"),b=document.getElementById("d63mbody"),mm=document.getElementById("d63mmsg");
