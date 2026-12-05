@@ -825,7 +825,7 @@ function render(){
     h=back('#/recordings','رجوع')+'<h2>'+(isSum?'تلخيص المحاضرات وأهم النقاط':'المحاضرات المسجلة')+'</h2>';
     var list=RECORDINGS.map(function(x,i){return {rec:x,i:i}}).filter(function(o){return isSum?o.rec.summary:o.rec.doctor});
     if(!list.length&&!isSum){
-      var pv=[];POD_SUBJECTS.forEach(function(sub){sub.lecs.forEach(function(lc){if(lc.video||lc.yt)pv.push({sub:sub.name,lc:lc})})});
+      var REC_HIDDEN=true;/* مؤقتاً: المحتوى مخفي بأمر المستخدم (62902601) — رجّعه false عشان يرجع */var pv=[];if(!REC_HIDDEN)POD_SUBJECTS.forEach(function(sub){sub.lecs.forEach(function(lc){if(lc.video||lc.yt)pv.push({sub:sub.name,lc:lc})})});
       if(pv.length){
         h+=pv.map(function(o){var lc=o.lc,yid=lc.yt?String(lc.yt).replace(/[^A-Za-z0-9_-]/g,''):'';
           return '<section class="card"><h3>'+esc(lc.title)+' — '+esc(o.sub)+'</h3>'+(lc.dur?'<p class="dur">'+esc(lc.dur)+'</p>':'')+(lc.desc?'<p class="contents">'+esc(lc.desc)+'</p>':'')
