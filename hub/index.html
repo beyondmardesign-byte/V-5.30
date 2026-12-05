@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Data 63 Hub</title>
-<meta http-equiv="cache-control" content="no-store"><meta name="d63build" content="20261205g">
+<meta http-equiv="cache-control" content="no-store"><meta name="d63build" content="20261205h">
 <link rel="icon" type="image/png" href="assets/favicon.png?v=20261205a">
 <style>
 :root{--ink:#1f2a2b;--ink2:#5a6566;--line:#e3e8e8;--teal:#0f5f61;--bg:#f4f7f7;--card:#fff}
@@ -85,6 +85,18 @@ textarea.qta{width:100%;min-height:110px;border:1px solid var(--line);border-rad
 .qa .lbl{color:var(--teal);font-size:13px;font-weight:700;display:block;margin-bottom:4px}
 .qa .qatg{display:block;width:100%;min-height:44px;margin-top:10px;border:1px solid var(--teal);background:#fff;color:var(--teal);border-radius:10px;font:inherit;font-weight:700;cursor:pointer}
 .qa .qatg:hover{background:var(--teal);color:#fff}
+.podsubs{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:12px 0 4px}
+.podsub{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;min-height:96px;padding:10px 6px;border:1px solid var(--line);border-radius:12px;background:#fff;font:inherit;font-weight:700;color:var(--teal);cursor:pointer}
+.podsub svg{width:34px;height:34px}
+.podsub.on{border-color:var(--teal);background:var(--card);box-shadow:0 0 0 2px rgba(15,107,95,.10)}
+.podsub span{font-size:15px}
+.podlist{margin-top:12px}
+.podlec{display:flex;align-items:center;gap:10px;width:100%;min-height:48px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:#fff;font:inherit;color:var(--ink);text-align:right;cursor:pointer;margin-bottom:8px}
+.podlec .n{flex:0 0 34px;height:34px;border-radius:50%;background:var(--teal);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:700}
+.podlec .t{flex:1;font-weight:700;font-size:15px;line-height:1.4}
+.podlec .ar{color:var(--teal);font-size:13px}
+.poddet{border-top:1px solid var(--line);margin:2px 0 12px;padding-top:12px}
+.poddet .lbl2{display:block;color:var(--teal);font-size:13px;font-weight:700;margin:10px 0 6px}
 .recbtns{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 @media(max-width:480px){.recbtns{grid-template-columns:1fr}}
 .recb{min-height:52px;border:1px solid var(--teal);background:#fff;color:var(--teal);border-radius:12px;font:inherit;font-weight:700;cursor:pointer;padding:8px 12px}
@@ -112,11 +124,27 @@ var MODULES = [
   {name:'BMS', to:'#/bms', d:'مادتين: Parasitology وMicrobiology'},
   {name:'POD', to:'#/pod', d:'قسمين: Pharmacology وPathology'}
 ];
-/* ===== موديول POD: قسمين ===== */
-/* لما الملفات تتوافق: حط file:'files/xxx.pdf' و yt:'<youtube id>' (الفيديو أفقي 16:9) */
-var POD_SECTIONS = [
-  {key:'pharma', name:'Pharmacology', desc:'فارماكولوجي — ملف التأسيس وشرحه', file:'files/pod-pharmacology-lec0-foundation.pdf', fileLabel:'تحميل ملف التأسيس (PDF، 17 صفحة)', video:'media/pod-pharmacology-foundation-1080p.mp4', dur:'36 دقيقة و18 ثانية', yt:null},
-  {key:'path',   name:'Pathology',    desc:'باثولوجي — ملف التأسيس وشرحه',  file:'files/pod-pathology-lec0-foundation.pdf', fileLabel:'تحميل ملف التأسيس (PDF، 31 صفحة)', video:'media/pod-pathology-foundation-1080p.mp4', dur:'35 دقيقة و12 ثانية', yt:null}
+/* ===== موديول POD: 3 أقسام × مادتين × محاضرات ===== */
+var POD_ICON = {
+  pharma:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="8" width="18" height="8" rx="4"/><path d="M12 8v8"/><path d="M7.5 8a4 4 0 0 0 0 8"/></svg>',
+  path:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="7"/><circle cx="10" cy="11" r="2.2"/><path d="M16.5 7.5 21 3"/><path d="M15 5.5 18.5 9"/></svg>'
+};
+var POD_SUBJECTS = [
+  {key:'pharma', name:'الفارماكولوجي', lecs:[
+    {n:0, title:'المحاضرة صفر — التأسيس', desc:'تأسيس من الصفر قبل محاضرات الفارماكولوجي.',
+     file:'files/pod-pharmacology-lec0-foundation.pdf', fileLabel:'تحميل ملف التأسيس (PDF، 17 صفحة)',
+     video:'media/pod-pharmacology-foundation-1080p.mp4', dur:'36 دقيقة و18 ثانية'}
+  ]},
+  {key:'path', name:'الباثولوجي', lecs:[
+    {n:0, title:'المحاضرة صفر — التأسيس', desc:'تأسيس من الصفر قبل محاضرات الباثولوجي.',
+     file:'files/pod-pathology-lec0-foundation.pdf', fileLabel:'تحميل ملف التأسيس (PDF، 31 صفحة)',
+     video:'media/pod-pathology-foundation-1080p.mp4', dur:'35 دقيقة و12 ثانية'}
+  ]}
+];
+var POD_AREAS = [
+  {key:'files', name:'ملفات الشرح', hint:'ملف كل محاضرة'},
+  {key:'rec',   name:'التسجيلات',   hint:'تسجيل كل محاضرة'},
+  {key:'sum',   name:'الملخصات',    hint:'ملخص كل محاضرة'}
 ];
 
 /* ===== ذاكر ملفات اليوم ===== */
@@ -357,6 +385,25 @@ function qcard(it){
   return '<div class="qa"><span class="lbl">سؤال '+it.n+'</span><p class="q">'+esc(it.q)+'</p>'+(it.a?btn+'<div class="qaw" hidden><span class="lbl" style="margin-top:12px">الإجابة</span><p class="a">'+esc(it.a)+'</p></div>':'<p class="soon" style="margin:0">في انتظار الرد</p>')+'</div>';
 }
 document.addEventListener('click',function(e){
+  var sb=e.target.closest?e.target.closest('.podsub'):null;
+  if(sb){
+    var card=sb.closest('.card'), key=sb.getAttribute('data-area')+'-'+sb.getAttribute('data-subj');
+    var wasOn=sb.classList.contains('on');
+    card.querySelectorAll('.podsub').forEach(function(x){x.classList.remove('on')});
+    card.querySelectorAll('.podlist').forEach(function(x){x.hidden=true});
+    card.querySelectorAll('.poddet').forEach(function(x){x.hidden=true});
+    if(!wasOn){sb.classList.add('on');var l=card.querySelector('[data-list="'+key+'"]');if(l)l.hidden=false;}
+    return;
+  }
+  var lb=e.target.closest?e.target.closest('.podlec'):null;
+  if(lb){
+    var card2=lb.closest('.card'), k=lb.getAttribute('data-lec');
+    var det=card2.querySelector('[data-det="'+k+'"]');
+    if(det){var wasOpen=!det.hidden;card2.querySelectorAll('.poddet').forEach(function(x){x.hidden=true});det.hidden=wasOpen;}
+    return;
+  }
+});
+document.addEventListener('click',function(e){
   var b=e.target.closest?e.target.closest('.qatg'):null;if(!b)return;
   var w=b.nextElementSibling;if(!w)return;var h=w.hidden;w.hidden=!h;
   b.textContent=h?'اخفي الإجابة':'أظهر الإجابة';b.setAttribute('aria-expanded',h?'true':'false');
@@ -563,22 +610,35 @@ function render(){
       return o+'</section>';
     }).join('');
   }else if(r==='#/pod'){
-    h=back('#/files','رجوع')+'<h2>داتا موديول POD</h2><p class="meta">الموديول مقسوم قسمين: Pharmacology وPathology، وتحت كل قسم ملف التأسيس وشرحه.</p>';
-    h+=POD_SECTIONS.map(function(sec){
-      var o='<section class="card"><h3>'+esc(sec.name)+'</h3>';
-      if(sec.desc)o+='<p class="meta">'+esc(sec.desc)+'</p>';
-      o+='<h4 style="margin:14px 0 6px;font-size:17px">الملف</h4>';
-      o+=sec.file?('<a class="dl" href="#/view/'+encodeURIComponent(sec.file)+'">عرض الملف بملء الشاشة</a> <a class="dl" href="'+sec.file+'" download>'+esc(sec.fileLabel||'تحميل الملف')+'</a>'):'<p class="soon">ملف التأسيس لسه هينزل هنا.</p>';
-      o+='<h4 style="margin:16px 0 6px;font-size:17px">الشرح</h4>';
-      if(sec.dur)o+='<p class="dur">'+esc(sec.dur)+'</p>';
-      var yid=sec.yt?String(sec.yt).replace(/[^A-Za-z0-9_-]/g,''):'';
-      if(sec.video){
-        o+='<div class="player v16"><video controls preload="metadata" playsinline src="'+esc(sec.video)+'"></video></div>';
-      }else if(yid){
-        o+='<div class="player ytp"><div class="ytwrap"><iframe src="https://www.youtube-nocookie.com/embed/'+yid+'?rel=0&playsinline=1" title="'+esc(sec.name)+'" loading="lazy" allow="accelerometer; encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe></div></div>';
-      }else{
-        o+='<p class="soon">فيديو الشرح لسه هينزل هنا (أفقي 16:9).</p>';
-      }
+    h=back('#/files','رجوع')+'<h2>داتا موديول POD</h2><p class="meta">اختار القسم، بعدين المادة، بعدين المحاضرة.</p>';
+    h+=POD_AREAS.map(function(ar,ai){
+      var o='<section class="card"><h3>'+esc(ar.name)+'</h3><p class="meta" style="margin:2px 0 0">'+esc(ar.hint)+'</p><div class="podsubs">';
+      o+=POD_SUBJECTS.map(function(sub){
+        return '<button type="button" class="podsub" data-area="'+ar.key+'" data-subj="'+sub.key+'">'+POD_ICON[sub.key]+'<span>'+esc(sub.name)+'</span></button>';
+      }).join('');
+      o+='</div>';
+      o+=POD_SUBJECTS.map(function(sub){
+        var l='<div class="podlist" data-list="'+ar.key+'-'+sub.key+'" hidden>';
+        if(!sub.lecs.length)l+='<p class="soon">مفيش محاضرات هنا لسه.</p>';
+        l+=sub.lecs.map(function(lc){
+          var d='<div class="poddet" data-det="'+ar.key+'-'+sub.key+'-'+lc.n+'" hidden>';
+          if(ar.key!=='sum'){
+            d+='<span class="lbl2">الملف</span>';
+            d+=lc.file?('<a class="dl" href="#/view/'+encodeURIComponent(lc.file)+'">عرض الملف بملء الشاشة</a> <a class="dl" href="'+lc.file+'" download>'+esc(lc.fileLabel||'تحميل الملف')+'</a>'):'<p class="soon">الملف لسه هينزل هنا.</p>';
+            d+='<span class="lbl2">الفيديو</span>';
+            var yid=lc.yt?String(lc.yt).replace(/[^A-Za-z0-9_-]/g,''):'';
+            if(lc.dur)d+='<p class="dur">'+esc(lc.dur)+'</p>';
+            if(lc.video)d+='<div class="player v16"><video controls preload="metadata" playsinline src="'+esc(lc.video)+'"></video></div>';
+            else if(yid)d+='<div class="player ytp"><div class="ytwrap"><iframe src="https://www.youtube-nocookie.com/embed/'+yid+'?rel=0&playsinline=1" title="'+esc(lc.title)+'" loading="lazy" allow="accelerometer; encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe></div></div>';
+            else d+='<p class="soon">الفيديو لسه هينزل هنا.</p>';
+          }else{
+            d+=lc.summary?('<a class="dl" href="#/view/'+encodeURIComponent(lc.summary)+'">عرض الملخص</a>'):'<p class="soon">الملخص لسه هينزل هنا.</p>';
+          }
+          d+='</div>';
+          return '<button type="button" class="podlec" data-lec="'+ar.key+'-'+sub.key+'-'+lc.n+'"><span class="n">'+lc.n+'</span><span class="t">'+esc(lc.title)+'</span><span class="ar">تفاصيل</span></button>'+d;
+        }).join('');
+        return l+'</div>';
+      }).join('');
       return o+'</section>';
     }).join('');
   }else{
