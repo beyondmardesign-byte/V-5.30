@@ -5768,6 +5768,7 @@ P.qbankall=()=>{
  +`<div class="v21bh v21bh2" style="--h:45">المواد الفرعية</div><div class="v21list">${SUBS.map(sg).join("")}</div>`
  +`<div class="v21foot">${back("#more","كل الأقسام")}</div>`)};
 }catch(err){try{console.error("v21",err)}catch(e){}}
+try{if(/^#(revlist|qbankall|arch|sq-|sub-|rep-|focus-|qbmod-|qbm|qbp|qbg)/.test(location.hash)&&typeof route==="function")route()}catch(e){}
 })();
 </script><script id="xs-js">(function(){
 var P_=window.P||(typeof P!=="undefined"?P:null);if(!P_)return;
