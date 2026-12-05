@@ -513,6 +513,7 @@ function splitAtt(body){
   try{return {text:t,atts:JSON.parse(j)||[]}}catch(e){return {text:t,atts:[]}}
 }
 
+function profCode(){try{var p=JSON.parse(localStorage.getItem('d63_prof_cache')||'null');return (p&&p.code)?p.code:null}catch(e){return null}}
 var OWN_KEY='d63q_own';
 function ownMap(){try{return JSON.parse(localStorage.getItem(OWN_KEY)||'{}')}catch(e){return {}}}
 function ownSet(id,tok){var m=ownMap();m[String(id)]=tok;try{localStorage.setItem(OWN_KEY,JSON.stringify(m))}catch(e){}}
@@ -526,7 +527,7 @@ function qcard(it){
   var mine=ownGet(it.n);
   var ownAttr=mine?' data-own="1"':'';
   var own=mine?'<div class="qown"><button type="button" data-edit="'+it.n+'">تعديل</button><button type="button" data-del="'+it.n+'">حذف</button></div>':'';
-  return '<div class="qa"'+ownAttr+'><span class="lbl">سؤال '+it.n+'</span><p class="q">'+renderFmt(sp.text)+'</p>'+renderAtts(sp.atts)+more+own+(it.a?btn+'<div class="qaw" hidden><span class="lbl" style="margin-top:12px">الإجابة</span><p class="a">'+renderFmt(it.a)+'</p></div>':'<p class="soon" style="margin:0">في انتظار الرد</p>')+'</div>';
+  return '<div class="qa"'+ownAttr+'><span class="lbl">'+(it.code?('رسالة من '+esc(it.code)):('سؤال '+it.n))+'</span><p class="q">'+renderFmt(sp.text)+'</p>'+renderAtts(sp.atts)+more+own+(it.a?btn+'<div class="qaw" hidden><span class="lbl" style="margin-top:12px">الإجابة</span><p class="a">'+renderFmt(it.a)+'</p></div>':'<p class="soon" style="margin:0">في انتظار الرد</p>')+'</div>';
 }
 function setSubmitLabel(t){var b=document.querySelector('#qform .qbtn');if(b)b.textContent=t;}
 document.addEventListener('click',function(e){
@@ -617,9 +618,9 @@ document.addEventListener('click',function(e){
 function qNoneCheck(){var l=document.getElementById('qlist'),n=document.getElementById('qnone');if(!l||!n)return;var mine=l.classList.contains('mineonly');n.hidden=!(mine&&!l.querySelector('.qa[data-own]'));}
 function loadFeed(){
   var box=document.getElementById('qlist');if(!box)return;
-  fetch(SUPA_URL+'/rest/v1/questions?select=id,body,answer&order=id.desc&limit=200',{headers:{'apikey':SUPA_KEY,'Authorization':'Bearer '+SUPA_KEY}})
+  fetch(SUPA_URL+'/rest/v1/questions?select=id,body,answer,by_code&order=id.desc&limit=200',{headers:{'apikey':SUPA_KEY,'Authorization':'Bearer '+SUPA_KEY}})
   .then(function(r){if(!r.ok)throw 0;return r.json()}).then(function(rows){
-    var items=rows.map(function(x){return {n:x.id,q:x.body,a:x.answer}});
+    var items=rows.map(function(x){return {n:x.id,q:x.body,a:x.answer,code:x.by_code}});
     box.innerHTML=items.length?items.map(qcard).join(''):'<p class="soon">كن أول من يكتب هنا.</p>';qclamp(box);qNoneCheck();
   }).catch(function(){box.innerHTML=QUESTIONS.length?QUESTIONS.map(qcard).join(''):'<p class="soon">تعذر تحميل الأسئلة، جرب تحديث الصفحة.</p>';qclamp(box);qNoneCheck();});
 }
@@ -676,12 +677,12 @@ function wireQuestions(){
       var tok=Math.random().toString(36).slice(2)+Date.now().toString(36);
       return fetch(SUPA_URL+'/rest/v1/questions?select=id',{method:'POST',
         headers:{'apikey':SUPA_KEY,'Authorization':'Bearer '+SUPA_KEY,'Content-Type':'application/json','Prefer':'return=representation'},
-        body:JSON.stringify({body:full,edit_token:tok})
+        body:JSON.stringify({body:full,edit_token:tok,by_code:profCode()})
       }).then(function(r){
         if(r.ok)return r.json().then(function(rows){return {rows:rows,tok:tok};});
         return fetch(SUPA_URL+'/rest/v1/questions?select=id',{method:'POST',
           headers:{'apikey':SUPA_KEY,'Authorization':'Bearer '+SUPA_KEY,'Content-Type':'application/json','Prefer':'return=representation'},
-          body:JSON.stringify({body:full})
+          body:JSON.stringify({body:full,by_code:profCode()})
         }).then(function(r2){return r2.ok?r2.json().then(function(rows){return {rows:rows,tok:null};}):null;});
       }).then(function(res){
         if(!res){msg.textContent='حصلت مشكلة في الإرسال، جرب تاني';return;}
