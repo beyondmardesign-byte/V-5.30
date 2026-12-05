@@ -6066,4 +6066,108 @@ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",
 </script>
 <script>
 (function(){try{var b=document.createElement('button');b.id='d63refresh';b.type='button';b.setAttribute('aria-label','تحديث الصفحة');b.textContent='\u21bb';b.addEventListener('click',function(){var base=location.href.split('#')[0].split('?')[0];location.replace(base+'?r='+Date.now()+(location.hash||''));});document.body.appendChild(b);}catch(e){}})();
-</script></body></html>
+</script>
+<style id="d63notif-css">
+#d63mail,#d63myq{position:fixed;top:calc(10px + env(safe-area-inset-top,0px));z-index:9;width:44px;height:44px;border-radius:14px;border:2px solid var(--ln,var(--line,#d9deee));background:var(--glass,#fff);backdrop-filter:blur(10px);font-size:20px;line-height:1;cursor:pointer;color:inherit;display:flex;align-items:center;justify-content:center}
+#d63mail:active,#d63myq:active{transform:scale(.94)}
+#d63mail .nb{position:absolute;top:-5px;right:-5px;min-width:18px;height:18px;border-radius:999px;background:#d32f2f;color:#fff;font:700 11px/18px system-ui;text-align:center;padding:0 4px}
+#d63nbox{position:fixed;inset:0;z-index:10060;background:rgba(10,20,30,.5);display:flex;align-items:flex-end;justify-content:center}
+#d63nbox .sh{background:var(--sf,#fff);border-radius:18px 18px 0 0;box-shadow:0 -10px 40px rgba(0,0,0,.3);padding:16px;max-width:560px;width:100%;max-height:86vh;overflow:auto;direction:rtl;color:var(--ink,#141b33)}
+#d63nbox .it{border:1px solid var(--ln,#e3eaf5);border-radius:12px;padding:10px;margin:8px 0}
+#d63nbox .it b{font-size:14px}
+#d63nbox .it .bd{margin-top:6px;white-space:pre-wrap;line-height:1.8;font-size:14.5px}
+#d63nbox .it .tm{font-size:11px;opacity:.65;margin-top:4px}
+#d63nbox .it .go{margin-top:8px;border:1px solid var(--ln,#d9deee);background:var(--gs,#eef2f8);border-radius:10px;padding:6px 10px;font:inherit;font-size:12.5px;cursor:pointer}
+#d63nbox .new{background:#fdeceb;color:#b3261e;border-radius:999px;padding:2px 8px;font-size:11px}
+#d63ntoast{position:fixed;left:50%;bottom:calc(90px + env(safe-area-inset-bottom,0px));transform:translate(-50%,20px);opacity:0;pointer-events:none;z-index:10070;background:#0f6b5f;color:#fff;font:700 14px var(--hf,system-ui);padding:10px 18px;border-radius:99px;box-shadow:0 10px 28px rgba(0,0,0,.28);transition:opacity .25s,transform .25s;max-width:90vw;text-align:center}
+#d63ntoast.on{opacity:1;transform:translate(-50%,0)}
+</style>
+<script id="d63notif">
+(function(){
+"use strict";
+var U="https://jcdhblowdkwojxrfnedl.supabase.co", K="sb_publishable_Q_ne827DJAYy3iyo3n2wMg_iAf6wPxC";
+var LSK="d63_dev", CACHE="d63_prof_cache";
+var HUB=(location.pathname.indexOf("/hub")===0);
+var N=[], OPEN=false;
+function esc(s){return String(s==null?"":s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;")}
+function dev(){var d=null;try{d=localStorage.getItem(LSK)}catch(e){}if(!d){d="d"+Date.now().toString(36)+Math.random().toString(36).slice(2,10);try{localStorage.setItem(LSK,d)}catch(e){}}return d}
+function prof(){try{return JSON.parse(localStorage.getItem(CACHE)||"null")}catch(e){return null}}
+function rpc(fn,body){return fetch(U+"/rest/v1/rpc/"+fn,{method:"POST",headers:{apikey:K,Authorization:"Bearer "+K,"Content-Type":"application/json"},body:JSON.stringify(body)}).then(function(r){return r.text().then(function(t){if(!r.ok)throw new Error(t||("HTTP "+r.status));return t?JSON.parse(t):null})})}
+function fmt(iso){try{var d=new Date(iso);if(isNaN(d.getTime()))return "";var z=function(n){return n<10?"0"+n:""+n};return z(d.getDate())+"/"+z(d.getMonth()+1)+" · "+z(d.getHours())+":"+z(d.getMinutes())}catch(e){return ""}}
+function toast(t){var e=document.getElementById("d63ntoast");if(!e){e=document.createElement("div");e.id="d63ntoast";document.body.appendChild(e)}e.textContent=t;e.classList.add("on");clearTimeout(e._t);e._t=setTimeout(function(){e.classList.remove("on")},3200)}
+function unread(){return N.filter(function(x){return !x.read_at})}
+function btn(id,label,left,title){
+ var b=document.getElementById(id);
+ if(!b){b=document.createElement("button");b.id=id;b.type="button";b.setAttribute("aria-label",title);b.style.left=left+"px";document.body.appendChild(b)}
+ b.innerHTML=label;
+ return b;
+}
+function paint(){
+ var p=prof();var m=document.getElementById("d63mail"),q=document.getElementById("d63myq");
+ if(!p||!p.code){if(m)m.remove();if(q)q.remove();return}
+ m=btn("d63mail","\uD83D\uDCEC",HUB?64:172,"البريد");
+ var u=unread().length;
+ m.innerHTML="\uD83D\uDCEC"+(u?'<span class="nb">'+(u>9?"9+":u)+'</span>':'');
+ m.onclick=openBox;
+ q=btn("d63myq","\uD83D\uDCAC",HUB?118:226,"آخر سؤال ليك");
+ q.onclick=goMyQ;
+}
+function load(){var p=prof();if(!p||!p.code)return Promise.resolve([]);return rpc("msg_mine",{p_dev:dev()}).then(function(l){N=l||[];paint();return N}).catch(function(){return []})}
+function markAll(){var un=unread();if(!un.length)return;Promise.all(un.map(function(x){return rpc("msg_read",{p_dev:dev(),p_id:x.id}).catch(function(){})})).then(function(){return load()})}
+function itemHTML(x){
+ var ic=x.kind==="admin"?"\uD83D\uDCEE":(x.kind==="answer"?"\u2705":"\uD83D\uDCAC");
+ var ttl=x.kind==="admin"?"رسالة من الإدارة":(x.kind==="answer"?"سؤالك اتجاوب عليه":"تعليق جديد على سؤالك");
+ var go=(x.kind!=="admin"&&x.ref_id)?'<button class="go" type="button" data-go="'+x.ref_id+'">افتح السؤال</button>':'';
+ return '<div class="it"><div style="display:flex;align-items:center;gap:8px"><b>'+ic+' '+ttl+'</b>'+(x.read_at?'':'<span class="new">جديدة</span>')+'</div>'
+  +(x.kind==="admin"?'<div class="bd">'+esc(x.body)+'</div>':'')
+  +'<div class="tm">'+fmt(x.created_at)+'</div>'+go+'</div>';
+}
+function openBox(){
+ if(OPEN)return;OPEN=true;
+ var ov=document.createElement("div");ov.id="d63nbox";
+ ov.innerHTML='<div class="sh"><div style="display:flex;align-items:center;gap:8px;margin-bottom:8px"><b style="font-size:17px">\uD83D\uDCEC البريد</b><button type="button" id="d63nx" style="margin-right:auto;border:0;background:#eef2f8;border-radius:10px;padding:6px 10px;font:inherit;cursor:pointer">إغلاق</button></div>'
+  +'<div class="mu" style="font-size:12px;opacity:.7;margin-bottom:6px">رسايل الإدارة وإشعارات أسئلتك. بتظهرلك إنت بس.</div>'
+  +(N.length?N.map(itemHTML).join(""):'<div style="opacity:.7">مفيش حاجة جديدة</div>')+'</div>';
+ document.body.appendChild(ov);
+ ov.addEventListener("click",function(e){if(e.target===ov)close()});
+ document.getElementById("d63nx").onclick=close;
+ ov.addEventListener("click",function(e){var g=e.target.closest?e.target.closest("[data-go]"):null;if(!g)return;var id=g.getAttribute("data-go");close();jump(id)});
+ markAll();
+}
+function close(){var ov=document.getElementById("d63nbox");if(ov)ov.remove();OPEN=false}
+function jump(id){
+ if(HUB){location.hash="#/questions";setTimeout(function(){scrollToQ(id)},700)}
+ else{location.href="/hub/?q="+encodeURIComponent(id)+"#/questions"}
+}
+function scrollToQ(id){
+ var el=document.querySelector('.qa[data-qid="'+id+'"]');
+ if(!el){setTimeout(function(){scrollToQ(id)},600);return}
+ el.scrollIntoView({block:"center"});
+ el.style.transition="box-shadow .3s";el.style.boxShadow="0 0 0 3px #0f6b5f";
+ setTimeout(function(){el.style.boxShadow=""},2600);
+}
+function goMyQ(){
+ var p=prof();if(!p||!p.code){toast("سجّل بياناتك الأول");return}
+ fetch(U+"/rest/v1/questions?select=id&by_code=eq."+encodeURIComponent(p.code)+"&order=id.desc&limit=1",{headers:{apikey:K,Authorization:"Bearer "+K}})
+ .then(function(r){return r.json()}).then(function(rows){
+  if(!rows||!rows.length){toast("مفيش أسئلة ليك لسه");return}
+  jump(rows[0].id);
+ }).catch(function(){toast("مش قادر أوصل للمنتدى دلوقتي")});
+}
+function entry(){
+ load().then(function(){var u=unread();if(!u.length)return;var top=u[0];
+  var ov=document.createElement("div");ov.id="d63nbox";ov.style.zIndex=10065;
+  ov.innerHTML='<div class="sh" style="border-radius:18px;margin:auto;max-width:420px"><div style="display:flex;align-items:center;gap:8px"><b style="font-size:17px;color:#0f6b5f">\uD83D\uDCEC عندك جديد</b></div>'
+   +'<div class="bd" style="margin-top:10px;background:#f6f9fd;border:1px solid #e1e9f4;border-radius:12px;padding:10px;white-space:pre-wrap;line-height:1.8">'+(top.kind==="admin"?esc(top.body):(top.kind==="answer"?"سؤالك في المنتدى اتجاوب عليه":"فيه تعليق جديد على سؤالك"))+'</div>'
+   +'<button type="button" id="d63nok" style="margin-top:10px;width:100%;background:#0f6b5f;color:#fff;border:0;border-radius:12px;padding:11px;font:inherit;font-size:15px;cursor:pointer">افتح البريد</button></div>';
+  document.body.appendChild(ov);
+  document.getElementById("d63nok").onclick=function(){ov.remove();openBox()};
+ });
+}
+paint();
+setTimeout(load,1500);
+setTimeout(entry,3200);
+addEventListener("hashchange",function(){setTimeout(paint,300)});
+})();
+</script>
+</body></html>
