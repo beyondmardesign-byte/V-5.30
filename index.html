@@ -5696,8 +5696,18 @@ let LAST_ARR=[];
 let CARD_Q=[];
 function addSaveButtons(){
  const cards=app.querySelectorAll(".v21q");if(!cards.length)return;
+ function qFromCard(c){
+  const nEl=c.querySelector('.v21qh i'),tEl=c.querySelector('.v21qt');
+  const opts=[].slice.call(c.querySelectorAll('.v21o')).map(function(b){return b.textContent.replace(/^\s*[A-Za-z][.)]?\s*/,'').trim()});
+  const al=c.querySelector('.v21al');
+  return {n:nEl?nEl.textContent.trim():'',q:tEl?tEl.textContent.trim():'',o:opts,
+   a:(c.getAttribute('data-a')||'').split(',').filter(function(x){return x!==''}).map(Number),
+   al:al?al.textContent.trim():'',ai:0,ar:0,ch:''};
+ }
  cards.forEach(function(c,i){
-  const q=CARD_Q[i]||LAST_ARR[i];if(!q)return;
+  let q=CARD_Q[i]||LAST_ARR[i];
+  if(!q||!q.q)q=qFromCard(c);
+  if(!q||!q.q)return;
   const k=qk(q);QREG[k]=q;
   if(c.querySelector("[data-save]"))return;
   const d=document.createElement("div");
