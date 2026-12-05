@@ -5682,7 +5682,7 @@ function wire(){
  const bt=document.getElementById("v21all");
  if(bt)bt.onclick=()=>{app.querySelectorAll(".v21q").forEach(q=>reveal(q,null));app.querySelectorAll(".v21q details").forEach(d=>d.open=true);bt.style.display="none"};
 }
-const go=html=>{app.innerHTML=html;wire()};
+const go=html=>{app.innerHTML=html;wire();try{addSaveButtons()}catch(e){}};
 document.addEventListener("click",function(e){var t=e.target;if(!t||!t.closest)return;
  var sv=t.closest("[data-save]");
  if(sv){var k=sv.getAttribute("data-save");if(rvSave(k)){sv.textContent="✅ اتحفظ للمراجعة";sv.disabled=true}else{sv.textContent="مش قادر أحفظ، مساحة الجهاز مليانة"}return}
@@ -5692,7 +5692,28 @@ document.addEventListener("click",function(e){var t=e.target;if(!t||!t.closest)r
  var rd=t.closest("[data-rvdel]");
  if(rd){rvDel(rd.getAttribute("data-rvdel"));P.revlist();return}
 });
-function listH(arr){let html="",lastKey=null,lastOlK=null;
+let LAST_ARR=[];
+function addSaveButtons(){
+ const cards=app.querySelectorAll(".v21q");if(!cards.length)return;
+ cards.forEach(function(c,i){
+  const q=LAST_ARR[i];if(!q)return;
+  const k=qk(q);QREG[k]=q;
+  if(c.querySelector("[data-save]"))return;
+  const d=document.createElement("div");
+  d.style.cssText="margin-top:8px;display:flex;gap:8px;align-items:center;flex-wrap:wrap";
+  const b=document.createElement("button");b.type="button";b.className="v21sv";b.setAttribute("data-save",k);
+  b.style.cssText="border:1px solid #b9cdee;background:#eef4fe;color:#1c5fa8;border-radius:10px;padding:6px 10px;font:inherit;font-size:12.5px;cursor:pointer";
+  const has=!!rvAll()[k];
+  b.textContent=has?"✅ اتحفظ للمراجعة":"💾 حفظ للمراجعة";
+  if(has)b.disabled=true;
+  d.appendChild(b);
+  const sk=document.createElement("button");sk.type="button";sk.setAttribute("data-skip","1");
+  sk.style.cssText="border:1px solid #d7dfea;background:#fff;color:#40506a;border-radius:10px;padding:6px 10px;font:inherit;font-size:12.5px;cursor:pointer";
+  sk.textContent="تخطي ←";d.appendChild(sk);
+  c.appendChild(d);
+ });
+}
+function listH(arr){LAST_ARR=arr;let html="",lastKey=null,lastOlK=null;
  arr.forEach(q=>{const key=q.sec||(q.k==="w"?"✍️":q.sub);
   if(key!==lastKey){lastKey=key;lastOlK=null;const lab=q.sec?q.sec:(q.k==="w"?"✍️ أسئلة مقالية":q.sub==="Parasitology"?"🪱 Parasitology":q.sub==="Microbiology"?"🦠 Microbiology":q.sub);if(lab)html+=`<div class="v21sh" dir="auto">${esc(lab)}</div>`}
   if(q.k==="e"&&q.ol&&q.ol.length){const k=JSON.stringify(q.ol);if(k!==lastOlK){lastOlK=k;html+=olH(q.ol)}}
@@ -5756,7 +5777,7 @@ P.revlist=()=>{const m=rvAll(),keys=Object.keys(m).sort(function(a,b){return (m[
  go(PHh("🔖","الأسئلة المحفوظة للمراجعة",arr.length?(arr.length+" سؤال محفوظ على جهازك"):"لسه مفيش حاجة محفوظة")
   +(arr.length
     ?showAllBtn+keys.map(function(k,i){return '<div class="rvq">'+mcqH(arr[i])+'<button type="button" class="v21rvdel" data-rvdel="'+k+'">🗑️ شيل من القائمة</button></div>'}).join("")+'<div style="height:110px"></div>'+`<div class="v21foot">${back("#qbankall","بنك الأسئلة")}</div>`
-    :'<p class="v21na" style="direction:rtl;text-align:right">مفيش أسئلة محفوظة لسه. في بنك الأسئلة، أي سؤال مالهوش إجابة معتمدة هتلاقي جنبه زرار «حفظ للمراجعة»، وهيتحفظ هنا على جهازك.</p><div style="height:110px"></div><div class="v21foot">'+back("#qbankall","بنك الأسئلة")+'</div>'))};
+    :'<p class="v21na" style="direction:rtl;text-align:right">مفيش أسئلة محفوظة لسه. في بنك الأسئلة، أي سؤال هتلاقي تحته زرار «💾 حفظ للمراجعة» مهما كانت حالته، وهيتحفظ هنا على جهازك.</p><div style="height:110px"></div><div class="v21foot">'+back("#qbankall","بنك الأسئلة")+'</div>'))};
 P.qbankall=()=>{
  const grp=m=>card("#qbmod-"+m.id,m.ic,m.n,m.tot+" سؤال · "+DATA[m.id].subs.map(s=>s.n).join(" · "),m.h);
  const sg=m=>card("#sq-"+m.id+"-all",m.ic,m.n,m.tot+" سؤال",m.h);
