@@ -4294,7 +4294,7 @@ const splashMark=()=>{const t=Date.now();try{localStorage.setItem("d63_splash_ts
 {
  const SIMPLE=LITE||RM;
  const _showSplash=((Date.now()-splashSeen())>=864e5);
- if(!_showSplash){try{maybeTour()}catch(e){}}else{
+ if(!_showSplash){var _st=document.getElementById("intro5");if(_st)_st.remove();try{maybeTour()}catch(e){}}else{
  let ov=document.getElementById("intro5");
  if(!ov){ov=document.createElement("div");ov.id="intro5";
   ov.innerHTML='<div class="in5logo"><img alt="Data 63 Team" src=""><i class="in5sw"></i></div><div class="in5tx"><div class="it">Data 63 Team</div><div class="is">دفعة 63 · طب الأزهر بنين</div></div><div class="in5bar"><i></i></div><div class="in5skip">اضغط في أي مكان للتخطي</div>';
