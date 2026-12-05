@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Data 63 Hub</title>
-<meta http-equiv="cache-control" content="no-store"><meta name="d63build" content="20261205k">
+<meta http-equiv="cache-control" content="no-store"><meta name="d63build" content="20261205l">
 <link rel="icon" type="image/png" href="assets/favicon.png?v=20261205a">
 <style>
 :root{--ink:#1f2a2b;--ink2:#5a6566;--line:#e3e8e8;--teal:#0f5f61;--bg:#f4f7f7;--card:#fff}
@@ -83,6 +83,11 @@ textarea.qta{width:100%;min-height:110px;border:1px solid var(--line);border-rad
 .qa .q{font-weight:700;margin:0 0 8px;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
 .qa .q.open{display:block;-webkit-line-clamp:unset;overflow:visible}
 .qa .qmore[hidden]{display:none}
+.qfmt{display:flex;gap:8px;align-items:center;margin-bottom:8px;flex-wrap:wrap}
+.qfmt button{width:44px;height:44px;border:1px solid var(--line);background:#fff;border-radius:10px;font:inherit;font-size:17px;color:var(--ink);cursor:pointer}
+.qfmt button.sw{background:var(--sw);border-color:var(--sw);border-radius:50%;width:34px;height:34px;min-width:34px}
+.qa .q strong{font-weight:800}
+.qa .q u,.qa .a u{text-decoration:underline}
 .qa .qmore{display:block;width:100%;min-height:44px;margin-top:8px;border:1px solid var(--line);background:#fff;color:var(--teal);border-radius:10px;font:inherit;font-weight:700;cursor:pointer}
 .qa .a{margin:0;color:var(--ink);white-space:pre-wrap}
 .qa .lbl{color:var(--teal);font-size:13px;font-weight:700;display:block;margin-bottom:4px}
@@ -383,6 +388,14 @@ function openRec(btn,src){
   if(!src){box.innerHTML='<p class="soon">لسه بيتجهز وهينزل قريب</p>';return}
   box.innerHTML='<audio controls autoplay preload="auto" src="'+src+'"></audio>';
 }
+function renderFmt(t){
+  var h=esc(t||'');
+  h=h.replace(/\*\*([\s\S]+?)\*\*/g,'<strong>$1</strong>');
+  h=h.replace(/__([\s\S]+?)__/g,'<u>$1</u>');
+  h=h.replace(/\{c([1-4])\}([\s\S]+?)\{\/c\1\}/g,function(_,n,x){return '<span style="color:'+FMT_COLORS[n]+'">'+x+'</span>'});
+  return h;
+}
+var FMT_COLORS={1:'#0f6b5f',2:'#b3261e',3:'#1a56b3',4:'#6b4ea8'};
 function qclamp(box){
   (box||document).querySelectorAll('.qa').forEach(function(c){
     var q=c.querySelector('.q'),m=c.querySelector('.qmore');if(!q||!m)return;
@@ -393,8 +406,20 @@ function qclamp(box){
 function qcard(it){
   var btn='<button class="qatg" type="button" aria-expanded="false">أظهر الإجابة</button>';
   var more='<button class="qmore" type="button" aria-expanded="false" hidden>إظهار المزيد</button>';
-  return '<div class="qa"><span class="lbl">سؤال '+it.n+'</span><p class="q">'+esc(it.q)+'</p>'+more+(it.a?btn+'<div class="qaw" hidden><span class="lbl" style="margin-top:12px">الإجابة</span><p class="a">'+esc(it.a)+'</p></div>':'<p class="soon" style="margin:0">في انتظار الرد</p>')+'</div>';
+  return '<div class="qa"><span class="lbl">سؤال '+it.n+'</span><p class="q">'+renderFmt(it.q)+'</p>'+more+(it.a?btn+'<div class="qaw" hidden><span class="lbl" style="margin-top:12px">الإجابة</span><p class="a">'+renderFmt(it.a)+'</p></div>':'<p class="soon" style="margin:0">في انتظار الرد</p>')+'</div>';
 }
+document.addEventListener('click',function(e){
+  var fb=e.target.closest?e.target.closest('.qfmt button'):null;
+  if(fb){
+    var ta=document.getElementById('qbody');if(!ta)return;
+    var st=ta.selectionStart||0,en=ta.selectionEnd||0,v=ta.value,f=fb.getAttribute('data-fmt');
+    var sel=v.slice(st,en)||'نص';
+    var wrapped=f==='b'?('**'+sel+'**'):(f==='u'?('__'+sel+'__'):('{'+f+'}'+sel+'{/'+f+'}'));
+    ta.value=v.slice(0,st)+wrapped+v.slice(en);
+    ta.focus();ta.selectionStart=st;ta.selectionEnd=st+wrapped.length;
+    return;
+  }
+});
 document.addEventListener('click',function(e){
   var m=e.target.closest?e.target.closest('.qmore'):null;
   if(m){
@@ -567,7 +592,7 @@ function render(){
     h+=ready(BIO_PRAC_VIDEOS).length?ready(BIO_PRAC_VIDEOS).map(card).join(''):'<div class="list">'+BIO_PRAC_VIDEOS.map(function(v){return item(v.n,v.title,'لسه بيتجهز وهينزل قريب')}).join('')+'</div>';
   }else if(r==='#/questions'){
     h=back('#/','رجوع')+'<h2>منتدى دفعة 63</h2>';
-    h+='<section class="card"><h3>اكتب سؤالك أو أي موضوع</h3><form id="qform"><textarea class="qta" id="qbody" maxlength="2000" placeholder="اكتب سؤالك أو رسالتك هنا"></textarea><input class="hp" type="text" id="qhp" tabindex="-1" autocomplete="off" aria-hidden="true"><button class="qbtn" type="submit">إرسال</button><p class="qnote" id="qmsg">سؤالك وإجابته بيظهروا للجميع هنا في المنتدى. مفيش تسجيل ولا اسم مطلوب، فمتكتبش بياناتك الشخصية.</p></form></section>';
+    h+='<section class="card"><h3>اكتب سؤالك أو أي موضوع</h3><form id="qform"><div class="qfmt" role="toolbar" aria-label="تنسيق النص"><button type="button" data-fmt="b" title="عريض" aria-label="عريض"><b>B</b></button><button type="button" data-fmt="u" title="تسطير" aria-label="تسطير"><u>U</u></button><button type="button" class="sw" data-fmt="c1" style="--sw:#0f6b5f" title="لون أخضر" aria-label="لون أخضر"></button><button type="button" class="sw" data-fmt="c2" style="--sw:#b3261e" title="لون أحمر" aria-label="لون أحمر"></button><button type="button" class="sw" data-fmt="c3" style="--sw:#1a56b3" title="لون أزرق" aria-label="لون أزرق"></button><button type="button" class="sw" data-fmt="c4" style="--sw:#6b4ea8" title="لون بنفسجي" aria-label="لون بنفسجي"></button></div><textarea class="qta" id="qbody" maxlength="2000" placeholder="اكتب سؤالك أو رسالتك هنا"></textarea><input class="hp" type="text" id="qhp" tabindex="-1" autocomplete="off" aria-hidden="true"><button class="qbtn" type="submit">إرسال</button><p class="qnote" id="qmsg">سؤالك وإجابته بيظهروا للجميع هنا في المنتدى. مفيش تسجيل ولا اسم مطلوب، فمتكتبش بياناتك الشخصية.</p></form></section>';
     h+='<div id="qlist">'+(QUESTIONS.length?QUESTIONS.map(qcard).join(''):'<p class="soon">كن أول من يكتب هنا.</p>')+'</div>';
   }else if(r==='#/recordings'){
     h=back('#/','رجوع')+'<h2>المحاضرات</h2>';
