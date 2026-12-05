@@ -2099,7 +2099,8 @@ P.acad=()=>{app.innerHTML=PH("🎓","الأكاديمية","تقدمك وأدو�
  +bt("qbf","🔎","بحث الأسئلة","بحث · ⭐ · ملاحظات",190)+`</div>`};
 /* ---------- more page with disclaimer strip ---------- */
 P.more=()=>{app.innerHTML=PH("☰","كل الأقسام","اختر القسم")
- +`<div class="v21row"><a class="v21bar" href="#arch"><span class="v21e">📚</span><span class="v21t"><b>جميع امتحانات السنوات السابقة</b><small>51 امتحان · 2205 سؤال</small></span></a><a class="v21bar v21bank" href="#qbankall"><span class="v21e">🏦</span><span class="v21t"><b>بنك الأسئلة</b><small>3905 سؤال إجمالي (البنك والأرشيف)</small></span></a></div><a class="v21bar" href="#revlist"><span class="v21e">🔖</span><span class="v21t"><b>الأسئلة المحفوظة للمراجعة</b><small>على جهازك · تراجعها من المصدر</small></span></a></div>`+`<a class="legalstrip" href="#legal"><b>⚖️ إخلاء المسؤولية</b><span>مبادرة طلابية مستقلة — اقرأه قبل أي إجراء</span></a>`
+ +`<a class="v21bar" id="qbhubbar" href="#qbhub"><span class="v21e">🏦</span><span class="v21t"><b>بنوك الأسئلة والامتحانات</b><small>الامتحانات · البنك · المحفوظ للمراجعة</small></span></a>`
+ +`<a class="legalstrip" href="#legal"><b>⚖️ إخلاء المسؤولية</b><span>مبادرة طلابية مستقلة — اقرأه قبل أي إجراء</span></a>`
  +`<div class="tiles">${T.map(tile).join("")}</div>`};
 /* ---------- home: logo card + POD strip + POD button ---------- */
 
@@ -5775,7 +5776,7 @@ P.more=()=>{oldMore();
  if(!app.querySelector("#qbhubbar")){var _ls=app.querySelector(".legalstrip");
   var _b='<a class="v21bar" id="qbhubbar" href="#qbhub"><span class="v21e">🏦</span><span class="v21t"><b>بنوك الأسئلة والامتحانات</b><small>الامتحانات · البنك · المحفوظ للمراجعة</small></span></a>';
   if(_ls)_ls.insertAdjacentHTML("afterend",_b);else{var _ph=app.querySelector(".ph");if(_ph)_ph.insertAdjacentHTML("afterend",_b);else app.insertAdjacentHTML("afterbegin",_b)}}};
-P.qbhub=()=>{go(PHh("🏦","بنوك الأسئلة والامتحانات","الامتحانات · البنك · المحفوظ للمراجعة")+(window.__QBB||"")+'<div style="height:110px"></div><div class="v21foot">'+back("#more","كل الأقسام")+'</div>')};
+P.qbhub=()=>{go(PHh("🏦","بنوك الأسئلة والامتحانات","الامتحانات · البنك · المحفوظ للمراجعة")+'<div class="v21row"><a class="v21bar" href="#arch"><span class="v21e">📚</span><span class="v21t"><b>جميع امتحانات السنوات السابقة</b><small>51 امتحان · 2205 سؤال</small></span></a><a class="v21bar v21bank" href="#qbankall"><span class="v21e">🏦</span><span class="v21t"><b>بنك الأسئلة</b><small>3905 سؤال إجمالي (البنك والأرشيف)</small></span></a></div><a class="v21bar" href="#revlist"><span class="v21e">🔖</span><span class="v21t"><b>الأسئلة المحفوظة للمراجعة</b><small>على جهازك · تراجعها من المصدر</small></span></a>'+'<div style="height:110px"></div><div class="v21foot">'+back("#more","كل الأقسام")+'</div>')};
 /* ---------- archive + stats ---------- */
 const TOT={ex:51,mcq:1919,sh:167,mt:78,st:41,tot:2205};
 P.arch=()=>go(PHh("📚","جميع امتحانات السنوات السابقة","51 امتحان · 2205 سؤال")+warn()
