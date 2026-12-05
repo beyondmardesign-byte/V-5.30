@@ -3216,9 +3216,10 @@ document.addEventListener("click",function(e){var a=e.target.closest?e.target.cl
  var sp=a.querySelector("span");var txt=sp?sp.textContent.trim():"";if(!txt)return;
  var old=document.getElementById("d63tip");if(old)old.remove();
  var t=document.createElement("div");t.id="d63tip";t.className="d63tip";t.textContent=txt;document.body.appendChild(t);
- var bb=a.querySelector("b")||a;var r=bb.getBoundingClientRect(),w=t.offsetWidth,h=t.offsetHeight;
- var x=r.left+r.width/2-w/2;if(x<6)x=6;if(x+w>innerWidth-6)x=innerWidth-6-w;
- t.style.left=x+"px";t.style.top=Math.max(4,r.top-h-2)+"px";
+ var bb=a.querySelector("b")||a;var place=function(){var r=bb.getBoundingClientRect(),w=t.offsetWidth,h=t.offsetHeight;
+  var x=r.left+r.width/2-w/2;if(x<6)x=6;if(x+w>innerWidth-6)x=innerWidth-6-w;
+  t.style.left=Math.round(x)+"px";t.style.top=Math.round(Math.max(4,r.top-h-2))+"px"};
+ place();requestAnimationFrame(place);setTimeout(place,60);
  setTimeout(function(){t.style.opacity="0";setTimeout(function(){if(t.parentNode)t.parentNode.removeChild(t)},280)},1700);},true);
 const GTABS=["💊 فارماكولوجي","🌡 باثولوجي"];
 P.pod=()=>{
