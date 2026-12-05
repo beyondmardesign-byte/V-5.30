@@ -5939,7 +5939,7 @@ function esc(s){return String(s==null?"":s).replace(/&/g,"&amp;").replace(/</g,"
 function dev(){var d=null;try{d=localStorage.getItem(LSK)}catch(e){}
  if(!d){d="d"+Date.now().toString(36)+Math.random().toString(36).slice(2,10);try{localStorage.setItem(LSK,d)}catch(e){}} return d}
 function cached(){try{return JSON.parse(localStorage.getItem(CACHE)||"null")}catch(e){return null}}
-function setCache(o){try{if(o)localStorage.setItem(CACHE,JSON.stringify(o));else localStorage.removeItem(CACHE)}catch(e){}}
+function setCache(o){try{if(o)localStorage.setItem(CACHE,JSON.stringify(o));else localStorage.removeItem(CACHE)}catch(e){}try{window.dispatchEvent(new Event("d63prof"))}catch(e){}}
 function rpc(fn,body){return fetch(U+"/rest/v1/rpc/"+fn,{method:"POST",headers:{apikey:K,Authorization:"Bearer "+K,"Content-Type":"application/json"},body:JSON.stringify(body)}).then(function(r){return r.text().then(function(t){if(!r.ok)throw new Error(t||("HTTP "+r.status));return t?JSON.parse(t):null})})}
 var SECL={home:"الرئيسية",sched:"الجداول",jad:"الجداول",search:"البحث",acad:"الأكاديمية",prof:"الملف الشخصي",more:"الأقسام",glos:"القاموس الطبي",qbankall:"بنك الأسئلة",arch:"امتحانات السنين",pod:"داتا POD",questions:"المنتدى",revlist:"المراجعة",flash:"فلاش كاردز",seat:"رقم الجلوس",ai:"مساعد الملفات",tr:"الترجمة",src:"مكتبة الروابط",ram:"رمضان",abms:"أرشيف BMS",agen:"أرشيف الجيناتكس",exsched:"جدول الامتحانات",admin63:"الإدارة",lect:"المحاضرون",faq:"أسئلة شائعة",mod:"الموديولات",sq:"بنك الأسئلة",sub:"مواد الموديول",rep:"الأسئلة المتكررة",qbmod:"بنك الأسئلة",focus:"أهم حاجة تركز عليها",me:"جدولي الشخصي",comp:"صفحة الكمبيوتر",upd:"التحديثات المهمة",updates:"التحديثات",bms:"امتحانات BMS",join:"الانضمام",art:"مقالات",legal:"إخلاء المسؤولية",sys:"نظام الموديول",reg:"التسجيل بالجامعة",msg:"رسائل مهمة",qa:"أسئلة",exam:"صفحة امتحان",exams:"الامتحانات",qz:"أسئلة سريعة",sk:"بنك الأسئلة",qbm:"بنك الميكرو",qbp:"بنك البارا",qbg:"بنك الجيناتكس"};
 var __hit={};
@@ -6491,10 +6491,14 @@ function entry(){
   var nx=document.getElementById("d63nx");if(nx)nx.onclick=function(){ov.remove()};
  });
 }
-paint();
+var __pTries=0;
+function paintTop(){try{paint()}catch(e){}}
+function ensureTop(){try{if(document.getElementById("d63mail")&&document.getElementById("d63aibtn"))return;if(__pTries++>25)return;paintTop();setTimeout(ensureTop,600)}catch(e){}}
+ensureTop();
+addEventListener("d63prof",function(){__pTries=0;ensureTop()});
 setTimeout(load,1500);
 setTimeout(entry,3200);
-addEventListener("hashchange",function(){setTimeout(paint,300)});
+addEventListener("hashchange",function(){setTimeout(paintTop,300)});
 })();
 </script>
 
