@@ -5931,7 +5931,7 @@ function firstVisit(){
  var p=cached();var hid=false;try{hid=sessionStorage.getItem("d63_alert_x")==="1"}catch(e){}
  if(p||hid||document.getElementById("d63alert"))return;
  var b=document.createElement("div");b.id="d63alert";
- b.style.cssText="position:fixed;top:0;left:0;right:0;z-index:9998;background:#fff;border-bottom:3px solid #d32f2f;box-shadow:0 6px 18px rgba(0,0,0,.16);padding:10px 12px;display:flex;gap:10px;align-items:center;direction:rtl";
+ b.style.cssText="position:fixed;bottom:76px;left:8px;right:8px;z-index:9998;background:#fff;border:2px solid #d32f2f;border-radius:16px;box-shadow:0 10px 26px rgba(0,0,0,.22);padding:10px 12px;display:flex;gap:10px;align-items:center;direction:rtl";
  b.innerHTML='<div style="flex:1 1 auto;min-width:0"><b style="color:#d32f2f;font-size:15px">⚠️ انتباه</b><div style="font-size:13px;color:#40506a;margin-top:2px">سجّل بياناتك في الملف الشخصي (الاسم والجروب) وهتاخد كودك الشخصي.</div></div><button type="button" id="d63ago" style="flex:0 0 auto;background:#d32f2f;color:#fff;border:0;border-radius:12px;padding:10px 14px;font:inherit;font-size:14px;cursor:pointer">سجّل دلوقتي</button><button type="button" id="d63ax" aria-label="إغلاق" style="flex:0 0 auto;background:transparent;border:0;font-size:20px;color:#8a97a8;cursor:pointer;line-height:1">×</button>';
  document.body.appendChild(b);
  var go=function(){location.hash="#prof";try{route()}catch(e){}};
