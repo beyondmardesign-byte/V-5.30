@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Data 63 Hub</title>
-<meta http-equiv="cache-control" content="no-store"><meta name="d63build" content="20261205f">
+<meta http-equiv="cache-control" content="no-store"><meta name="d63build" content="20261205g">
 <link rel="icon" type="image/png" href="assets/favicon.png?v=20261205a">
 <style>
 :root{--ink:#1f2a2b;--ink2:#5a6566;--line:#e3e8e8;--teal:#0f5f61;--bg:#f4f7f7;--card:#fff}
@@ -91,6 +91,9 @@ textarea.qta{width:100%;min-height:110px;border:1px solid var(--line);border-rad
 .recb.alt{background:var(--teal);color:#fff}
 .recb.on{box-shadow:0 0 0 3px rgba(15,95,97,.25)}
 .recplay{margin-top:12px}.recplay audio{width:100%;display:block}
+
+#d63refresh{position:fixed;left:12px;bottom:14px;z-index:9999;min-height:42px;padding:0 16px;border:1px solid var(--teal,#0f6b5f);background:#fff;color:var(--teal,#0f6b5f);border-radius:999px;font:inherit;font-weight:700;box-shadow:0 2px 10px rgba(0,0,0,.12);cursor:pointer}
+#d63refresh:active{background:var(--teal,#0f6b5f);color:#fff}
 </style>
 </head>
 <body>
@@ -592,5 +595,7 @@ function render(){
 }
 window.addEventListener('hashchange',render);render();
 </script>
-</body>
+<script>
+(function(){try{var b=document.createElement('button');b.id='d63refresh';b.type='button';b.setAttribute('aria-label','تحديث الصفحة');b.textContent='تحديث';b.addEventListener('click',function(){var base=location.href.split('#')[0].split('?')[0];location.replace(base+'?r='+Date.now()+(location.hash||''));});document.body.appendChild(b);}catch(e){}})();
+</script></body>
 </html>
