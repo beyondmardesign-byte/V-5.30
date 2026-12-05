@@ -383,8 +383,8 @@ var PDFV=null;
 function closeViewer(){if(PDFV){PDFV.dead=true;try{PDFV.el.remove()}catch(e){}PDFV=null}document.body.style.overflow=''}
 function loadPdfJs(cb){
   if(window.pdfjsLib){cb();return}
-  var sc=document.createElement('script');sc.src='assets/pdf.min.js?v=20261205a';
-  sc.onload=function(){pdfjsLib.GlobalWorkerOptions.workerSrc='assets/pdf.worker.min.js?v=20261205a';cb()};
+  var sc=document.createElement('script');sc.src='assets/pdf.min.js';
+  sc.onload=function(){pdfjsLib.GlobalWorkerOptions.workerSrc='assets/pdf.worker.min.js';cb()};
   sc.onerror=function(){cb(true)};document.head.appendChild(sc);
 }
 function openViewer(path){
