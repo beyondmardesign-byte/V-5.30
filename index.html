@@ -5951,7 +5951,7 @@ function statsHTML(){
 var Q="";
 function renderAdmin(){
  var app=document.getElementById("app");if(!app)return;
- app.innerHTML='<div class="ph"><div class="mu">DATA 63 TEAM</div><h2>لوحة الإدارة</h2></div>'+statsHTML()+msgAdminHTML()+adminHTML(ADMIN||null,Q,ADMIN===false?"الكود الإداري غلط":null);
+ app.innerHTML='<div class="ph"><div class="mu">DATA 63 TEAM</div><h2>لوحة الإدارة</h2></div>'+statsHTML()+msgAdminHTML()+adminForumHTML()+adminHTML(ADMIN||null,Q,ADMIN===false?"الكود الإداري غلط":null);
  bindAdmin();
 }
 function bindAdmin(){
@@ -5981,6 +5981,29 @@ function bindAdmin(){
    }).catch(function(){sb.disabled=false;sp.style.color="#b3261e";sp.textContent="مش قادر أبعت دلوقتي"});
   };
  });}
+ var ql=document.getElementById("d63qload");
+ if(ql)ql.onclick=function(){
+  ql.disabled=true;ql.textContent="بنجيب…";
+  fetch("https://jcdhblowdkwojxrfnedl.supabase.co/rest/v1/questions?select=id,body,answer,by_code,created_at&order=id.desc&limit=30",{headers:{apikey:"sb_publishable_Q_ne827DJAYy3iyo3n2wMg_iAf6wPxC",Authorization:"Bearer sb_publishable_Q_ne827DJAYy3iyo3n2wMg_iAf6wPxC"}})
+   .then(function(r){return r.json()}).then(function(rows){QLIST=rows||[];renderAdmin()}).catch(function(){ql.disabled=false;ql.textContent="مش قادر أجيب الأسئلة، جرب تاني"});
+ };
+ var appQ=document.getElementById("app");
+ if(appQ&&!appQ.__d63q){appQ.__d63q=1;appQ.addEventListener("click",function(e){
+  var b=e.target.closest?e.target.closest("[data-qsend]"):null;if(!b)return;
+  var row=b.parentNode.parentNode,ta=row.querySelector("textarea"),sp=row.querySelector("span.mu");
+  var ans=ta?ta.value.trim():"";
+  if(!ans){if(sp)sp.textContent="اكتب الرد الأول";return}
+  b.disabled=true;if(sp)sp.textContent="بننشر…";
+  var qid=b.getAttribute("data-qsend");
+  fetch("https://jcdhblowdkwojxrfnedl.supabase.co/rest/v1/questions?id=eq."+qid,{method:"PATCH",
+   headers:{apikey:"sb_publishable_Q_ne827DJAYy3iyo3n2wMg_iAf6wPxC",Authorization:"Bearer sb_publishable_Q_ne827DJAYy3iyo3n2wMg_iAf6wPxC","Content-Type":"application/json",Prefer:"return=representation"},
+   body:JSON.stringify({answer:ans})})
+  .then(function(r){if(!r.ok)throw 0;return r.json()}).then(function(){
+   if(sp){sp.style.color="#2a6b4b";sp.textContent="اتنشر ✅"}
+   return fetch("https://jcdhblowdkwojxrfnedl.supabase.co/rest/v1/questions?select=id,body,answer,by_code,created_at&order=id.desc&limit=30",{headers:{apikey:"sb_publishable_Q_ne827DJAYy3iyo3n2wMg_iAf6wPxC",Authorization:"Bearer sb_publishable_Q_ne827DJAYy3iyo3n2wMg_iAf6wPxC"}}).then(function(r){return r.json()}).then(function(rows){QLIST=rows||[];setTimeout(renderAdmin,900)});
+  }).catch(function(){b.disabled=false;if(sp){sp.style.color="#b3261e";sp.textContent="مش قادر أنشر، جرب تاني"}});
+ });
+ }
  var msb=document.getElementById("d63msend");
  if(msb)msb.onclick=function(){
   var c=document.getElementById("d63mcode"),b=document.getElementById("d63mbody"),mm=document.getElementById("d63mmsg");
@@ -5994,6 +6017,25 @@ function bindAdmin(){
  };
 }
 function fmtTime(iso){try{var d=new Date(iso);if(isNaN(d.getTime()))return "";var z=function(n){return n<10?"0"+n:""+n};return z(d.getDate())+"/"+z(d.getMonth()+1)+" · "+z(d.getHours())+":"+z(d.getMinutes())}catch(e){return ""}}
+
+var QLIST=null;
+function adminForumHTML(){
+ if(!ADMIN||!SEC)return '';
+ var h='<div class="card" style="margin:0 0 14px"><b style="font-size:16px">💬 ردود المنتدى</b><div class="mu" style="margin:6px 0 10px">ترد على أسئلة المنتدى من هنا على طول، والرد بيظهر للطلبة باسم الداتا تيم.</div>';
+ if(!QLIST){h+='<button type="button" id="d63qload" class="btn">اعرض آخر الأسئلة</button></div>';return h}
+ h+=(QLIST.length?QLIST.map(function(x){
+  return '<div style="border:1px solid #e3eaf5;border-radius:12px;padding:10px;margin:8px 0">'
+   +'<div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><b style="letter-spacing:1px">'+esc(x.by_code||('سؤال '+x.id))+'</b><span class="mu" style="font-size:11px">'+fmtTime(x.created_at)+'</span>'
+   +(x.answer?'<span style="margin-right:auto;background:#e8f5ee;color:#1f6b45;border-radius:999px;padding:2px 8px;font-size:11px">مردود عليه</span>':'<span style="margin-right:auto;background:#fdeceb;color:#b3261e;border-radius:999px;padding:2px 8px;font-size:11px">مستني رد</span>')+'</div>'
+   +'<div style="margin-top:6px;line-height:1.7">'+esc((x.body||'').replace(/<[^>]*>/g,' ').slice(0,300))+'</div>'
+   +(x.answer?'<div class="mu" style="margin-top:6px;font-size:12px">الرد الحالي: '+esc((x.answer||'').slice(0,160))+'</div>':'')
+   +'<textarea rows="2" placeholder="اكتب الرد" style="width:100%;box-sizing:border-box;padding:9px;border-radius:10px;border:1px solid #d7dfea;font:inherit;margin-top:8px"></textarea>'
+   +'<div style="margin-top:6px;display:flex;align-items:center;gap:8px"><button type="button" class="btn" data-qsend="'+x.id+'">انشر الرد</button><span class="mu"></span></div>'
+   +'</div>'}).join(''):'<div class="mu">مفيش أسئلة</div>')
+ +'</div>';
+ return h;
+}
+
 function msgAdminHTML(){
  if(!ADMIN||!SEC)return '';
  var opts=(ADMIN||[]).map(function(x){return '<option value="'+esc(x.code)+'">'+esc(x.code)+' — '+esc(x.name)+(x.grp?' ('+esc(x.grp)+')':'')+'</option>'}).join("");
