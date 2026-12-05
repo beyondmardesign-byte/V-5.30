@@ -35,7 +35,7 @@
   function chk(){ try{ var ap=document.getElementById("app"); var has=!!(ap&&ap.children&&ap.children.length>0); if(!has&&(!B.ok||B.err>=12)) window.__D63SHOW(); }catch(e){} }
   try{
     if(/[?#].*integrity/.test(location.href)){document.addEventListener("DOMContentLoaded",function(){window.__D63SHOW()});}
-    else{ window.addEventListener("load",function(){sT(chk,3500)}); sT(chk,6000); }
+    else{ window.addEventListener("load",function(){sT(chk,20000)}); sT(chk,30000); }
   }catch(e){}
 })();
 </script>
