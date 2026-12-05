@@ -3860,7 +3860,14 @@ P.pdfexp=function(){const M=ls("amh_qb_meta",{}),H=ls("amh_qb_examhist",[]),D=ls
  document.getElementById("pdf-go").onclick=()=>{
   const logo=(document.getElementById("wm")||{}).src||"";
   const tot=Object.values(D).reduce((a,b)=>a+b,0);
-  let h=`<html dir="rtl"><head><meta charset="utf-8"><style>body{font-family:sans-serif;padding:18px}h1{font-size:18px}h2{font-size:14px;margin:14px 0 6px;text-align:right;border-bottom:1px solid #ddd;padding-bottom:3px}.hd{display:flex;align-items:center;gap:10px;border-bottom:2px solid #333;padding-bottom:8px;margin-bottom:10px}.hd img{height:46px}.q{margin:0 0 8px;font-size:12px}.en{direction:ltr;text-align:left}</style></head><body>`
+  let h=`<html dir="rtl"><head><meta charset="utf-8"><style>body{font-family:sans-serif;padding:18px}h1{font-size:18px}h2{font-size:14px;margin:14px 0 6px;text-align:right;border-bottom:1px solid #ddd;padding-bottom:3px}.hd{display:flex;align-items:center;gap:10px;border-bottom:2px solid #333;padding-bottom:8px;margin-bottom:10px}.hd img{height:46px}.q{margin:0 0 8px;font-size:12px}.en{direction:ltr;text-align:left}</style>
+<style id="d63nav-css">
+nav{overflow-x:auto!important;overflow-y:hidden!important;scrollbar-width:none;-ms-overflow-style:none;-webkit-overflow-scrolling:touch}
+nav::-webkit-scrollbar{display:none}
+nav a{flex:0 0 auto!important;min-width:60px;padding-left:6px!important;padding-right:6px!important}
+@media (max-width:430px){nav a{min-width:56px;font-size:11px!important}nav a b{font-size:19px!important}}
+</style>
+</head><body>`
   +`<div class="hd">${logo?`<img src="${logo}">`:""}<div><h1>تقريري الدراسي — Data 63 Team</h1><div>${new Date().toLocaleDateString("ar-EG")}</div></div></div>`
   +`<h2>الإحصائيات</h2><div class="q">إجمالي الأسئلة المحلولة: <b>${tot}</b> · عدد الامتحانات: <b>${H.length}</b>${H.length?" · متوسط الدرجات: <b>"+Math.round(H.reduce((a,b)=>a+b.pc,0)/H.length)+"%</b>":""}</div>`
   +(H.length?`<h2>آخر الامتحانات</h2>`+H.slice(-15).reverse().map(e=>`<div class="q">${e.title.replace(/</g,"&lt;")} — ${e.ok}/${e.n} (${e.pc}%) · ${new Date(e.t).toLocaleDateString("ar-EG")}</div>`).join(""):"")
@@ -6295,7 +6302,7 @@ function openAI(){
 }
 function closeAI(){var ov=document.getElementById("d63ai");if(ov)ov.remove();AIOPEN=false}
 function entry(){
- load().then(function(){var u=unread();if(!u.length)return;var top=u[0],m=meta(top.kind);
+ load().then(function(){var u=unread().filter(function(x){return x.kind!=="ai"});if(!u.length)return;var top=u[0],m=meta(top.kind);
   var ov=document.createElement("div");ov.id="d63nbox";ov.style.zIndex=10066;
   ov.innerHTML='<div class="sh" style="border-radius:18px;margin:auto;max-width:420px"><div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap">'+badge(top.kind)+'<b style="font-size:16px;color:#0f6b5f">عندك جديد</b></div>'
    +'<div class="bd" style="margin-top:10px;background:#f6f9fd;border:1px solid #e1e9f4;border-radius:12px;padding:10px;white-space:pre-wrap;line-height:1.8">'+esc(top.body)+'</div>'
