@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Data 63 Hub</title>
-<meta http-equiv="cache-control" content="no-store"><meta name="d63build" content="20261205a">
+<meta http-equiv="cache-control" content="no-store"><meta name="d63build" content="20261205b">
 <link rel="icon" type="image/png" href="assets/favicon.png?v=20261205a">
 <style>
 :root{--ink:#1f2a2b;--ink2:#5a6566;--line:#e3e8e8;--teal:#0f5f61;--bg:#f4f7f7;--card:#fff}
@@ -104,8 +104,22 @@ var MODULES = [
   {name:'NHP'},
   {name:GEN, to:'#/gen', d:'مادتين: هيستولوجي وبيوكيمستري'},
   {name:'BMS', to:'#/bms', d:'مادتين: Parasitology وMicrobiology'},
-  {name:'POD'}
+  {name:'POD', to:'#/pod', d:'قسمين: Pharmacology وPathology'}
 ];
+/* ===== موديول POD: قسمين ===== */
+/* لما الملفات تتوافق: حط file:'files/xxx.pdf' و yt:'<youtube id>' (الفيديو أفقي 16:9) */
+var POD_SECTIONS = [
+  {key:'pharma', name:'Pharmacology', desc:'فارماكولوجي — ملف التأسيس وشرحه', file:null, fileLabel:'', yt:null},
+  {key:'path',   name:'Pathology',    desc:'باثولوجي — ملف التأسيس وشرحه',  file:null, fileLabel:'', yt:null}
+];
+
+/* ===== ذاكر ملفات اليوم ===== */
+/* كل عنصر: {n, tag:'Lecture 0 · Foundation', title, desc, file:'files/x.pdf', fileLabel:'تحميل الملف (PDF)', yt:'<youtube id>'} */
+var DAILY = [
+  {key:'path',   name:'باثولوجي', items:[]},
+  {key:'pharma', name:'فارما',    items:[]}
+];
+
 var VIDEOS = [
   {n:1, title:'شرح النظري، الفيديو 1 من 2', dur:'42 دقيقة و41 ثانية', video:'videos/theory1.mp4', yt:'Kownx5wWdFk',
    contents:'الأساسيات من الصفر: Chromosomes، Cell cycle، Mitosis. بعدها Meiosis، وبداية Chromosomal anomalies: Numerical، Down وEdward وPatau، ومتلازمات الكروموسومات الجنسية. بين الجزء الأول والتاني فاصل 10 ثواني.',
@@ -513,7 +527,33 @@ function render(){
   }else if(r==='#/daily'){
     h=back('#/','رجوع')+'<h2>ذاكر ملفات اليوم</h2>';
     h+='<p class="meta">ملفات المحاضرات والتوتوريال يوم بيوم من الباثولوجي والفارما، بتنزل هنا أول ما المحاضرة تتراجع.</p>';
-    h+='<div class="list">'+item(1,'باثولوجي','مفيش ملف جديد دلوقتي')+item(2,'فارما','مفيش ملف جديد دلوقتي')+'</div>';
+    h+=DAILY.map(function(d,i){
+      var o='<section class="card"><div class="num">'+(i+1)+'</div><h3>'+esc(d.name)+'</h3>';
+      if(!d.items||!d.items.length)return o+'<p class="soon">مفيش ملف جديد دلوقتي</p></section>';
+      o+=d.items.map(function(it){
+        var b='<div style="border-top:1px solid var(--line);padding-top:12px;margin-top:12px">';
+        if(it.tag)b+='<p class="meta" style="margin:0 0 4px;color:var(--teal);font-weight:700">'+esc(it.tag)+'</p>';
+        b+='<h4 style="margin:0 0 6px;font-size:18px">'+esc(it.title||'')+'</h4>';
+        if(it.desc)b+='<p class="contents">'+esc(it.desc)+'</p>';
+        if(it.file)b+='<a class="dl" href="#/view/'+encodeURIComponent(it.file)+'">عرض الملف بملء الشاشة</a> <a class="dl" href="'+it.file+'" download>'+esc(it.fileLabel||'تحميل الملف')+'</a>';
+        var yid=it.yt?String(it.yt).replace(/[^A-Za-z0-9_-]/g,''):'';
+        if(yid)b+='<div class="player ytp" style="margin-top:10px"><div class="ytwrap"><iframe src="https://www.youtube-nocookie.com/embed/'+yid+'?rel=0&playsinline=1" title="'+esc(it.title||'')+'" loading="lazy" allow="accelerometer; encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe></div></div>';
+        return b+'</div>';
+      }).join('');
+      return o+'</section>';
+    }).join('');
+  }else if(r==='#/pod'){
+    h=back('#/files','رجوع')+'<h2>داتا موديول POD</h2><p class="meta">الموديول مقسوم قسمين: Pharmacology وPathology، وتحت كل قسم ملف التأسيس وشرحه.</p>';
+    h+=POD_SECTIONS.map(function(sec){
+      var o='<section class="card"><h3>'+esc(sec.name)+'</h3>';
+      if(sec.desc)o+='<p class="meta">'+esc(sec.desc)+'</p>';
+      o+='<h4 style="margin:14px 0 6px;font-size:17px">الملف</h4>';
+      o+=sec.file?('<a class="dl" href="#/view/'+encodeURIComponent(sec.file)+'">عرض الملف بملء الشاشة</a> <a class="dl" href="'+sec.file+'" download>'+esc(sec.fileLabel||'تحميل الملف')+'</a>'):'<p class="soon">ملف التأسيس لسه هينزل هنا.</p>';
+      o+='<h4 style="margin:16px 0 6px;font-size:17px">الشرح</h4>';
+      var yid=sec.yt?String(sec.yt).replace(/[^A-Za-z0-9_-]/g,''):'';
+      o+=yid?('<div class="player ytp"><div class="ytwrap"><iframe src="https://www.youtube-nocookie.com/embed/'+yid+'?rel=0&playsinline=1" title="'+esc(sec.name)+'" loading="lazy" allow="accelerometer; encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe></div></div>'):'<p class="soon">فيديو الشرح لسه هينزل هنا (أفقي 16:9).</p>';
+      return o+'</section>';
+    }).join('');
   }else{
     h='<h2>Data 63 Hub</h2>';
     h+='<div class="grid2">';
