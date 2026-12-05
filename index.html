@@ -4279,9 +4279,15 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
 const LITE=!!window.__LITE, RM=matchMedia("(prefers-reduced-motion:reduce)").matches;
 const ls5=(k,d)=>{try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}};
 const sv5=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
-/* ---------- 1) cinematic intro (every open; lite/RM = light fade variant) ---------- */
+/* ---------- 1) cinematic intro (once per 24h per device; lite/RM = light fade variant) ---------- */
+const splashSeen=()=>{try{const v=localStorage.getItem("d63_splash_ts");if(v&&+v>0)return +v}catch(e){}
+ try{const m=document.cookie.match(/(?:^|;\s*)d63_splash_ts=(\d+)/);if(m)return +m[1]}catch(e){}return 0};
+const splashMark=()=>{const t=Date.now();try{localStorage.setItem("d63_splash_ts",String(t))}catch(e){}
+ try{document.cookie="d63_splash_ts="+t+";path=/;max-age=31536000;SameSite=Lax"}catch(e){}};
 {
  const SIMPLE=LITE||RM;
+ const _showSplash=((Date.now()-splashSeen())>=864e5);
+ if(!_showSplash){try{maybeTour()}catch(e){}}else{
  let ov=document.getElementById("intro5");
  if(!ov){ov=document.createElement("div");ov.id="intro5";
   ov.innerHTML='<div class="in5logo"><img alt="Data 63 Team" src=""><i class="in5sw"></i></div><div class="in5tx"><div class="it">Data 63 Team</div><div class="is">دفعة 63 · طب الأزهر بنين</div></div><div class="in5bar"><i></i></div><div class="in5skip">اضغط في أي مكان للتخطي</div>';
@@ -4293,6 +4299,8 @@ const sv5=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
  ov.addEventListener("click",()=>out(true));
  setTimeout(()=>out(), SIMPLE?1500:4700);
  const _out0=out;out=function(f){_out0(f);setTimeout(sal5,750)};
+ splashMark();
+}
 }
 function sal5(){if(document.getElementById("sal5"))return;const t=document.createElement("div");t.id="sal5";t.setAttribute("role","status");t.textContent="اللهم صلِّ على محمد وعلى آل محمد";document.body.appendChild(t);requestAnimationFrame(()=>t.classList.add("on"));let gone=false;const bye=()=>{if(gone)return;gone=true;t.classList.remove("on");setTimeout(()=>t.remove(),450)};t.addEventListener("click",bye);setTimeout(bye,4200)}
 /* ---------- 2) smooth page transitions (short, transform/opacity only) ---------- */
@@ -6240,9 +6248,14 @@ function openLink(l){
  if(l.charAt(0)==="#"){if(HUB){location.hash=l}else{location.href="/hub/"+l}}
  else{location.href=l}
 }
+function linkify(t){
+ return esc(t).replace(/(https?:\/\/[^\s<>"']+|\/hub\/#[^\s<>"']+|#[A-Za-z0-9_-]{2,})/g,function(u){
+  return '<a href="'+u+'" style="color:#5b3ea8;font-weight:700;text-decoration:underline;word-break:break-all">'+u+'</a>';
+ });
+}
 function aiItem(m){
  return '<div class="it"><div class="bd" style="font-weight:600">'+esc(m.body)+'</div><div class="tm">'+fmt(m.created_at)+'</div>'
-  +(m.answer?'<div class="bd" style="background:#f6f2ff;border:1px solid #e6dcff;border-radius:10px;padding:8px;margin-top:6px">'+esc(m.answer)+'</div>'+(m.link?'<button class="go" type="button" data-lnk="'+esc(m.link)+'">اضغط هنا</button>':'')+'<div class="tm">'+fmt(m.answered_at)+'</div>':'<div class="wait">في انتظار الرد…</div>')+'</div>';
+  +(m.answer?'<div class="bd" style="background:#f6f2ff;border:1px solid #e6dcff;border-radius:10px;padding:8px;margin-top:6px">'+linkify(m.answer)+'</div>'+(m.link?'<button class="go" type="button" data-lnk="'+esc(m.link)+'">افتح الصفحة</button>':'')+'<div class="tm">'+fmt(m.answered_at)+'</div>':'<div class="wait">في انتظار الرد…</div>')+'</div>';
 }
 function paintAI(){
  var l=document.getElementById("d63ailist");
@@ -6329,22 +6342,48 @@ try{
 <script id="d63updates">
 (function(){
 "use strict";
-/* بنود صفحة «التحديثات»: ضيف هنا أي تحديث جديد.
-   {d:"2026-12-05", t:"العنوان", x:"التفاصيل", link:"#qbankall"}  (link اختياري) */
+/* بنود صفحة «التحديثات»: ضيف أي تحديث هنا.
+   {d:"2026-12-05", t:"العنوان", x:"التفاصيل", link:"#qbankall", tag:"منتدى"}  (link و tag اختياريين) */
 var UPDATES=[];
 function esc(s){return String(s==null?"":s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;")}
+function days(iso){try{var d=new Date(iso+"T00:00:00");return (Date.now()-d.getTime())/864e5}catch(e){return 99}}
 function page(){
  var app=document.getElementById("app");if(!app)return;
- var h='<div class="ph"><span class="ic">🆕</span><div><h1>التحديثات</h1><p class="mu">كل التحديثات المهمة في الموقع بتنزل هنا أول ما تتنشر</p></div></div>';
+ var css=document.getElementById("d63upd-css");
+ if(!css){css=document.createElement("style");css.id="d63upd-css";css.textContent=
+  "#updWrap{max-width:720px;margin:0 auto}"
+ +"#updHero{position:relative;overflow:hidden;border-radius:22px;padding:18px;margin:0 0 16px;background:linear-gradient(135deg,#4338ca,#7c3aed 55%,#0f6b5f);color:#fff;box-shadow:0 16px 34px -14px rgba(67,56,202,.55)}"
+ +"#updHero:after{content:'';position:absolute;inset:auto -40px -60px auto;width:180px;height:180px;border-radius:50%;background:rgba(255,255,255,.14)}"
+ +"#updHero .ic2{width:52px;height:52px;border-radius:16px;background:rgba(255,255,255,.2);display:grid;place-items:center;margin-bottom:10px}"
+ +"#updHero h1{margin:0;font-size:22px;font-weight:800;letter-spacing:.2px}"
+ +"#updHero p{margin:6px 0 0;font-size:13.5px;line-height:1.7;opacity:.95}"
+ +"#updList{position:relative;padding-right:22px}"
+ +"#updList:before{content:'';position:absolute;right:7px;top:6px;bottom:6px;width:2px;background:linear-gradient(#c7d2fe,#a7f3d0);border-radius:2px}"
+ +".updIt{position:relative;background:var(--sf,#fff);border:1px solid var(--ln,#e3eaf5);border-radius:18px;padding:14px;margin:0 0 12px;box-shadow:0 8px 20px -16px rgba(15,23,42,.5)}"
+ +".updIt:before{content:'';position:absolute;right:-20px;top:22px;width:12px;height:12px;border-radius:50%;background:#4338ca;box-shadow:0 0 0 3px #e0e7ff}"
+ +".updIt .top{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:6px}"
+ +".updIt .dt{font-size:11.5px;font-weight:700;color:#4338ca;background:#eef2ff;border-radius:999px;padding:3px 9px}"
+ +".updIt .tg{font-size:11.5px;font-weight:700;color:#0f6b5f;background:#e8f5ee;border-radius:999px;padding:3px 9px}"
+ +".updIt .nw{font-size:11px;font-weight:800;color:#b3261e;background:#fdeceb;border-radius:999px;padding:3px 9px}"
+ +".updIt b.t{display:block;font-size:16.5px;margin:2px 0 4px}"
+ +".updIt .x{font-size:14px;line-height:1.85;opacity:.9}"
+ +".updIt a.golink{display:inline-block;margin-top:10px;background:#4338ca;color:#fff!important;border-radius:12px;padding:8px 14px;font-size:13px;font-weight:700;text-decoration:none}"
+ +"#updEmpty{text-align:center;background:var(--sf,#fff);border:1px dashed #c7d2fe;border-radius:20px;padding:26px 18px}"
+ +"#updEmpty .big{width:64px;height:64px;margin:0 auto 10px;border-radius:20px;background:#eef2ff;display:grid;place-items:center}";
+  document.head.appendChild(css)}
+ var icon='<svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8a6 6 0 1 0-12 0c0 7-3 8-3 8h18s-3-1-3-8"/><path d="M13.7 21a2 2 0 0 1-3.4 0"/></svg>';
+ var h='<div id="updWrap"><div id="updHero"><div class="ic2">'+icon+'</div><h1>التحديثات</h1><p>كل جديد في الموقع بيتنشر هنا أول ما ينزل: ملفات، فيديوهات، أسئلة، وأي تغيير مهم.</p></div>';
  if(!UPDATES.length){
-  h+='<div class="card" style="text-align:center"><div style="font-size:34px;margin-bottom:6px">🆕</div><b style="font-size:16px">مفيش تحديثات جديدة دلوقتي</b><p class="mu" style="margin:8px 0 0">أي جديد في الموقع هيظهر هنا على طول، من غير ما تدور عليه.</p></div>';
+  h+='<div id="updEmpty"><div class="big"><svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="#4338ca" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 8v4l3 2"/><circle cx="12" cy="12" r="9"/></svg></div><b style="font-size:16.5px">مفيش تحديثات جديدة دلوقتي</b><p class="mu" style="margin:8px 0 0;line-height:1.8">أي حاجة جديدة تتنشر في الموقع هتلاقيها هنا على طول. ارجع للصفحة دي كل فترة.</p></div>';
  }else{
-  h+=UPDATES.slice().sort(function(a,b){return (b.d||"").localeCompare(a.d||"")}).map(function(u){
-   return '<div class="card" style="margin:0 0 12px"><div class="mu" style="font-size:12px;margin-bottom:4px">'+esc(u.d||"")+'</div><b style="font-size:16px">'+esc(u.t||"")+'</b>'
-    +(u.x?'<div style="margin-top:6px;line-height:1.8">'+esc(u.x)+'</div>':'')
-    +(u.link?'<div style="margin-top:10px"><a class="btn" href="'+esc(u.link)+'">افتح</a></div>':'')+'</div>';
-  }).join("");
+  h+='<div id="updList">'+UPDATES.slice().sort(function(a,b){return (b.d||"").localeCompare(a.d||"")}).map(function(u){
+   var fresh=days(u.d||"")<=7;
+   return '<div class="updIt"><div class="top"><span class="dt">'+esc(u.d||"")+'</span>'+(u.tag?'<span class="tg">'+esc(u.tag)+'</span>':'')+(fresh?'<span class="nw">جديد</span>':'')+'</div>'
+    +'<b class="t">'+esc(u.t||"")+'</b>'+(u.x?'<div class="x">'+esc(u.x)+'</div>':'')
+    +(u.link?'<a class="golink" href="'+esc(u.link)+'">افتح</a>':'')+'</div>';
+  }).join('')+'</div>';
  }
+ h+='</div>';
  app.innerHTML=h;window.scrollTo(0,0);
 }
 (function hook(){
