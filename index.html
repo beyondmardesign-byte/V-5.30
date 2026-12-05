@@ -6018,11 +6018,10 @@ function bindAdmin(){
   if(!ans){if(sp)sp.textContent="اكتب الرد الأول";return}
   b.disabled=true;if(sp)sp.textContent="بننشر…";
   var qid=b.getAttribute("data-qsend");
-  fetch("https://jcdhblowdkwojxrfnedl.supabase.co/rest/v1/questions?id=eq."+qid,{method:"PATCH",
-   headers:{apikey:"sb_publishable_Q_ne827DJAYy3iyo3n2wMg_iAf6wPxC",Authorization:"Bearer sb_publishable_Q_ne827DJAYy3iyo3n2wMg_iAf6wPxC","Content-Type":"application/json",Prefer:"return=representation"},
-   body:JSON.stringify({answer:ans})})
-  .then(function(r){if(!r.ok)throw 0;return r.json()}).then(function(){
+  rpc("forum_reply",{p_secret:SEC,p_id:Number(qid),p_answer:ans})
+  .then(function(){
    if(sp){sp.style.color="#2a6b4b";sp.textContent="اتنشر ✅"}
+   if(ta)ta.value="";
    return fetch("https://jcdhblowdkwojxrfnedl.supabase.co/rest/v1/questions?select=id,body,answer,by_code,created_at&order=id.desc&limit=30",{headers:{apikey:"sb_publishable_Q_ne827DJAYy3iyo3n2wMg_iAf6wPxC",Authorization:"Bearer sb_publishable_Q_ne827DJAYy3iyo3n2wMg_iAf6wPxC"}}).then(function(r){return r.json()}).then(function(rows){QLIST=rows||[];setTimeout(renderAdmin,900)});
   }).catch(function(){b.disabled=false;if(sp){sp.style.color="#b3261e";sp.textContent="مش قادر أنشر، جرب تاني"}});
  });
