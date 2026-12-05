@@ -5879,7 +5879,7 @@ function bind(root,profile,rerender){
   if(!g("grp")){msg("اختار الجروب (A/B/C/D/E)");return}
   sv.disabled=true;msg("بنحفظ…",true);
   var body={p_dev:dev(),p_name:g("name"),p_photo:photo||null,p_bio:g("bio")||null,p_tg:g("tg")||null,p_wa:g("wa")||null,p_phone:g("phone")||null,p_seat:g("seat")||null,p_grp:g("grp")||null};
-  rpc("profile_upsert",body).then(function(o){setCache(o);try{localStorage.setItem(SEEN,"1")}catch(e){};msg("تم الحفظ ✅ كودك: "+o.code,true);rerender(o)}).catch(function(){sv.disabled=false;msg("مش قادر أحفظ دلوقتي، جرب تاني")})};
+  rpc("profile_upsert",body).then(function(o){setCache(o);try{localStorage.setItem(SEEN,"1")}catch(e){};try{msgsInit()}catch(x){};msg("تم الحفظ ✅ كودك: "+o.code,true);rerender(o)}).catch(function(){sv.disabled=false;msg("مش قادر أحفظ دلوقتي، جرب تاني")})};
  var ed=root.querySelector("#d63edit");
  if(ed)ed.onclick=function(){var f=root.querySelector("#d63form");if(f)f.scrollIntoView({block:"start"})};
  var ad=root.querySelector("#d63adm");
@@ -5904,7 +5904,7 @@ function adminHTML(list,q,err){
    +'</div>'}).join(""):'<div class="mu" style="margin-top:10px">مفيش نتايج مطابقة</div>'):'')
  +'<div style="margin-top:12px"><a class="lnk" href="#prof"><span>← رجوع للملف الشخصي</span><i>←</i></a></div></div>';
 }
-var Q="",STATS=null,SEC="";
+var Q="",STATS=null,SEC="",MMSGS=null;
 function statsHTML(){
  if(!STATS)return '';
  var rows=(STATS.sections||[]).map(function(x){var nm=SECL[x.sec]||x.sec;return '<div style="display:flex;align-items:center;gap:8px;padding:6px 0;border-bottom:1px solid #eef2f8"><span style="flex:1 1 auto;font-size:14px">'+esc(nm)+'</span><b style="font-size:15px">'+x.devs+'</b><span class="mu" style="font-size:11px">جهاز</span></div>'}).join("");
@@ -5917,7 +5917,7 @@ function statsHTML(){
 var Q="";
 function renderAdmin(){
  var app=document.getElementById("app");if(!app)return;
- app.innerHTML='<div class="ph"><div class="mu">DATA 63 TEAM</div><h2>لوحة الإدارة</h2></div>'+statsHTML()+adminHTML(ADMIN||null,Q,ADMIN===false?"الكود الإداري غلط":null);
+ app.innerHTML='<div class="ph"><div class="mu">DATA 63 TEAM</div><h2>لوحة الإدارة</h2></div>'+statsHTML()+msgAdminHTML()+adminHTML(ADMIN||null,Q,ADMIN===false?"الكود الإداري غلط":null);
  bindAdmin();
 }
 function bindAdmin(){
@@ -5926,9 +5926,38 @@ function bindAdmin(){
   var c=document.getElementById("d63admcode");var v=c?c.value.trim():"";if(!v)return;
   btn.disabled=true;btn.textContent="بنجيب…";
   SEC=v;
-  rpc("profile_admin",{p_secret:v}).then(function(list){ADMIN=list;Q="";return rpc("admin_stats",{p_secret:v}).then(function(st){STATS=st}).catch(function(){STATS=null})}).then(function(){renderAdmin()}).catch(function(){ADMIN=false;renderAdmin()})};
+  rpc("profile_admin",{p_secret:v}).then(function(list){ADMIN=list;Q="";return rpc("admin_stats",{p_secret:v}).then(function(st){STATS=st}).catch(function(){STATS=null})}).then(function(){return rpc("msg_admin_list",{p_secret:v}).then(function(l){MMSGS=l||[]}).catch(function(){MMSGS=[]})}).then(function(){renderAdmin()}).catch(function(){ADMIN=false;renderAdmin()})};
  var q=document.getElementById("d63admq");
  if(q)q.oninput=function(){Q=q.value;var pos=q.selectionStart;renderAdmin();var q2=document.getElementById("d63admq");if(q2){q2.focus();try{q2.setSelectionRange(pos,pos)}catch(e){}}}};
+ var msb=document.getElementById("d63msend");
+ if(msb)msb.onclick=function(){
+  var c=document.getElementById("d63mcode"),b=document.getElementById("d63mbody"),mm=document.getElementById("d63mmsg");
+  var code=c?c.value:"",body=b?b.value.trim():"";
+  if(!code){if(mm)mm.textContent="اختار المسجل الأول";return}
+  if(!body){if(mm)mm.textContent="اكتب الرسالة الأول";return}
+  msb.disabled=true;if(mm)mm.textContent="بنبعت…";
+  rpc("msg_send",{p_secret:SEC,p_code:code,p_body:body}).then(function(){
+   return rpc("msg_admin_list",{p_secret:SEC}).then(function(l){MMSGS=l||[]});
+  }).then(function(){renderAdmin()}).catch(function(){msb.disabled=false;if(mm)mm.textContent="مش قادر أبعت دلوقتي، جرب تاني"});
+ };
+function msgAdminHTML(){
+ if(!ADMIN||!SEC)return '';
+ var opts=(ADMIN||[]).map(function(x){return '<option value="'+esc(x.code)+'">'+esc(x.code)+' — '+esc(x.name)+(x.grp?' ('+esc(x.grp)+')':'')+'</option>'}).join("");
+ var rows=(MMSGS||[]).map(function(m){
+  return '<div style="border:1px solid #e3eaf5;border-radius:12px;padding:10px;margin:8px 0">'
+  +'<div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><b style="letter-spacing:1px">'+esc(m.code)+'</b><span style="font-size:13px">'+esc(m.name||"")+'</span>'
+  +'<span style="margin-right:auto;font-size:11px;border-radius:999px;padding:3px 8px;'+(m.read_at?'background:#e8f5ee;color:#1f6b45':'background:#fdeceb;color:#b3261e')+'">'+(m.read_at?'اتقرت':'لسه متقرتش')+'</span></div>'
+  +'<div style="margin-top:6px;white-space:pre-wrap;line-height:1.7">'+esc(m.body)+'</div>'
+  +'<div class="mu" style="margin-top:4px;font-size:11px">'+fmtTime(m.created_at)+(m.read_at?' · اتقرت '+fmtTime(m.read_at):'')+'</div></div>'}).join("");
+ return '<div class="card" style="margin:0 0 14px"><b style="font-size:16px">✉️ رسالة خاصة بالكود</b>'
+  +'<div class="mu" style="margin:6px 0 10px">الرسالة بتوصل لصاحب الكود بس، على الجهاز المسجل بيه.</div>'
+  +'<select id="d63mcode" style="width:100%;box-sizing:border-box;padding:10px;border-radius:12px;border:1px solid #d7dfea;font:inherit;background:#fff"><option value="">اختار المسجل</option>'+opts+'</select>'
+  +'<textarea id="d63mbody" rows="3" placeholder="اكتب الرسالة" style="width:100%;box-sizing:border-box;padding:10px;border-radius:12px;border:1px solid #d7dfea;font:inherit;margin-top:8px"></textarea>'
+  +'<button type="button" id="d63msend" class="btn" style="margin-top:8px">إرسال الرسالة</button>'
+  +'<div id="d63mmsg" class="mu" style="margin-top:8px;min-height:18px"></div>'
+  +(MMSGS?'<div class="mu" style="margin:14px 0 0">الرسايل اللي اتبعتت ('+MMSGS.length+')</div>'+(rows||'<div class="mu">لسه مفيش رسايل</div>'):'')
+  +'</div>';
+}
 function renderProf(){
  var app=document.getElementById("app");if(!app)return;
  var old=document.getElementById("d63prof");if(old)old.remove();
@@ -5956,9 +5985,57 @@ function renderProf(){
  if(typeof P==="undefined"||!P.prof){return setTimeout(hook,120)}
  var old=P.prof;P.prof=function(){old();try{renderProf()}catch(e){}};
  P.admin63=function(){renderAdmin()};
- loadProfile().catch(function(){});
+ loadProfile().catch(function(){});setTimeout(function(){try{msgsInit()}catch(e){}},2600);
  if(location.hash==="#prof"||location.hash==="#admin63"){try{route()}catch(e){}}
 })();
+
+var MSGS=null;
+function fmtTime(iso){try{var d=new Date(iso);if(isNaN(d.getTime()))return "";var z=function(n){return n<10?"0"+n:""+n};return z(d.getDate())+"/"+z(d.getMonth()+1)+" · "+z(d.getHours())+":"+z(d.getMinutes())}catch(e){return ""}}
+function msgUnread(){return (MSGS||[]).filter(function(m){return !m.read_at})}
+function msgLoad(){return rpc("msg_mine",{p_dev:dev()}).then(function(o){MSGS=o||[];return MSGS})}
+function msgMark(id){rpc("msg_read",{p_dev:dev(),p_id:id}).then(function(){msgLoad().then(msgBadge)}).catch(function(){})}
+function msgBadge(){
+ var b=document.getElementById("d63msgbtn");
+ var p=cached();
+ if(!p||!p.code){if(b)b.remove();return}
+ var u=msgUnread().length;
+ if(!b){b=document.createElement("button");b.id="d63msgbtn";b.type="button";
+  b.style.cssText="position:fixed;left:14px;bottom:14px;z-index:9200;border:0;border-radius:999px;background:#0f6b5f;color:#fff;font:inherit;font-size:13.5px;padding:9px 13px;box-shadow:0 6px 18px rgba(0,0,0,.25);cursor:pointer;display:flex;align-items:center;gap:6px";
+  b.onclick=msgInbox;document.body.appendChild(b)}
+ b.innerHTML='📩 رسايلي'+(u?' <span style="background:#d32f2f;border-radius:999px;padding:1px 7px;font-size:12px">'+u+'</span>':'');
+}
+function msgPop(m){
+ if(!m||document.getElementById("d63msgpop"))return;
+ var ov=document.createElement("div");ov.id="d63msgpop";
+ ov.style.cssText="position:fixed;inset:0;z-index:10050;background:rgba(10,20,30,.55);display:flex;align-items:center;justify-content:center;padding:16px";
+ ov.innerHTML='<div style="background:#fff;border-radius:18px;box-shadow:0 18px 44px rgba(0,0,0,.3);padding:16px;max-width:420px;width:100%;direction:rtl">'
+  +'<div style="display:flex;align-items:center;gap:8px"><span style="font-size:22px">📩</span><b style="font-size:17px;color:#0f6b5f">عندك رسالة من الإدارة</b></div>'
+  +'<div style="margin:10px 0;white-space:pre-wrap;font-size:15px;line-height:1.8;background:#f6f9fd;border:1px solid #e1e9f4;border-radius:12px;padding:10px">'+esc(m.body)+'</div>'
+  +'<div class="mu" style="font-size:11px;margin-bottom:10px">'+fmtTime(m.created_at)+'</div>'
+  +'<button type="button" id="d63msgok" style="width:100%;background:#0f6b5f;color:#fff;border:0;border-radius:12px;padding:12px;font:inherit;font-size:15px;cursor:pointer">تمام، قريتها</button></div>';
+ document.body.appendChild(ov);
+ document.getElementById("d63msgok").onclick=function(){msgMark(m.id);ov.remove()};
+}
+function msgInbox(){
+ var old=document.getElementById("d63inbox");if(old){old.remove();return}
+ var list=(MSGS||[]).map(function(m){
+  return '<div style="border:1px solid #e3eaf5;border-radius:12px;padding:10px;margin:8px 0">'
+  +'<div style="display:flex;align-items:center;gap:8px"><b style="color:#0f6b5f;font-size:14px">رسالة من الإدارة</b>'+(m.read_at?'':'<span style="background:#fdeceb;color:#b3261e;border-radius:999px;padding:2px 8px;font-size:11px">جديدة</span>')+'</div>'
+  +'<div style="margin-top:6px;white-space:pre-wrap;line-height:1.8;font-size:14.5px">'+esc(m.body)+'</div>'
+  +'<div class="mu" style="font-size:11px;margin-top:4px">'+fmtTime(m.created_at)+'</div></div>'}).join("");
+ var ov=document.createElement("div");ov.id="d63inbox";
+ ov.style.cssText="position:fixed;inset:0;z-index:10040;background:rgba(10,20,30,.5);display:flex;align-items:flex-end;justify-content:center";
+ ov.innerHTML='<div style="background:#fff;border-radius:18px 18px 0 0;box-shadow:0 -10px 40px rgba(0,0,0,.3);padding:16px;max-width:520px;width:100%;max-height:85vh;overflow:auto;direction:rtl">'
+  +'<div style="display:flex;align-items:center;gap:8px;margin-bottom:8px"><b style="font-size:17px">📩 رسايلي</b><button type="button" id="d63inboxx" style="margin-right:auto;border:0;background:#eef2f8;border-radius:10px;padding:6px 10px;font:inherit;cursor:pointer">إغلاق</button></div>'
+  +(list||'<div class="mu">مفيش رسايل لسه</div>')+'</div>';
+ document.body.appendChild(ov);
+ document.getElementById("d63inboxx").onclick=function(){ov.remove()};
+ (MSGS||[]).forEach(function(m){if(!m.read_at)msgMark(m.id)});
+}
+function msgsInit(){
+ var p=cached();if(!p||!p.code){msgBadge();return}
+ msgLoad().then(function(){msgBadge();var u=msgUnread();if(u.length)setTimeout(function(){msgPop(u[0])},800)}).catch(function(){msgBadge()});
+}
 function showGate(){
  if(location.hash==="#admin63")return;
  var p=cached();
@@ -5980,7 +6057,7 @@ function showGate(){
   if(!n){m("اكتب اسمك");return}
   if(!g){m("اختار الجروب");return}
   var btn=this;btn.disabled=true;m("بنسجل…");
-  rpc("profile_upsert",{p_dev:dev(),p_name:n,p_grp:g}).then(function(o){setCache(o);var e=document.getElementById("d63gate");if(e)e.remove();try{route()}catch(x){}}).catch(function(){btn.disabled=false;m("مش قادر أسجل دلوقتي، جرب تاني")});
+  rpc("profile_upsert",{p_dev:dev(),p_name:n,p_grp:g}).then(function(o){setCache(o);var e=document.getElementById("d63gate");if(e)e.remove();try{msgsInit()}catch(x){};try{route()}catch(x){}}).catch(function(){btn.disabled=false;m("مش قادر أسجل دلوقتي، جرب تاني")});
  };
 }
 if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",function(){setTimeout(showGate,900)});else setTimeout(showGate,900);
