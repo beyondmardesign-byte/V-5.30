@@ -850,6 +850,14 @@ function render(){
   }else if(r==='#/daily'){
     h=back('#/','رجوع')+'<h2>ذاكر ملفات اليوم</h2>';
     h+='<p class="meta">ملفات المحاضرات والتوتوريال يوم بيوم من الباثولوجي والفارما، بتنزل هنا أول ما المحاضرة تتراجع.</p>';
+    h+='<section class="card"><h3>\uD83C\uDFAC فيديوهات التأسيس</h3><p class="meta" style="margin:2px 0 0">المحاضرة صفر قبل محاضرات الموديول — باثولوجي وفارماكولوجي، مع ملف التأسيس.</p>'
+      +[{t:'تأسيس — باثولوجي',v:'media/pod-pathology-foundation-1080p.mp4',d:'35 دقيقة و12 ثانية',f:'files/pod-pathology-lec0-foundation.pdf'},
+        {t:'تأسيس — فارما',v:'media/pod-pharmacology-foundation-1080p.mp4',d:'36 دقيقة و18 ثانية',f:'files/pod-pharmacology-lec0-foundation.pdf'}].map(function(x){
+        return '<div style="margin-top:14px"><h4 style="margin:0 0 6px;font-size:17px">'+esc(x.t)+'</h4>'
+         +'<div class="player" style="margin-top:6px"><video controls preload="metadata" playsinline style="width:100%;border-radius:12px;display:block" src="'+x.v+'"></video></div>'
+         +'<p class="meta" style="margin:6px 0 0">'+esc(x.d)+'</p>'
+         +'<a class="dl" href="'+x.f+'" download>تحميل ملف التأسيس (PDF)</a></div>';
+      }).join('')+'</section>';
     h+=DAILY.map(function(d,i){
       var o='<section class="card"><div class="num">'+(i+1)+'</div><h3>'+esc(d.name)+'</h3>';
       if(!d.items||!d.items.length)return o+'<p class="soon">مفيش ملف جديد دلوقتي</p></section>';
@@ -1074,5 +1082,31 @@ setTimeout(load,1500);
 setTimeout(entry,3200);
 addEventListener("hashchange",function(){setTimeout(paint,300)});
 })();
-</script></body>
+</script><script id="d63auto">
+(function(){
+try{
+ var KEY="d63_build", GUARD="d63_reloading";
+ function check(){
+  try{if(sessionStorage.getItem(GUARD)){sessionStorage.removeItem(GUARD);return}}catch(e){}
+  fetch("/version.json?t="+Date.now(),{cache:"no-store"}).then(function(r){return r.ok?r.json():null}).then(function(o){
+   if(!o||!o.v)return;
+   var cur=null;try{cur=localStorage.getItem(KEY)}catch(e){}
+   if(!cur){try{localStorage.setItem(KEY,o.v)}catch(e){}return}
+   if(cur!==o.v){
+    try{localStorage.setItem(KEY,o.v);sessionStorage.setItem(GUARD,"1")}catch(e){}
+    var base=location.href.split("#")[0].split("?")[0];
+    location.replace(base+"?u="+Date.now()+(location.hash||""));
+   }
+  }).catch(function(){});
+ }
+ check();
+ document.addEventListener("visibilitychange",function(){if(document.visibilityState==="visible")check()});
+ window.addEventListener("pageshow",function(e){if(e.persisted)check()});
+ if(navigator.serviceWorker&&navigator.serviceWorker.getRegistrations){
+  navigator.serviceWorker.getRegistrations().then(function(rs){rs.forEach(function(r){try{r.unregister()}catch(e){}})}).catch(function(){});
+ }
+}catch(e){}
+})();
+</script>
+</body>
 </html>
