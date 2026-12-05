@@ -1052,6 +1052,11 @@ function openAI(){
   }).catch(function(){msg.style.color="#b3261e";msg.textContent="مش قادر أبعت دلوقتي، جرب تاني"}).then(function(){btn.disabled=false});
  };
  loadAI().then(paintAI);
+ if(ov._t)clearInterval(ov._t);
+ ov._t=setInterval(function(){
+  if(!document.getElementById("d63ai")){clearInterval(ov._t);return}
+  loadAI().then(paintAI).catch(function(){});
+ },10000);
 }
 function closeAI(){var ov=document.getElementById("d63ai");if(ov)ov.remove();AIOPEN=false}
 function entry(){
