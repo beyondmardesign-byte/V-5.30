@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Data 63 Hub</title>
-<meta http-equiv="cache-control" content="no-store"><meta name="d63build" content="20261205n">
+<meta http-equiv="cache-control" content="no-store"><meta name="d63build" content="20261205o">
 <link rel="icon" type="image/png" href="assets/favicon.png?v=20261205a">
 <style>
 :root{--ink:#1f2a2b;--ink2:#5a6566;--line:#e3e8e8;--teal:#0f5f61;--bg:#f4f7f7;--card:#fff}
@@ -84,6 +84,18 @@ textarea.qta{width:100%;min-height:110px;border:1px solid var(--line);border-rad
 .qa .q.open{display:block;-webkit-line-clamp:unset;overflow:visible}
 .qa .qmore[hidden]{display:none}
 #qbody:empty:before{content:attr(data-ph);color:#8a8a8a}
+.qattbar{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 8px}
+.qatt{min-height:44px;padding:0 14px;border:1px solid var(--line);background:#fff;border-radius:10px;font:inherit;color:var(--teal);font-weight:700;cursor:pointer}
+.qatt.on{background:var(--teal);color:#fff;border-color:var(--teal)}
+#qatt-list:empty{display:none}
+.attchip{display:flex;align-items:center;gap:8px;border:1px solid var(--line);border-radius:10px;padding:8px 10px;margin-bottom:8px;background:#fff;font-size:14px}
+.attchip .nm{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.attchip .sz{color:#666;font-size:12px}
+.attchip button{width:32px;height:32px;border:0;background:#f3f3f3;border-radius:8px;cursor:pointer;font-size:16px}
+.qa .atts{margin-top:10px;display:flex;flex-direction:column;gap:8px}
+.qa .atts img{max-width:100%;border-radius:10px;display:block}
+.qa .atts audio,.qa .atts video{width:100%;border-radius:10px}
+.qa .atts a.filelink{display:inline-block;padding:10px 12px;border:1px solid var(--line);border-radius:10px;color:var(--teal);font-weight:700;text-decoration:none}
 #qbody{white-space:pre-wrap;overflow-wrap:anywhere}
 .qa .q{white-space:pre-wrap}
 .qfmt{display:flex;gap:8px;align-items:center;margin-bottom:8px;flex-wrap:wrap}
@@ -436,10 +448,66 @@ function qclamp(box){
     m.hidden=q.scrollHeight<=q.clientHeight+2;
   });
 }
+
+/* ===== مرفقات السؤال ===== */
+var ATT_LIMITS={image:8*1024*1024,audio:15*1024*1024,video:25*1024*1024,file:20*1024*1024};
+var ATT_MIME={'image/jpeg':'image','image/png':'image','image/webp':'image','image/gif':'image',
+ 'audio/ogg':'audio','audio/mpeg':'audio','audio/mp4':'audio','audio/wav':'audio','audio/webm':'audio','audio/x-m4a':'audio',
+ 'video/mp4':'video','video/webm':'video','video/quicktime':'video',
+ 'application/pdf':'file','application/zip':'file','application/msword':'file',
+ 'application/vnd.openxmlformats-officedocument.wordprocessingml.document':'file',
+ 'application/vnd.ms-powerpoint':'file','application/vnd.openxmlformats-officedocument.presentationml.presentation':'file'};
+var pendingAtt=[];
+function fmtSize(b){return b>1048576?(Math.round(b/104857.6)/10)+' ميجا':Math.round(b/1024)+' كيلو';}
+function attErr(m){var e=document.getElementById('qmsg');if(e)e.textContent=m;}
+function renderPending(){
+  var box=document.getElementById('qatt-list');if(!box)return;
+  box.innerHTML=pendingAtt.map(function(a,i){
+    return '<div class="attchip"><span>'+(a.kind==='image'?'🖼️':a.kind==='audio'?'🎤':a.kind==='video'?'🎬':'📄')+'</span><span class="nm">'+esc(a.name)+'</span><span class="sz">'+fmtSize(a.size)+'</span><button type="button" data-attdel="'+i+'" aria-label="حذف">✕</button></div>';
+  }).join('');
+}
+function addFiles(files){
+  var msgs=[];
+  Array.prototype.forEach.call(files,function(f){
+    var kind=ATT_MIME[f.type];
+    if(!kind){msgs.push('نوع الملف غير مسموح: '+(f.name||''));return;}
+    if(f.size>ATT_LIMITS[kind]){msgs.push('الملف أكبر من الحد ('+fmtSize(ATT_LIMITS[kind])+' لل'+({image:'صور',audio:'صوت',video:'فيديو',file:'ملفات'})[kind]+'): '+f.name);return;}
+    if(pendingAtt.length>=4){msgs.push('أقصى عدد مرفقات في السؤال 4');return;}
+    pendingAtt.push({file:f,kind:kind,name:f.name||('مرفق-'+(pendingAtt.length+1)),size:f.size,type:f.type});
+  });
+  renderPending();
+  attErr(msgs.length?msgs[0]:'');
+}
+function uploadAtt(a){
+  var safe=(a.name||'file').replace(/[^\w.\-]+/g,'_').slice(-60);
+  var path=Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,7)+'-'+safe;
+  return fetch(SUPA_URL+'/storage/v1/object/qmedia/'+encodeURIComponent(path),{method:'POST',
+    headers:{'apikey':SUPA_KEY,'Authorization':'Bearer '+SUPA_KEY,'Content-Type':a.type||'application/octet-stream','x-upsert':'false'},
+    body:a.file}).then(function(r){
+      if(!r.ok)throw new Error('upload '+r.status);
+      return {kind:a.kind,name:a.name,size:a.size,type:a.type,url:SUPA_URL+'/storage/v1/object/public/qmedia/'+encodeURIComponent(path)};
+    });
+}
+function renderAtts(list){
+  if(!list||!list.length)return '';
+  return '<div class="atts">'+list.map(function(a){
+    if(a.kind==='image')return '<a href="'+esc(a.url)+'" target="_blank" rel="noopener"><img loading="lazy" src="'+esc(a.url)+'" alt="'+esc(a.name)+'"></a>';
+    if(a.kind==='audio')return '<audio controls preload="none" src="'+esc(a.url)+'"></audio>';
+    if(a.kind==='video')return '<video controls playsinline preload="metadata" src="'+esc(a.url)+'"></video>';
+    return '<a class="filelink" href="'+esc(a.url)+'" target="_blank" rel="noopener" download>📄 '+esc(a.name)+' ('+fmtSize(a.size)+')</a>';
+  }).join('')+'</div>';
+}
+function splitAtt(body){
+  body=body||'';var i=body.indexOf('[[ATT]]');
+  if(i<0)return {text:body,atts:[]};
+  var t=body.slice(0,i),j=body.slice(i+7);
+  try{return {text:t,atts:JSON.parse(j)||[]}}catch(e){return {text:t,atts:[]}}
+}
 function qcard(it){
   var btn='<button class="qatg" type="button" aria-expanded="false">أظهر الإجابة</button>';
   var more='<button class="qmore" type="button" aria-expanded="false" hidden>إظهار المزيد</button>';
-  return '<div class="qa"><span class="lbl">سؤال '+it.n+'</span><p class="q">'+renderFmt(it.q)+'</p>'+more+(it.a?btn+'<div class="qaw" hidden><span class="lbl" style="margin-top:12px">الإجابة</span><p class="a">'+renderFmt(it.a)+'</p></div>':'<p class="soon" style="margin:0">في انتظار الرد</p>')+'</div>';
+  var sp=splitAtt(it.q);
+  return '<div class="qa"><span class="lbl">سؤال '+it.n+'</span><p class="q">'+renderFmt(sp.text)+'</p>'+renderAtts(sp.atts)+more+(it.a?btn+'<div class="qaw" hidden><span class="lbl" style="margin-top:12px">الإجابة</span><p class="a">'+renderFmt(it.a)+'</p></div>':'<p class="soon" style="margin:0">في انتظار الرد</p>')+'</div>';
 }
 document.addEventListener('click',function(e){
   var fb=e.target.closest?e.target.closest('.qfmt button'):null;
@@ -498,9 +566,35 @@ function loadFeed(){
     box.innerHTML=items.length?items.map(qcard).join(''):'<p class="soon">كن أول من يكتب هنا.</p>';qclamp(box);
   }).catch(function(){box.innerHTML=QUESTIONS.length?QUESTIONS.map(qcard).join(''):'<p class="soon">تعذر تحميل الأسئلة، جرب تحديث الصفحة.</p>';qclamp(box);});
 }
+
+var voiceRec=null,voiceChunks=[];
+function toggleVoice(btn){
+  if(voiceRec && voiceRec.state==='recording'){
+    voiceRec.stop();return;
+  }
+  if(!navigator.mediaDevices||!window.MediaRecorder){attErr('المتصفح ده مش بيدعم التسجيل، ارفع ملف صوتي بدل منه');return;}
+  navigator.mediaDevices.getUserMedia({audio:true}).then(function(stream){
+    voiceChunks=[];voiceRec=new MediaRecorder(stream);
+    voiceRec.ondataavailable=function(e){if(e.data&&e.data.size)voiceChunks.push(e.data);};
+    voiceRec.onstop=function(){
+      stream.getTracks().forEach(function(t){t.stop();});
+      var blob=new Blob(voiceChunks,{type:'audio/webm'});
+      if(blob.size>ATT_LIMITS.audio){attErr('الفويس أكبر من 15 ميجا');return;}
+      addFiles([new File([blob],'voice-'+Date.now()+'.webm',{type:'audio/webm'})]);
+      btn.classList.remove('on');btn.textContent='🎤 تسجيل فويس';
+    };
+    voiceRec.start();btn.classList.add('on');btn.textContent='⏹ إيقاف التسجيل';
+  }).catch(function(){attErr('مش قادر أوصل للمايك. اسمح بالمايك أو ارفع ملف صوتي.');});
+}
 function wireQuestions(){
   var qf=document.getElementById('qform');
   if(!qf)return;
+  var ab=document.getElementById('qatt-btn'),ai=document.getElementById('qatt-in');
+  if(ab&&ai){ab.onclick=function(){ai.click();};ai.onchange=function(){addFiles(ai.files);ai.value='';};}
+  var vb=document.getElementById('qvoice-btn');
+  if(vb)vb.onclick=function(){toggleVoice(vb);};
+  var al=document.getElementById('qatt-list');
+  if(al)al.onclick=function(e){var b=e.target.closest('[data-attdel]');if(!b)return;pendingAtt.splice(+b.getAttribute('data-attdel'),1);renderPending();};
   loadFeed();
   qf.addEventListener('submit',function(ev){
     ev.preventDefault();
@@ -508,15 +602,19 @@ function wireQuestions(){
     var body=sanitizeHtml(document.getElementById('qbody').innerHTML).trim();
     if(document.getElementById('qhp').value){msg.textContent='تم إرسال سؤالك ✅';return}
     if(Date.now()-Q_LOADED_AT<3000){msg.textContent='استنى لحظة وجرب تاني';return}
-    if(body.length<5){msg.textContent='اكتب السؤال الأول';return}
-    msg.textContent='جاري الإرسال...';
-    fetch(SUPA_URL+'/rest/v1/questions',{method:'POST',
-      headers:{'apikey':SUPA_KEY,'Authorization':'Bearer '+SUPA_KEY,'Content-Type':'application/json'},
-      body:JSON.stringify({body:body})
-    }).then(function(r){
-      if(r.ok){msg.textContent='وصلنا سؤالك ✅ ظهر في المنتدى وهيتم الرد عليه قريبًا';document.getElementById('qbody').innerHTML='';loadFeed();}
-      else{msg.textContent='حصلت مشكلة في الإرسال، جرب تاني';}
-    }).catch(function(){msg.textContent='حصلت مشكلة في الإرسال، جرب تاني';});
+    if(body.length<5 && !pendingAtt.length){msg.textContent='اكتب السؤال الأول';return}
+    msg.textContent=pendingAtt.length?'جاري رفع المرفقات...':'جاري الإرسال...';
+    Promise.all(pendingAtt.map(uploadAtt)).then(function(list){
+      var full=body+((list&&list.length)?('\n[[ATT]]'+JSON.stringify(list)):'');
+      msg.textContent='جاري الإرسال...';
+      return fetch(SUPA_URL+'/rest/v1/questions',{method:'POST',
+        headers:{'apikey':SUPA_KEY,'Authorization':'Bearer '+SUPA_KEY,'Content-Type':'application/json'},
+        body:JSON.stringify({body:full})
+      }).then(function(r){
+        if(r.ok){msg.textContent='وصلنا سؤالك ✅ ظهر في المنتدى وهيتم الرد عليه قريبًا';document.getElementById('qbody').innerHTML='';pendingAtt=[];renderPending();loadFeed();}
+        else{msg.textContent='حصلت مشكلة في الإرسال، جرب تاني';}
+      });
+    }).catch(function(e){msg.textContent='فشل رفع المرفق، جرب ملف أصغر أو نوع تاني';});
   });
 }
 /* ===== عارض PDF بملء الشاشة ===== */
@@ -627,7 +725,7 @@ function render(){
     h+=ready(BIO_PRAC_VIDEOS).length?ready(BIO_PRAC_VIDEOS).map(card).join(''):'<div class="list">'+BIO_PRAC_VIDEOS.map(function(v){return item(v.n,v.title,'لسه بيتجهز وهينزل قريب')}).join('')+'</div>';
   }else if(r==='#/questions'){
     h=back('#/','رجوع')+'<h2>منتدى دفعة 63</h2>';
-    h+='<section class="card"><h3>اكتب سؤالك أو أي موضوع</h3><form id="qform"><div class="qfmt" role="toolbar" aria-label="تنسيق النص"><button type="button" data-fmt="b" title="عريض" aria-label="عريض"><b>B</b></button><button type="button" data-fmt="u" title="تسطير" aria-label="تسطير"><u>U</u></button><button type="button" class="sw" data-fmt="c1" style="--sw:#0f6b5f" title="لون أخضر" aria-label="لون أخضر"></button><button type="button" class="sw" data-fmt="c2" style="--sw:#b3261e" title="لون أحمر" aria-label="لون أحمر"></button><button type="button" class="sw" data-fmt="c3" style="--sw:#1a56b3" title="لون أزرق" aria-label="لون أزرق"></button><button type="button" class="sw" data-fmt="c4" style="--sw:#6b4ea8" title="لون بنفسجي" aria-label="لون بنفسجي"></button></div><div class="qta" id="qbody" contenteditable="true" role="textbox" aria-multiline="true" data-ph="اكتب سؤالك أو رسالتك هنا"></div><input class="hp" type="text" id="qhp" tabindex="-1" autocomplete="off" aria-hidden="true"><button class="qbtn" type="submit">إرسال</button><p class="qnote" id="qmsg">سؤالك وإجابته بيظهروا للجميع هنا في المنتدى. مفيش تسجيل ولا اسم مطلوب، فمتكتبش بياناتك الشخصية.</p></form></section>';
+    h+='<section class="card"><h3>اكتب سؤالك أو أي موضوع</h3><form id="qform"><div class="qfmt" role="toolbar" aria-label="تنسيق النص"><button type="button" data-fmt="b" title="عريض" aria-label="عريض"><b>B</b></button><button type="button" data-fmt="u" title="تسطير" aria-label="تسطير"><u>U</u></button><button type="button" class="sw" data-fmt="c1" style="--sw:#0f6b5f" title="لون أخضر" aria-label="لون أخضر"></button><button type="button" class="sw" data-fmt="c2" style="--sw:#b3261e" title="لون أحمر" aria-label="لون أحمر"></button><button type="button" class="sw" data-fmt="c3" style="--sw:#1a56b3" title="لون أزرق" aria-label="لون أزرق"></button><button type="button" class="sw" data-fmt="c4" style="--sw:#6b4ea8" title="لون بنفسجي" aria-label="لون بنفسجي"></button></div><div class="qattbar"><button type="button" id="qatt-btn" class="qatt">📎 إرفاق ملف</button><button type="button" id="qvoice-btn" class="qatt">🎤 تسجيل فويس</button><input type="file" id="qatt-in" multiple hidden accept="image/jpeg,image/png,image/webp,image/gif,audio/ogg,audio/mpeg,audio/mp4,audio/wav,audio/webm,video/mp4,video/webm,video/quicktime,application/pdf,application/vnd.ms-powerpoint,application/vnd.openxmlformats-officedocument.presentationml.presentation,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document,application/zip"></div><div id="qatt-list"></div><div class="qta" id="qbody" contenteditable="true" role="textbox" aria-multiline="true" data-ph="اكتب سؤالك أو رسالتك هنا"></div><input class="hp" type="text" id="qhp" tabindex="-1" autocomplete="off" aria-hidden="true"><button class="qbtn" type="submit">إرسال</button><p class="qnote" id="qmsg">سؤالك وإجابته بيظهروا للجميع هنا في المنتدى. مفيش تسجيل ولا اسم مطلوب، فمتكتبش بياناتك الشخصية.</p></form></section>';
     h+='<div id="qlist">'+(QUESTIONS.length?QUESTIONS.map(qcard).join(''):'<p class="soon">كن أول من يكتب هنا.</p>')+'</div>';
   }else if(r==='#/recordings'){
     h=back('#/','رجوع')+'<h2>المحاضرات</h2>';
