@@ -6368,7 +6368,8 @@ function d63page(){try{var h=(location.hash||"#home").slice(1).split("/")[0]||"h
   var h=(location.hash||"#home").slice(1);
   if(h!==""&&h!=="home")return;
   if(document.getElementById("d63fb"))return;
-  if(document.getElementById("d63nbox")){if((window.__fbTries=(window.__fbTries||0)+1)<25)setTimeout(d63fbShow,1200);return}
+  var pr=null;try{pr=JSON.parse(localStorage.getItem("d63_prof_cache")||"null")}catch(e){}
+  if(!pr||!pr.code||document.getElementById("d63gate")||document.getElementById("tour5")||document.getElementById("d63nbox")||document.getElementById("d63ai")){if((window.__fbTries=(window.__fbTries||0)+1)<300)setTimeout(d63fbShow,1500);return}
   var ov=document.createElement("div");ov.id="d63fb";
   ov.style.cssText="position:fixed;inset:0;z-index:10055;background:rgba(10,20,30,.5);display:flex;align-items:flex-end;justify-content:center;padding:10px";
   ov.innerHTML='<div style="background:#fff;border-radius:20px;padding:16px;max-width:420px;width:100%;direction:rtl;box-shadow:0 18px 50px rgba(0,0,0,.25);font-family:var(--hf,system-ui)">'
