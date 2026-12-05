@@ -3892,7 +3892,20 @@ nav a#navUpd{position:relative}
  .d63tip:after{content:"";position:absolute;bottom:-4px;left:50%;margin-left:-4px;width:8px;height:8px;background:#0f1726;transform:rotate(45deg);border-radius:2px}
 }
 </style>
-</head><body>`
+<style id="navfix63">
+nav{height:52px!important;padding:3px 2px calc(3px + env(safe-area-inset-bottom,0px))!important;display:flex!important;flex-direction:row!important;overflow-x:auto!important;overflow-y:hidden!important;justify-content:space-between!important;gap:0!important;scrollbar-width:none}
+nav::-webkit-scrollbar{display:none}
+nav a{flex:1 1 0!important;min-width:0!important;max-width:none!important;display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;gap:0!important;padding:0!important;margin:0!important;background:transparent!important;color:var(--mu)!important;font-size:0!important;font-weight:400!important;position:relative;border-radius:0!important;opacity:1!important}
+nav a b{font-size:19px!important;line-height:1!important;display:flex!important;align-items:center!important;justify-content:center;transform:none!important;font-weight:400!important}
+nav a span{display:none!important;font-size:0!important}
+nav a+a::before{content:"";position:absolute;inset-inline-start:0;top:28%;bottom:28%;width:1px;background:#e3e9f2}
+nav a.on{background:transparent!important;color:var(--g)!important;font-weight:400!important}
+nav a.on b{font-size:19px!important;transform:none!important}
+nav a.on::after{content:"";position:absolute;bottom:0;left:50%;transform:translateX(-50%);width:15px;height:2px;border-radius:2px;background:var(--g);opacity:.9}
+main{padding-bottom:calc(64px + env(safe-area-inset-bottom,0px))!important}
+.d63tip{position:fixed;z-index:90!important;background:#101a2b!important;color:#fff!important;font-size:12px!important;font-weight:600!important;padding:6px 12px!important;border-radius:10px!important;box-shadow:0 8px 22px rgba(0,0,0,.35)!important;pointer-events:none;opacity:1;transition:opacity .25s;white-space:nowrap;font-family:var(--hf)}
+.d63tip::after{content:"";position:absolute;bottom:-4px;left:50%;margin-left:-4px;width:8px;height:8px;background:#101a2b;transform:rotate(45deg);border-radius:2px}
+</style></head><body>`
   +`<div class="hd">${logo?`<img src="${logo}">`:""}<div><h1>تقريري الدراسي — Data 63 Team</h1><div>${new Date().toLocaleDateString("ar-EG")}</div></div></div>`
   +`<h2>الإحصائيات</h2><div class="q">إجمالي الأسئلة المحلولة: <b>${tot}</b> · عدد الامتحانات: <b>${H.length}</b>${H.length?" · متوسط الدرجات: <b>"+Math.round(H.reduce((a,b)=>a+b.pc,0)/H.length)+"%</b>":""}</div>`
   +(H.length?`<h2>آخر الامتحانات</h2>`+H.slice(-15).reverse().map(e=>`<div class="q">${e.title.replace(/</g,"&lt;")} — ${e.ok}/${e.n} (${e.pc}%) · ${new Date(e.t).toLocaleDateString("ar-EG")}</div>`).join(""):"")
