@@ -6014,10 +6014,10 @@ function teamHTML(){
  if(!SEC)return '';
  if(TEAMS===null){TEAMS=[];rpc("admin_team_list",{p_secret:SEC}).then(function(l){TEAMS=l||[];renderAdmin()}).catch(function(){})}
  var rows=(TEAMS||[]).map(function(t){
-  return '<div style="display:flex;align-items:center;gap:8px;padding:7px 0;border-bottom:1px solid #eef2f8"><span style="flex:1 1 auto;font-size:13px">'+(t.revoked?'<s>':'')+esc(t.label||("عضو "+t.id))+(t.revoked?'</s>':'')+'<div class="mu" style="font-size:11px">'+(t.last_used_at?("آخر استخدام: "+fmtTime(t.last_used_at)):"لسه ما استخدمش")+'</div></span>'+(t.revoked?'<span class="mu" style="font-size:12px">ملغي</span>':'<button type="button" class="d63tmr" data-id="'+t.id+'" style="border:1px solid #f3c7c7;background:#fdecec;color:#b3261e;border-radius:9px;padding:5px 9px;font:inherit;font-size:12px;cursor:pointer">إلغاء</button>')+'</div>'}).join("");
- return '<div class="card" style="margin:0 0 14px"><b style="font-size:16px">👥 أكواد الفريق (رد المنتدى فقط)</b><div class="mu" style="margin:6px 0 8px">كل شخص له كود خاص. بيشوف الأسئلة ويرد عليها بس، ومالوش أي صلاحية تانية. تقدر تلغي أي كود.</div>'
+  return '<div style="display:flex;align-items:center;gap:8px;padding:7px 0;border-bottom:1px solid #eef2f8"><span style="flex:1 1 auto;font-size:13px">'+(t.revoked?'<s>':'')+esc(t.label||("عضو "+t.id))+(t.grp?" · جروب "+esc(t.grp):"")+(t.revoked?'</s>':'')+'<div class="mu" style="font-size:11px">'+(t.last_used_at?("آخر استخدام: "+fmtTime(t.last_used_at)):"لسه ما استخدمش")+'</div></span>'+(t.revoked?'<span class="mu" style="font-size:12px">ملغي</span>':'<button type="button" class="d63tmr" data-id="'+t.id+'" style="border:1px solid #f3c7c7;background:#fdecec;color:#b3261e;border-radius:9px;padding:5px 9px;font:inherit;font-size:12px;cursor:pointer">إلغاء</button>')+'</div>'}).join("");
+ return '<div class="card" style="margin:0 0 14px"><b style="font-size:16px">👥 أكواد الفريق (رد المنتدى فقط)</b><div class="mu" style="margin:6px 0 8px">اكتب اسم الشخص والكود بيتعمل بالاسم + أرقام. بيشوف الأسئلة ويرد عليها بس، وردوده بتظهر باسمه وجروبه مع شارة تيم Data 63. تقدر تلغي أي كود.</div>'
  +(rows||'<div class="mu">مفيش أكواد لسه</div>')
- +'<div style="display:flex;gap:8px;margin-top:10px"><input id="d63tmlabel" placeholder="اسم للتذكير (اختياري)" style="flex:1 1 auto;padding:9px;border-radius:10px;border:1px solid #d7dfea;font:inherit"><button type="button" id="d63tmnew" class="btn">كود جديد</button></div>'
+ +'<div style="display:flex;gap:8px;margin-top:10px"><input id="d63tmlabel" placeholder="اسم الشخص (مطلوب)" style="flex:1 1 auto;padding:9px;border-radius:10px;border:1px solid #d7dfea;font:inherit"><button type="button" id="d63tmnew" class="btn">كود جديد</button></div>'
  +'<div id="d63tmout" style="margin-top:8px;word-break:break-all">'+(NEWTC?('الكود (بيظهر مرة واحدة، ابعته للشخص):<br><b style="user-select:all;font-size:18px;direction:ltr;display:inline-block">'+esc(NEWTC)+'</b><br>صفحة الفريق:<br><b style="user-select:all">'+esc(location.origin+(location.pathname.indexOf("/data63-hub")===0?"/data63-hub/":"/hub/")+"#/team")+'</b>'):'')+'</div></div>';
 }
 function tokenHTML(){return tokenHTML0()+teamHTML()}
@@ -6026,7 +6026,7 @@ function tokenHTML(){return tokenHTML0()+teamHTML()}
 document.addEventListener("click",function(e){
  var t=e.target&&e.target.closest?e.target:null;if(!t)return;
  var nb=t.closest("#d63tmnew");
- if(nb){nb.disabled=true;var lb=document.getElementById("d63tmlabel");
+ if(nb){nb.disabled=true;var lb=document.getElementById("d63tmlabel");if(!lb||!lb.value.trim()){nb.disabled=false;var o0=document.getElementById("d63tmout");if(o0)o0.textContent="اكتب اسم الشخص الأول";return}
   rpc("admin_team_create",{p_secret:SEC,p_label:lb?lb.value:""}).then(function(o){NEWTC=(o&&o.code)||"";return rpc("admin_team_list",{p_secret:SEC})}).then(function(l){TEAMS=l||[];renderAdmin()}).catch(function(){nb.disabled=false;var out=document.getElementById("d63tmout");if(out)out.textContent="مش قادر أعمل كود دلوقتي"});return}
  var rb=t.closest(".d63tmr");
  if(rb){rb.disabled=true;rpc("admin_team_revoke",{p_secret:SEC,p_id:Number(rb.getAttribute("data-id"))}).then(function(){return rpc("admin_team_list",{p_secret:SEC})}).then(function(l){TEAMS=l||[];renderAdmin()}).catch(function(){rb.disabled=false})}
