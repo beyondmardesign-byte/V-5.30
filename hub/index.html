@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Data 63 Hub</title>
-<meta http-equiv="cache-control" content="no-store"><meta name="d63build" content="20261205c">
+<meta http-equiv="cache-control" content="no-store"><meta name="d63build" content="20261205d">
 <link rel="icon" type="image/png" href="assets/favicon.png?v=20261205a">
 <style>
 :root{--ink:#1f2a2b;--ink2:#5a6566;--line:#e3e8e8;--teal:#0f5f61;--bg:#f4f7f7;--card:#fff}
@@ -36,6 +36,7 @@ a.item:hover{border-color:var(--teal)}
 .contents{margin:0 0 16px}
 .player{max-width:520px;margin:0 auto 14px;direction:ltr}
 .player video{display:block;width:100%;height:auto;aspect-ratio:9/16;object-fit:contain;background:#000;border-radius:10px}
+.player.v16 video{aspect-ratio:16/9}
 .player.ytp{max-width:720px}
 .ytwrap{position:relative;width:100%;aspect-ratio:16/9;background:#000;border-radius:10px;overflow:hidden}
 .ytwrap iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
@@ -109,8 +110,8 @@ var MODULES = [
 /* ===== موديول POD: قسمين ===== */
 /* لما الملفات تتوافق: حط file:'files/xxx.pdf' و yt:'<youtube id>' (الفيديو أفقي 16:9) */
 var POD_SECTIONS = [
-  {key:'pharma', name:'Pharmacology', desc:'فارماكولوجي — ملف التأسيس وشرحه', file:'files/pod-pharmacology-lec0-foundation.pdf', fileLabel:'تحميل ملف التأسيس (PDF، 17 صفحة)', yt:null},
-  {key:'path',   name:'Pathology',    desc:'باثولوجي — ملف التأسيس وشرحه',  file:'files/pod-pathology-lec0-foundation.pdf', fileLabel:'تحميل ملف التأسيس (PDF، 31 صفحة)', yt:null}
+  {key:'pharma', name:'Pharmacology', desc:'فارماكولوجي — ملف التأسيس وشرحه', file:'files/pod-pharmacology-lec0-foundation.pdf', fileLabel:'تحميل ملف التأسيس (PDF، 17 صفحة)', video:'https://github.com/data63-hub-team/data63-hub/releases/download/media/pod-pharmacology-foundation-1080p.mp4', dur:'36 دقيقة و18 ثانية', yt:null},
+  {key:'path',   name:'Pathology',    desc:'باثولوجي — ملف التأسيس وشرحه',  file:'files/pod-pathology-lec0-foundation.pdf', fileLabel:'تحميل ملف التأسيس (PDF، 31 صفحة)', video:'https://github.com/data63-hub-team/data63-hub/releases/download/media/pod-pathology-foundation-1080p.mp4', dur:'35 دقيقة و12 ثانية', yt:null}
 ];
 
 /* ===== ذاكر ملفات اليوم ===== */
@@ -558,8 +559,15 @@ function render(){
       o+='<h4 style="margin:14px 0 6px;font-size:17px">الملف</h4>';
       o+=sec.file?('<a class="dl" href="#/view/'+encodeURIComponent(sec.file)+'">عرض الملف بملء الشاشة</a> <a class="dl" href="'+sec.file+'" download>'+esc(sec.fileLabel||'تحميل الملف')+'</a>'):'<p class="soon">ملف التأسيس لسه هينزل هنا.</p>';
       o+='<h4 style="margin:16px 0 6px;font-size:17px">الشرح</h4>';
+      if(sec.dur)o+='<p class="dur">'+esc(sec.dur)+'</p>';
       var yid=sec.yt?String(sec.yt).replace(/[^A-Za-z0-9_-]/g,''):'';
-      o+=yid?('<div class="player ytp"><div class="ytwrap"><iframe src="https://www.youtube-nocookie.com/embed/'+yid+'?rel=0&playsinline=1" title="'+esc(sec.name)+'" loading="lazy" allow="accelerometer; encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe></div></div>'):'<p class="soon">فيديو الشرح لسه هينزل هنا (أفقي 16:9).</p>';
+      if(sec.video){
+        o+='<div class="player v16"><video controls preload="metadata" playsinline src="'+esc(sec.video)+'"></video></div>';
+      }else if(yid){
+        o+='<div class="player ytp"><div class="ytwrap"><iframe src="https://www.youtube-nocookie.com/embed/'+yid+'?rel=0&playsinline=1" title="'+esc(sec.name)+'" loading="lazy" allow="accelerometer; encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe></div></div>';
+      }else{
+        o+='<p class="soon">فيديو الشرح لسه هينزل هنا (أفقي 16:9).</p>';
+      }
       return o+'</section>';
     }).join('');
   }else{
