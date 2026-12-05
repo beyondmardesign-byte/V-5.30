@@ -193,15 +193,15 @@ var POD_AREAS = [
 /* ===== ذاكر ملفات اليوم ===== */
 /* كل عنصر: {n, tag:'Lecture 0 · Foundation', title, desc, file:'files/x.pdf', fileLabel:'تحميل الملف (PDF)', yt:'<youtube id>'} */
 var DAILY = [
-  {key:'path', name:'باثولوجي', items:[
+  {key:'path', name:'باثولوجي', icon:'🔬', items:[
     {n:0, tag:'Lecture 0 · Foundation', title:'ملف التأسيس — باثولوجي',
      desc:'تأسيس الباثولوجي من الصفر: لغة المادة، الخلية، الالتهاب والشفاء، الدورة الدموية، الأورام، والتشخيص. ستة أجزاء وكل موضوع على شكل رحلة بمحطات مرقّمة.',
-     file:'files/pod-pathology-lec0-foundation.pdf', fileLabel:'تحميل ملف التأسيس (PDF، 31 صفحة)', yt:null}
+     file:'files/pod-pathology-lec0-foundation.pdf', fileLabel:'تحميل ملف التأسيس (PDF، 31 صفحة)', yt:null, sub:'تأسيس الباثولوجي من الصفر في 35 دقيقة + ملف 31 صفحة', video:'media/pod-pathology-foundation-1080p.mp4', dur:'35 دقيقة و12 ثانية'}
   ]},
-  {key:'pharma', name:'فارما', items:[
+  {key:'pharma', name:'فارماكولوجي', icon:'💊', items:[
     {n:0, tag:'Lecture 0 · Foundation', title:'ملف التأسيس — فارما',
      desc:'تأسيس الفارماكولوجي من الصفر: رحلة الدوا ADME، القرص لحد الدم وfirst pass، التوزيع وVd، الميتابوليزم، عمر النص وsteady state، المستقبلات، الإشارة اللاإرادية، المضاد الحيوي وأهدافه، الأعراض الجانبية، والوصفة.',
-     file:'files/pod-pharmacology-lec0-foundation.pdf', fileLabel:'تحميل ملف التأسيس (PDF، 17 صفحة)', yt:null}
+     file:'files/pod-pharmacology-lec0-foundation.pdf', fileLabel:'تحميل ملف التأسيس (PDF، 17 صفحة)', yt:null, sub:'تأسيس الفارماكولوجي من الصفر في 36 دقيقة + ملف 17 صفحة', video:'media/pod-pharmacology-foundation-1080p.mp4', dur:'36 دقيقة و18 ثانية'}
   ]}
 ];
 
@@ -870,31 +870,36 @@ function render(){
   }else if(r==='#/files'){
     h=back('#/','رجوع')+'<h2>تقارير الشرح والملفات</h2><div class="list">'+MODULES.map(function(m,i){return item(i+1,m.name,m.d,m.to)}).join('')+'</div>';
   }else if(r==='#/daily'){
-    h=back('#/','رجوع')+'<h2>ذاكر ملفات اليوم</h2>';
-    h+='<p class="meta">ملفات المحاضرات والتوتوريال يوم بيوم من الباثولوجي والفارما، بتنزل هنا أول ما المحاضرة تتراجع.</p>';
-    h+='<section class="card"><h3>\uD83C\uDFAC فيديوهات التأسيس</h3><p class="meta" style="margin:2px 0 0">المحاضرة صفر قبل محاضرات الموديول — باثولوجي وفارماكولوجي، مع ملف التأسيس.</p>'
-      +[{t:'تأسيس — باثولوجي',v:'media/pod-pathology-foundation-1080p.mp4',d:'35 دقيقة و12 ثانية',f:'files/pod-pathology-lec0-foundation.pdf'},
-        {t:'تأسيس — فارما',v:'media/pod-pharmacology-foundation-1080p.mp4',d:'36 دقيقة و18 ثانية',f:'files/pod-pharmacology-lec0-foundation.pdf'}].map(function(x){
-        return '<div style="margin-top:14px"><h4 style="margin:0 0 6px;font-size:17px">'+esc(x.t)+'</h4>'
-         +'<div class="player" style="margin-top:6px"><video controls preload="metadata" playsinline style="width:100%;border-radius:12px;display:block" src="'+x.v+'"></video></div>'
-         +'<p class="meta" style="margin:6px 0 0">'+esc(x.d)+'</p>'
-         +'<a class="dl" href="'+x.f+'" download>تحميل ملف التأسيس (PDF)</a></div>';
-      }).join('')+'</section>';
-    h+=DAILY.map(function(d,i){
-      var o='<section class="card"><div class="num">'+(i+1)+'</div><h3>'+esc(d.name)+'</h3>';
-      if(!d.items||!d.items.length)return o+'<p class="soon">مفيش ملف جديد دلوقتي</p></section>';
-      o+=d.items.map(function(it){
-        var b='<div style="border-top:1px solid var(--line);padding-top:12px;margin-top:12px">';
-        if(it.tag)b+='<p class="meta" style="margin:0 0 4px;color:var(--teal);font-weight:700">'+esc(it.tag)+'</p>';
-        b+='<h4 style="margin:0 0 6px;font-size:18px">'+esc(it.title||'')+'</h4>';
-        if(it.desc)b+='<p class="contents">'+esc(it.desc)+'</p>';
-        if(it.file)b+='<a class="dl" href="#/view/'+encodeURIComponent(it.file)+'">عرض الملف بملء الشاشة</a> <a class="dl" href="'+it.file+'" download>'+esc(it.fileLabel||'تحميل الملف')+'</a>';
-        var yid=it.yt?String(it.yt).replace(/[^A-Za-z0-9_-]/g,''):'';
-        if(yid)b+='<div class="player ytp" style="margin-top:10px"><div class="ytwrap"><iframe src="https://www.youtube-nocookie.com/embed/'+yid+'?rel=0&playsinline=1" title="'+esc(it.title||'')+'" loading="lazy" allow="accelerometer; encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe></div></div>';
-        return b+'</div>';
-      }).join('');
-      return o+'</section>';
-    }).join('');
+    h=back('#/','رجوع')+'<h2>ذاكر ملفات اليوم</h2><p class="meta">اختار المادة الأول، وبعدين اختار المحاضرة.</p>';
+    h+='<div class="list">'+DAILY.map(function(d){return '<a class="item" href="#/daily/'+d.key+'"><span class="n" style="font-size:26px">'+(d.icon||'\uD83D\uDCDA')+'</span><div><b>'+esc(d.name)+'</b><span class="d">'+esc(d.tagline||('\u0627\u0644\u0645\u062dاضرات \u0648\u0627\u0644\u0645\u0644فات'))+'</span></div></a>'}).join('')+'</div>';
+  }else if(r.indexOf('#/daily/')===0){
+    var dsg=r.split('/'), dkey=dsg[2], dnum=dsg[3];
+    var subj=null;DAILY.forEach(function(d){if(d.key===dkey)subj=d});
+    if(!subj){
+      h=back('#/daily','رجوع')+'<h2>المادة مش موجودة</h2>';
+    }else if(dnum===undefined||dnum===''){
+      h=back('#/daily','رجوع')+'<h2>'+(subj.icon||'')+' '+esc(subj.name)+'</h2><p class="meta">اختار المحاضرة عشان تفتح الفيديو والملف.</p>';
+      h+='<div class="list">'+subj.items.map(function(it,i){
+        var nn=(it.n!==undefined&&it.n!==null)?it.n:i;
+        return '<a class="item" href="#/daily/'+dkey+'/'+i+'"><span class="n">'+arNum(nn)+'</span><div><b>المحاضرة '+arNum(nn)+'</b><span class="d">'+esc(it.sub||String(it.desc||'').split('،')[0].slice(0,70))+'</span></div></a>';
+      }).join('')+'</div>';
+    }else{
+      var idx2=parseInt(dnum,10), it2=(idx2>=0&&idx2<subj.items.length)?subj.items[idx2]:null;
+      if(!it2){
+        h=back('#/daily/'+dkey,'رجوع')+'<h2>المحاضرة مش موجودة</h2>';
+      }else{
+        var nn2=(it2.n!==undefined&&it2.n!==null)?it2.n:idx2;
+        h=back('#/daily/'+dkey,'رجوع')+'<h2>'+(subj.icon||'')+' '+esc(subj.name)+' · المحاضرة '+arNum(nn2)+'</h2>';
+        h+='<section class="card"><h3>'+esc(it2.title||('\u0627\u0644\u0645\u062dا\u0636رة '+arNum(nn2)))+'</h3>';
+        if(it2.desc)h+='<p class="contents">'+esc(it2.desc)+'</p>';
+        if(it2.video)h+='<div class="player" style="margin-top:10px"><video controls preload="metadata" playsinline style="width:100%;border-radius:12px;display:block" src="'+esc(it2.video)+'"></video></div>';
+        var yid2=it2.yt?String(it2.yt).replace(/[^A-Za-z0-9_-]/g,''):'';
+        if(yid2)h+='<div class="player ytp" style="margin-top:10px"><div class="ytwrap"><iframe src="https://www.youtube-nocookie.com/embed/'+yid2+'?rel=0&playsinline=1" title="'+esc(it2.title||'')+'" loading="lazy" allow="accelerometer; encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe></div></div>';
+        if(it2.dur)h+='<p class="meta" style="margin:6px 0 0">'+esc(it2.dur)+'</p>';
+        if(it2.file)h+='<a class="dl" href="#/view/'+encodeURIComponent(it2.file)+'">عرض الملف بملء الشاشة</a> <a class="dl" href="'+it2.file+'" download>'+esc(it2.fileLabel||'\u062a\u062d\u0645\u064a\u0644 \u0627\u0644\u0645\u0644\u0641')+'</a>';
+        h+='</section>';
+      }
+    }
   }else if(r==='#/pod'){
     h=back('#/files','رجوع')+'<h2>داتا موديول POD</h2><p class="meta">اختار القسم، بعدين المادة، بعدين المحاضرة.</p>';
     h+=POD_AREAS.map(function(ar,ai){
