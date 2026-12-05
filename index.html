@@ -6932,4 +6932,7 @@ function refresh(){var p=prof();if(va())return;if(!p||!p.code)return;var d="";tr
 window.addEventListener("hashchange",function(){setTimeout(guard,60);setTimeout(guard,400);bar()});window.addEventListener("d63prof",apply);
 function start(){var a=document.getElementById("app");if(!a){setTimeout(start,300);return}new MutationObserver(function(){if(H.length)guard()}).observe(a,{childList:true});apply();refresh();setInterval(refresh,60000)}
 start()})();</script>
+<script id="d63admnogate">(function(){function adm(){try{return !!(localStorage.getItem("d63_admin_tok")||localStorage.getItem("d63_adm_team"))}catch(e){return false}}
+function rm(){if(!adm())return;["d63gate","tour5"].forEach(function(i){var e=document.getElementById(i);if(e&&e.parentNode)e.parentNode.removeChild(e)});try{var k=document.querySelectorAll("#d63gate,.d63gate");k.forEach(function(e){e.remove()})}catch(e){}document.documentElement.style.overflow=""}
+new MutationObserver(rm).observe(document.documentElement,{childList:true,subtree:true});rm()})();</script>
 </body></html>
