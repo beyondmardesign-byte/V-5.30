@@ -519,22 +519,38 @@ const RT=["جدّد نيتك واجعل عملك خالصًا لله","حافظ 
 function ram(){const k="amh_ram";let v=ld(k,[]),n=Math.max(0,Math.ceil((new Date("2027-02-08T00:00:00")-new Date())/864e5)),f=DB.faith[Math.floor(new Date()/864e5)%DB.faith.length];
  app.innerHTML=PH("🌙","استعداد رمضان 1448","الموعد المتوقع 8 فبراير 2027")+`<div class="hero"><h1>باقي ${n} يومًا</h1><small>جهّز قلبك قبل ما تستقبل الشهر الكريم</small></div><div class="card"><b>${E(f.title)}</b><p>${E(f.text)}</p><div class="mu">${E(f.source||"")}</div></div><h2>قائمة الاستعداد · ${v.length} / ${RT.length}</h2>`+RT.map((t,i)=>`<label class="card row"><input type="checkbox" style="width:auto" data-r="${i}" ${v.includes(i)?"checked":""}><span>${t}</span></label>`).join("");
  app.querySelectorAll("[data-r]").forEach(c=>c.onchange=()=>{const i=+c.dataset.r;v=c.checked?[...v,i]:v.filter(x=>x!==i);sv(k,v);ram()})}
-function search(){app.innerHTML=PH("🔍","البحث الشامل","كلمة واحدة تدور في كل الموقع")+'<input id="q" type="search" placeholder="اكتب كلمة: مادة، دكتور، محاضرة، مصطلح، ملف…" autocomplete="off"><div id="res"></div>';
+const SCOPES=[["all","كل الموقع"],["dict","القاموس الطبي"],["data","الداتا"],["expl","التقارير والشرح"],["files","الملفات"],["tools","الأدوات"],["study","المذاكرة"]];
+function search(){const sc0=window.__srchSc||"all";
+ app.innerHTML=PH("🔍","البحث الشامل","كلمة واحدة تدور في كل الموقع")
+  +'<div style="display:flex;gap:8px;margin:0 0 12px;align-items:stretch;flex-wrap:wrap">'
+  +'<select id="sSc" aria-label="نطاق البحث" style="flex:0 0 auto;min-height:48px;border-radius:12px;border:1px solid #d7dfea;background:#fff;padding:0 12px;font:inherit;font-size:15px">'
+  +SCOPES.map(s=>'<option value="'+s[0]+'"'+(s[0]===sc0?' selected':'')+'>'+s[1]+'</option>').join("")
+  +'</select><input id="q" type="search" placeholder="اكتب كلمة: مادة، دكتور، محاضرة، مصطلح، ملف…" autocomplete="off" style="flex:1 1 200px;min-width:0"></div><div id="res"></div>';
  const norm=t=>(t||"").toLowerCase().replace(/[أإآ]/g,"ا").replace(/ة/g,"ه").replace(/ى/g,"ي").replace(/[\u064B-\u0652]/g,"").trim();
- if(!window.__srchIdx){const idx=[],push=(g,t,href,ext)=>idx.push({g,t,href,ext:!!ext,n:norm(t)});
-  L.forEach(x=>push("🎓 المحاضرات",x[3]+" · "+dn(x[0])+" "+x[1],"#sched"));
-  PR.forEach(x=>push("🧪 السكاشن العملية",x[3]+" · "+dn(x[0])+" "+x[1],"#sched"));
-  DB.lect.forEach(x=>push("👨‍⚕️ المحاضرون",x[0]+" · "+x[1],"#lect"));
-  DB.glos.forEach(x=>push("📖 القاموس",x[1]+" — "+x[2],"#glos"));
-  Object.entries(DB.lib).forEach(([k,c])=>c.groups.forEach(g=>g.items.forEach(x=>push("📚 روابط المواد",x[0]+" · "+c.title,x[1],true))));
-  DB.reg.forEach(x=>push("🔗 روابط وملفات",x[0],x[1],true));
-  DB.faq.forEach(x=>push("💬 أسئلة شائعة",x[0],"#faq"));
+ if(!window.__srchIdx){const idx=[],push=(g,t,href,ext,sc)=>idx.push({g,t,href,ext:!!ext,sc:sc||"all",n:norm(t)});
+  L.forEach(x=>push("🎓 المحاضرات",x[3]+" · "+dn(x[0])+" "+x[1],"#sched",false,"expl"));
+  PR.forEach(x=>push("🧪 السكاشن العملية",x[3]+" · "+dn(x[0])+" "+x[1],"#sched",false,"expl"));
+  DB.lect.forEach(x=>push("👨‍⚕️ المحاضرون",x[0]+" · "+x[1],"#lect",false,"expl"));
+  DB.glos.forEach(x=>push("📖 القاموس",x[1]+" — "+x[2],"#glos",false,"dict"));
+  Object.entries(DB.lib).forEach(([k,c])=>c.groups.forEach(g=>g.items.forEach(x=>push("📚 روابط المواد",x[0]+" · "+c.title,x[1],true,"data"))));
+  DB.reg.forEach(x=>push("🔗 روابط وملفات",x[0],x[1],true,"files"));
+  DB.faq.forEach(x=>push("💬 أسئلة شائعة",x[0],"#faq",false,"expl"));
+  try{(DB.flash||[]).forEach(x=>push("🃏 المذاكرة",x[0]+" — "+x[1],"#flash",false,"study"))}catch(e){}
+  [["بنك الأسئلة","#qbankall"],["امتحانات السنوات السابقة","#arch"],["فلاش كاردز","#flash"],["الأسئلة المحفوظة للمراجعة","#revlist"]].forEach(t=>push("🃏 المذاكرة",t[0],t[1],false,"study"));
+  [["رقم الجلوس","#seat"],["الترجمة","#tr"],["مساعد الملفات","#ai"],["جدول الامتحانات","#exsched"],["جدولي الشخصي","#me"],["الأكاديمية","#acad"],["استعداد رمضان","#ram"],["مكتبة الروابط","#src"]].forEach(t=>push("🧰 الأدوات",t[0],t[1],false,"tools"));
   window.__srchIdx=idx}
- const idx=window.__srchIdx;
- const draw=q=>{const r=$("#res");q=norm(q);if(!q){r.innerHTML='<p class="mu">اكتب كلمة للبحث في كل أقسام الموقع.</p>';return}
-  const groups=[];for(const x of idx){if(x.n.includes(q)){let g=groups.find(g=>g.h===x.g);if(!g){g={h:x.g,items:[]};groups.push(g)}if(g.items.length<8)g.items.push(x)}}
-  r.innerHTML=groups.map(g=>"<h2>"+g.h+"</h2>"+g.items.map(x=>x.ext?A(x.t,x.href):`<a class="lnk" href="${x.href}"><span>${E(x.t)}</span><i>←</i></a>`).join("")).join("")||'<p class="mu">لا توجد نتائج. جرّب كلمة أقصر.</p>'};
- draw("");$("#q").oninput=e=>draw(e.target.value.trim())}
+ const idx=window.__srchIdx,SCL={};SCOPES.forEach(s=>SCL[s[0]]=s[1]);
+ const draw=(raw,scope)=>{const r=$("#res");scope=scope||"all";const q=norm(raw);
+  const label='<p class="mu" style="margin:0 0 10px">بتدور في: <b>'+SCL[scope]+'</b></p>';
+  if(!q){r.innerHTML=label+'<p class="mu">اكتب كلمة للبحث '+(scope==="all"?"في كل أقسام الموقع":"في "+SCL[scope])+'.</p>';return}
+  const pool=scope==="all"?idx:idx.filter(x=>x.sc===scope);
+  const groups=[];for(const x of pool){if(x.n.includes(q)){let g=groups.find(g=>g.h===x.g);if(!g){g={h:x.g,items:[]};groups.push(g)}if(g.items.length<8)g.items.push(x)}}
+  const body=groups.map(g=>"<h2>"+g.h+"</h2>"+g.items.map(x=>x.ext?A(x.t,x.href):'<a class="lnk" href="'+x.href+'"><span>'+E(x.t)+'</span><i>←</i></a>').join("")).join("");
+  r.innerHTML=label+(body||'<p class="mu">مفيش نتايج لـ«'+E(raw)+'» في '+SCL[scope]+'.</p>'+(scope!=="all"?'<button class="btn" id="sAll" type="button">🔍 دوّر في كل الموقع</button>':'<p class="mu">جرّب كلمة أقصر.</p>'));
+  const sb=$("#sAll");if(sb)sb.onclick=()=>{const sl=$("#sSc");if(sl)sl.value="all";window.__srchSc="all";draw($("#q").value,"all")}};
+ const sel=$("#sSc");
+ sel.onchange=()=>{window.__srchSc=sel.value;draw($("#q").value,sel.value)};
+ draw("",sc0);$("#q").oninput=e=>draw(e.target.value.trim(),sel.value)}
 const P={home,more,sched,prac,micro:()=>subj("micro","🦠"),para:()=>subj("para","🪱"),gh:()=>subj("gh","🧫"),gb:()=>subj("gb","⚗️"),gen:()=>subj("gen","🧬"),glos,flash,search,seat,faq,lect,bots,src,supp,pro,trk,ram,
  msg:()=>art("🚨","رسائل BMS المهمة",DB.b.guide),sys:()=>art("⚙️","نظام الموديول",DB.b.sys),reg:()=>art("🏛️","التسجيل بالجامعة",DB.b.reg),legal:()=>art("⚖️","إخلاء المسؤولية",DB.b.legal)};
 function route(){const h=location.hash.slice(1)||"home";document.querySelectorAll("nav a").forEach(a=>a.classList.toggle("on",a.getAttribute("href")==="#"+h));window.scrollTo(0,0);(P[h]||home)()}
@@ -2083,7 +2099,7 @@ P.acad=()=>{app.innerHTML=PH("🎓","الأكاديمية","تقدمك وأدو�
  +bt("qbf","🔎","بحث الأسئلة","بحث · ⭐ · ملاحظات",190)+`</div>`};
 /* ---------- more page with disclaimer strip ---------- */
 P.more=()=>{app.innerHTML=PH("☰","كل الأقسام","اختر القسم")
- +`<div class="v21row"><a class="v21bar" href="#arch"><span class="v21e">📚</span><span class="v21t"><b>جميع امتحانات السنوات السابقة</b><small>51 امتحان · 2205 سؤال</small></span></a><a class="v21bar v21bank" href="#qbankall"><span class="v21e">🏦</span><span class="v21t"><b>بنك الأسئلة</b><small>3905 سؤال إجمالي (البنك والأرشيف)</small></span></a></div>`+`<a class="legalstrip" href="#legal"><b>⚖️ إخلاء المسؤولية</b><span>مبادرة طلابية مستقلة — اقرأه قبل أي إجراء</span></a>`
+ +`<div class="v21row"><a class="v21bar" href="#arch"><span class="v21e">📚</span><span class="v21t"><b>جميع امتحانات السنوات السابقة</b><small>51 امتحان · 2205 سؤال</small></span></a><a class="v21bar v21bank" href="#qbankall"><span class="v21e">🏦</span><span class="v21t"><b>بنك الأسئلة</b><small>3905 سؤال إجمالي (البنك والأرشيف)</small></span></a></div><a class="v21bar" href="#revlist"><span class="v21e">🔖</span><span class="v21t"><b>الأسئلة المحفوظة للمراجعة</b><small>على جهازك · تراجعها من المصدر</small></span></a></div>`+`<a class="legalstrip" href="#legal"><b>⚖️ إخلاء المسؤولية</b><span>مبادرة طلابية مستقلة — اقرأه قبل أي إجراء</span></a>`
  +`<div class="tiles">${T.map(tile).join("")}</div>`};
 /* ---------- home: logo card + POD strip + POD button ---------- */
 
@@ -5581,6 +5597,11 @@ document.addEventListener("click",e=>{
 .v21ff{margin-top:8px;padding:10px 12px;border-radius:12px;background:#fff6dc;color:#6b4e00}.v21ff ul{margin:6px 0 0;padding-inline-start:20px}.v21ff li{font-size:17px;line-height:1.7;margin:4px 0}
 .v21bl{direction:ltr}
 .v21na{margin:8px 0 2px;padding:8px 12px;border-radius:10px;background:#eef2fb;color:#5b6b86;font-size:14px;text-align:right;direction:rtl}
+.v21nv{margin-right:auto;padding:3px 10px;border-radius:999px;background:#fdecea;color:#b3261e;font-size:12.5px;font-weight:700;border:1px solid #f3c2bc;white-space:nowrap}
+.v21rv{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
+.v21rv button{min-height:42px;padding:0 14px;border-radius:11px;border:1px solid #b9cdee;background:#eef4fe;color:#2f4a6b;font:inherit;font-size:14px;cursor:pointer}
+.v21rv button[disabled]{opacity:.85;background:#e8f5ee;border-color:#b7dcc6;color:#2a6b4b;cursor:default}
+.v21rvdel{display:block;margin:6px 0 14px;min-height:40px;padding:0 14px;border-radius:11px;border:1px solid #f3c2bc;background:#fdecea;color:#b3261e;font:inherit;font-size:14px;cursor:pointer}
 .v21ai{margin:6px 0 8px;background:#fff3e0;color:#7a5220;direction:rtl;text-align:right;font-size:15px;line-height:1.7}
 
 #d63refresh{position:fixed;top:calc(10px + env(safe-area-inset-top,0px));left:118px;z-index:9;width:44px;height:44px;border-radius:14px;border:2px solid var(--ln);background:var(--glass);backdrop-filter:blur(10px);font-size:20px;line-height:1;cursor:pointer;color:inherit;display:flex;align-items:center;justify-content:center}
@@ -5624,12 +5645,20 @@ function qsOf(M,sid){const d=DATA[M],out=[];
  d.exams.forEach(e=>e.qs.forEach(q=>{if(q.sub===s.key||dual(M,q))out.push({e,q})}));return out}
 const nItems=(M,arr)=>arr.reduce((a,o)=>a+(dual(M,o.q)?0:nOf(o.q)),0);
 /* ---------- question renderers ---------- */
+const QREG={};
+const qk=q=>{const t=(q.q||"").replace(/\s+/g," ").trim().slice(0,180);let h=5381;for(let i=0;i<t.length;i++)h=((h*33)^t.charCodeAt(i))>>>0;return "q"+h.toString(36)};
+const RV_KEY="d63_rev_qs";
+function rvAll(){try{return JSON.parse(localStorage.getItem(RV_KEY)||"{}")||{}}catch(e){return {}}}
+function rvCount(){return Object.keys(rvAll()).length}
+function rvSave(k){const q=QREG[k];if(!q)return false;const m=rvAll();m[k]={n:q.n,q:q.q,o:q.o||[],a:q.a||[],al:q.al||"",ai:q.ai||0,ar:q.ar||0,ch:q.ch||"",tbl:q.tbl||null,sub:q.sub||"",ts:Date.now()};try{localStorage.setItem(RV_KEY,JSON.stringify(m));return true}catch(e){return false}}
+function rvDel(k){const m=rvAll();delete m[k];try{localStorage.setItem(RV_KEY,JSON.stringify(m))}catch(e){}}
 const dir=q=>q.ar?"rtl":"ltr";
 const clsA=q=>q.ar?" v21ar":"";
 const capH=q=>(q.al&&!q.ai)?`<div class="v21al" hidden>${esc(q.al)}</div>`:"";
 const optsH=q=>q.o.map((o,k)=>`<button type="button" class="v21o${clsA(q)}" dir="${dir(q)}" data-k="${k}"><u>${q.ar?(k+1):L[k].toUpperCase()}</u>${esc(o)}</button>`).join("");
 const tblH=t=>t?`<div class="v21tw"><table class="v21tb v21tq" dir="ltr"><thead><tr>${["",...t.h].map(h=>`<th>${esc(h)}</th>`).join("")}</tr></thead><tbody>${t.r.map(r=>`<tr>${r.map(c=>`<td>${esc(c)}</td>`).join("")}</tr>`).join("")}</tbody></table></div>`:"";
-const mcqH=q=>`<div class="v21q" data-a="${(q.a||[]).join(",")}"><div class="v21qh"><i>${esc(q.n)}</i>${q.ch?`<span class="v21ch">${esc(q.ch)}</span>`:""}</div><div class="v21qt${clsA(q)}" dir="${dir(q)}">${esc(q.q)}</div>${tblH(q.tbl)}${q.ai?`<div class="v21al v21ai" hidden>${esc(q.al)}</div>`:""}${optsH(q)}${(q.a&&q.a.length)?"":'<div class="v21na" hidden>لا توجد إجابة معتمدة لهذا السؤال</div>'}${capH(q)}${q.x?`<details><summary>الإجابة</summary><div class="v21ans v21pre" dir="ltr">${esc(q.x)}</div></details>`:""}</div>`;
+const mcqH=q=>{const k=qk(q);QREG[k]=q;const na=!(q.a&&q.a.length);
+ return `<div class="v21q" data-a="${(q.a||[]).join(",")}" data-qk="${k}"><div class="v21qh"><i>${esc(q.n)}</i>${q.ch?`<span class="v21ch">${esc(q.ch)}</span>`:""}${na?'<span class="v21nv">إجابة غير معتمدة</span>':""}</div><div class="v21qt${clsA(q)}" dir="${dir(q)}">${esc(q.q)}</div>${tblH(q.tbl)}${q.ai?`<div class="v21al v21ai" hidden>${esc(q.al)}</div>`:""}${optsH(q)}${na?'<div class="v21na">لا توجد إجابة معتمدة لهذا السؤال</div>':""}${capH(q)}${q.x?`<details><summary>الإجابة</summary><div class="v21ans v21pre" dir="ltr">${esc(q.x)}</div></details>`:""}${na?`<div class="v21rv"><button type="button" data-save="${k}">💾 حفظ للمراجعة</button><button type="button" data-skip="1">تخطي ←</button></div>`:""}</div>`};
 const emqH=q=>`<div class="v21q v21e2" data-a="${(q.a||[]).join(",")}"><div class="v21qh"><i>${esc(q.n)}</i></div><div class="v21qt" dir="ltr">${esc(q.q)}</div>${q.a&&q.a.length&&q.ol?`<details><summary>الإجابة</summary><div class="v21ans" dir="ltr"><b>${esc(q.ol[q.a[0]][0].toUpperCase())}</b> ${esc(q.ol[q.a[0]][1])}</div></details>`:""}</div>`;
 const olH=ol=>`<div class="v21ol" dir="ltr"><b>Options</b>${ol.map(o=>`<p><u>${esc(o[0].toUpperCase())}</u> ${esc(o[1])}</p>`).join("")}</div>`;
 const matchH=q=>{const ans=q.ans||[];
@@ -5652,6 +5681,15 @@ function wire(){
  if(bt)bt.onclick=()=>{app.querySelectorAll(".v21q").forEach(q=>reveal(q,null));app.querySelectorAll(".v21q details").forEach(d=>d.open=true);bt.style.display="none"};
 }
 const go=html=>{app.innerHTML=html;wire()};
+document.addEventListener("click",function(e){var t=e.target;if(!t||!t.closest)return;
+ var sv=t.closest("[data-save]");
+ if(sv){var k=sv.getAttribute("data-save");if(rvSave(k)){sv.textContent="✅ اتحفظ للمراجعة";sv.disabled=true}else{sv.textContent="مش قادر أحفظ، مساحة الجهاز مليانة"}return}
+ var sk=t.closest("[data-skip]");
+ if(sk){var card=sk.closest(".v21q"),all=Array.prototype.slice.call(document.querySelectorAll(".v21q")),i=all.indexOf(card),nx=all[i+1];
+  if(nx){nx.scrollIntoView({block:"center"});nx.style.boxShadow="0 0 0 3px #b9cdee";setTimeout(function(){nx.style.boxShadow=""},1600)}else{card.scrollIntoView({block:"center"})}return}
+ var rd=t.closest("[data-rvdel]");
+ if(rd){rvDel(rd.getAttribute("data-rvdel"));P.revlist();return}
+});
 function listH(arr){let html="",lastKey=null,lastOlK=null;
  arr.forEach(q=>{const key=q.sec||(q.k==="w"?"✍️":q.sub);
   if(key!==lastKey){lastKey=key;lastOlK=null;const lab=q.sec?q.sec:(q.k==="w"?"✍️ أسئلة مقالية":q.sub==="Parasitology"?"🪱 Parasitology":q.sub==="Microbiology"?"🦠 Microbiology":q.sub);if(lab)html+=`<div class="v21sh" dir="auto">${esc(lab)}</div>`}
@@ -5661,7 +5699,7 @@ function listH(arr){let html="",lastKey=null,lastOlK=null;
 const oldMore=P.more;
 P.more=()=>{oldMore();
  const ph=app.querySelector(".ph");
- const bar=`<div class="v21row"><a class="v21bar" href="#arch"><span class="v21e">📚</span><span class="v21t"><b>جميع امتحانات السنوات السابقة</b><small>51 امتحان · 2205 سؤال</small></span></a><a class="v21bar v21bank" href="#qbankall"><span class="v21e">🏦</span><span class="v21t"><b>بنك الأسئلة</b><small>3905 سؤال إجمالي (البنك والأرشيف)</small></span></a></div>`;
+ const bar=`<div class="v21row"><a class="v21bar" href="#arch"><span class="v21e">📚</span><span class="v21t"><b>جميع امتحانات السنوات السابقة</b><small>51 امتحان · 2205 سؤال</small></span></a><a class="v21bar v21bank" href="#qbankall"><span class="v21e">🏦</span><span class="v21t"><b>بنك الأسئلة</b><small>3905 سؤال إجمالي (البنك والأرشيف)</small></span></a></div><a class="v21bar" href="#revlist"><span class="v21e">🔖</span><span class="v21t"><b>الأسئلة المحفوظة للمراجعة</b><small>على جهازك · تراجعها من المصدر</small></span></a></div>`;
  if(app.querySelector(".v21row"))return; if(ph)ph.insertAdjacentHTML("afterend",bar);else app.insertAdjacentHTML("afterbegin",bar)};
 /* ---------- archive + stats ---------- */
 const TOT={ex:51,mcq:1919,sh:167,mt:78,st:41,tot:2205};
@@ -5712,11 +5750,17 @@ SUBS.forEach(s=>{
 });
 /* ---------- question bank ---------- */
 const OLD=[["qbm","🦠","Microbiology","500 سؤال",145],["qbp","🪱","Parasitology","500 سؤال",35],["qbg","🧬","Genetics","700 سؤال",260]];
+P.revlist=()=>{const m=rvAll(),keys=Object.keys(m).sort(function(a,b){return (m[b].ts||0)-(m[a].ts||0)}),arr=keys.map(function(k){return m[k]});
+ go(PHh("🔖","الأسئلة المحفوظة للمراجعة",arr.length?(arr.length+" سؤال محفوظ على جهازك"):"لسه مفيش حاجة محفوظة")
+  +(arr.length
+    ?showAllBtn+keys.map(function(k,i){return mcqH(arr[i])+'<button type="button" class="v21rvdel" data-rvdel="'+k+'">🗑️ شيل من القائمة</button>'}).join("")+`<div class="v21foot">${back("#qbankall","بنك الأسئلة")}</div>`
+    :'<p class="v21na" style="direction:rtl;text-align:right">مفيش أسئلة محفوظة لسه. في بنك الأسئلة، أي سؤال مالهوش إجابة معتمدة هتلاقي جنبه زرار «حفظ للمراجعة»، وهيتحفظ هنا على جهازك.</p><div class="v21foot">'+back("#qbankall","بنك الأسئلة")+'</div>'))};
 P.qbankall=()=>{
  const grp=m=>card("#qbmod-"+m.id,m.ic,m.n,m.tot+" سؤال · "+DATA[m.id].subs.map(s=>s.n).join(" · "),m.h);
  const sg=m=>card("#sq-"+m.id+"-all",m.ic,m.n,m.tot+" سؤال",m.h);
  go(PHh("🏦","بنك الأسئلة","كل الأسئلة مقسمة حسب الموديول والمادة")
  +`<div class="v21big"><b>3905</b><span>سؤال إجمالي (1700 في البنك + 2205 في الأرشيف)</span></div>`
+ +`<div class="v21list">${card("#revlist","🔖","الأسئلة المحفوظة للمراجعة",rvCount()+" سؤال محفوظ","#qbankall")}</div>`
  +`<div class="v21bh" style="--h:200">الموجود في البنك أصلاً · 1700</div><div class="v21list">${OLD.map(o=>card("#"+o[0],o[1],o[2],o[3],o[4])).join("")}</div>`
  +`<div class="v21bh" style="--h:152">المضاف من الامتحانات السابقة · 2205</div>`
  +`<div class="v21bh v21bh2" style="--h:25">الموديولات</div><div class="v21list">${MODS.map(grp).join("")}</div>`
