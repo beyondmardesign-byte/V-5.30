@@ -4313,9 +4313,9 @@ function dots(){return SCREENS.map((_,i)=>'<i class="'+(i===ti?'on':'')+'"></i>'
 function draw(){const d=SCREENS[ti];tEl.querySelector(".t5c").innerHTML='<div class="t5i">'+d[0]+'</div><h3>'+d[1]+'</h3><p>'+d[2]+'</p><div class="t5d">'+dots()+'</div><div class="t5b"><button class="btn" id="t5skip">تخطي</button><button class="btn pr" id="t5next">'+(ti===SCREENS.length-1?'يلا نبدأ 🚀':'التالي')+'</button></div>';
  tEl.querySelector("#t5skip").onclick=close5;
  tEl.querySelector("#t5next").onclick=()=>{if(ti<SCREENS.length-1){ti++;draw()}else close5()}}
-function close5(){sv5("amh_tour_done",1);if(tEl){tEl.remove();tEl=null}}
+function close5(){sv5("amh_tour_done",1);try{localStorage.setItem("amh_tour_ts",String(Date.now()))}catch(e){}if(tEl){tEl.remove();tEl=null}}
 function openTour(){if(tEl)return;ti=0;tEl=document.createElement("div");tEl.id="tour5";tEl.innerHTML='<div class="t5c"></div>';document.body.appendChild(tEl);draw()}
-function maybeTour(){if(!ls5("amh_tour_done",0))setTimeout(openTour,RM?300:500)}
+function maybeTour(){var ts=0;try{ts=+localStorage.getItem("amh_tour_ts")||0}catch(e){}if(Date.now()-ts<864e5)return;setTimeout(openTour,RM?300:500)}
 window.__openTour=openTour;
 /* reopen from settings panel */
 /* ---------- 4) home search bar ---------- */
@@ -6238,4 +6238,31 @@ addEventListener("hashchange",function(){setTimeout(paint,300)});
 })();
 </script>
 
+
+<script id="d63auto">
+(function(){
+try{
+ var KEY="d63_build", GUARD="d63_reloading";
+ function check(){
+  try{if(sessionStorage.getItem(GUARD)){sessionStorage.removeItem(GUARD);return}}catch(e){}
+  fetch("/version.json?t="+Date.now(),{cache:"no-store"}).then(function(r){return r.ok?r.json():null}).then(function(o){
+   if(!o||!o.v)return;
+   var cur=null;try{cur=localStorage.getItem(KEY)}catch(e){}
+   if(!cur){try{localStorage.setItem(KEY,o.v)}catch(e){}return}
+   if(cur!==o.v){
+    try{localStorage.setItem(KEY,o.v);sessionStorage.setItem(GUARD,"1")}catch(e){}
+    var base=location.href.split("#")[0].split("?")[0];
+    location.replace(base+"?u="+Date.now()+(location.hash||""));
+   }
+  }).catch(function(){});
+ }
+ check();
+ document.addEventListener("visibilitychange",function(){if(document.visibilityState==="visible")check()});
+ window.addEventListener("pageshow",function(e){if(e.persisted)check()});
+ if(navigator.serviceWorker&&navigator.serviceWorker.getRegistrations){
+  navigator.serviceWorker.getRegistrations().then(function(rs){rs.forEach(function(r){try{r.unregister()}catch(e){}})}).catch(function(){});
+ }
+}catch(e){}
+})();
+</script>
 </body></html>
