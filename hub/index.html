@@ -175,9 +175,9 @@ var POD_SUBJECTS = [
 ];
 var POD_AREAS = [
   {key:'files', name:'ملفات الشرح', hint:'ملف كل محاضرة'},
-  {key:'rec',   name:'التسجيلات',   hint:'تسجيل كل محاضرة'},
-  {key:'sum',   name:'الملخصات',    hint:'ملخص كل محاضرة'}
+  {key:'vid',   name:'فيديوهات الشرح', hint:'فيديو كل محاضرة مع ملف الشرح بتاعه'}
 ];
+/* التسجيلات والملخصات اتنقلوا لصفحة المحاضرات المسجلة */
 
 /* ===== ذاكر ملفات اليوم ===== */
 /* كل عنصر: {n, tag:'Lecture 0 · Foundation', title, desc, file:'files/x.pdf', fileLabel:'تحميل الملف (PDF)', yt:'<youtube id>'} */
@@ -813,7 +813,18 @@ function render(){
     var kind=isSum?'summaries':'lectures';
     h=back('#/recordings','رجوع')+'<h2>'+(isSum?'تلخيص المحاضرات وأهم النقاط':'المحاضرات المسجلة')+'</h2>';
     var list=RECORDINGS.map(function(x,i){return {rec:x,i:i}}).filter(function(o){return isSum?o.rec.summary:o.rec.doctor});
-    if(!list.length){
+    if(!list.length&&!isSum){
+      var pv=[];POD_SUBJECTS.forEach(function(sub){sub.lecs.forEach(function(lc){if(lc.video||lc.yt)pv.push({sub:sub.name,lc:lc})})});
+      if(pv.length){
+        h+=pv.map(function(o){var lc=o.lc,yid=lc.yt?String(lc.yt).replace(/[^A-Za-z0-9_-]/g,''):'';
+          return '<section class="card"><h3>'+esc(lc.title)+' — '+esc(o.sub)+'</h3>'+(lc.dur?'<p class="dur">'+esc(lc.dur)+'</p>':'')+(lc.desc?'<p class="contents">'+esc(lc.desc)+'</p>':'')
+            +(lc.video?'<div class="player v16"><video controls preload="metadata" playsinline src="'+esc(lc.video)+'"></video></div>':'')
+            +(yid?'<div class="player ytp"><div class="ytwrap"><iframe src="https://www.youtube-nocookie.com/embed/'+yid+'?rel=0&playsinline=1" title="'+esc(lc.title)+'" loading="lazy" allow="accelerometer; encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe></div></div>':'')
+            +(lc.file?'<a class="dl" href="'+lc.file+'" download>'+esc(lc.fileLabel||'تحميل الملف')+'</a>':'')+'</section>'}).join('');
+      }else{
+        h+='<div class="list">'+item('','المحاضرات المسجلة','لسه بيتجهز وهينزل قريب')+'</div>';
+      }
+    }else if(!list.length){
       h+='<div class="list">'+item('',isSum?'تلخيص المحاضرات':'المحاضرات المسجلة','لسه بيتجهز وهينزل قريب')+'</div>';
     }else{
       h+='<div class="list">'+list.map(function(o){return lecRow(o,kind)}).join('')+'</div>';
