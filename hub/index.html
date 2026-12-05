@@ -977,6 +977,8 @@ function paint(){
  m.onclick=openBox;
  q=place("d63myq",L[1],"\uD83D\uDCAC","آخر سؤال ليك");q.onclick=goMyQ;
  a=place("d63aibtn",L[2],"AI","الذكاء الاصطناعي");a.onclick=openAI;
+ var au=N.filter(function(x){return x.kind==="ai"&&!x.read_at}).length;
+ a.innerHTML="AI"+(au?'<span class="nb">'+(au>9?"9+":au)+'</span>':'');
 }
 function load(){var p=prof();if(!p||!p.code)return Promise.resolve([]);return rpc("msg_mine",{p_dev:dev()}).then(function(l){N=l||[];paint();return N}).catch(function(){return []})}
 function loadAI(){var p=prof();if(!p||!p.code)return Promise.resolve([]);return rpc("ai_mine",{p_dev:dev()}).then(function(l){AI=l||[];return AI}).catch(function(){return []})}
@@ -1026,9 +1028,14 @@ function openLink(l){
  if(l.charAt(0)==="#"){if(HUB){location.hash=l}else{location.href="/hub/"+l}}
  else{location.href=l}
 }
+function linkify(t){
+ return esc(t).replace(/(https?:\/\/[^\s<>"']+|\/hub\/#[^\s<>"']+|#[A-Za-z0-9_-]{2,})/g,function(u){
+  return '<a href="'+u+'" style="color:#5b3ea8;font-weight:700;text-decoration:underline;word-break:break-all">'+u+'</a>';
+ });
+}
 function aiItem(m){
  return '<div class="it"><div class="bd" style="font-weight:600">'+esc(m.body)+'</div><div class="tm">'+fmt(m.created_at)+'</div>'
-  +(m.answer?'<div class="bd" style="background:#f6f2ff;border:1px solid #e6dcff;border-radius:10px;padding:8px;margin-top:6px">'+esc(m.answer)+'</div>'+(m.link?'<button class="go" type="button" data-lnk="'+esc(m.link)+'">اضغط هنا</button>':'')+'<div class="tm">'+fmt(m.answered_at)+'</div>':'<div class="wait">في انتظار الرد…</div>')+'</div>';
+  +(m.answer?'<div class="bd" style="background:#f6f2ff;border:1px solid #e6dcff;border-radius:10px;padding:8px;margin-top:6px">'+linkify(m.answer)+'</div>'+(m.link?'<button class="go" type="button" data-lnk="'+esc(m.link)+'">افتح الصفحة</button>':'')+'<div class="tm">'+fmt(m.answered_at)+'</div>':'<div class="wait">في انتظار الرد…</div>')+'</div>';
 }
 function paintAI(){
  var l=document.getElementById("d63ailist");
