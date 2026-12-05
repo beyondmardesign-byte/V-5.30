@@ -69,6 +69,10 @@ footer{text-align:center;color:var(--ink2);padding:20px;font-size:14px}
 .meta{color:var(--ink2);font-size:14px;margin:0 0 12px}
 .biglink{display:block;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px;margin-top:14px;color:var(--teal);text-decoration:none;font-weight:700;text-align:center}
 .biglink:hover{border-color:var(--teal)}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.grid2 .biglink{margin-top:0;padding:18px 10px;font-size:16px;min-height:104px;display:flex;align-items:center;justify-content:center;line-height:1.45}
+.notice{margin-top:18px;background:#fff8e6;border:1px solid #eed9a4;border-radius:12px;padding:14px 12px;font-size:15px;color:#5b4a1a;text-align:center;line-height:1.8}
+.notice a{color:var(--teal);font-weight:700}
 textarea.qta{width:100%;min-height:110px;border:1px solid var(--line);border-radius:8px;padding:10px;font:inherit;resize:vertical;box-sizing:border-box}
 .qbtn{display:inline-block;min-height:44px;line-height:44px;padding:0 18px;border:0;background:var(--teal);color:#fff;border-radius:8px;font:inherit;font-weight:600;cursor:pointer;margin-top:10px}
 .qnote{color:var(--ink2);font-size:14px;margin:10px 0 0}
@@ -505,11 +509,19 @@ function render(){
     h=back('#/bms','رجوع لـ BMS')+'<h2>Parasitology</h2><div class="list">'+item('','الملفات والفيديوهات','')+'</div>';
   }else if(r==='#/files'){
     h=back('#/','رجوع')+'<h2>تقارير الشرح والملفات</h2><div class="list">'+MODULES.map(function(m,i){return item(i+1,m.name,m.d,m.to)}).join('')+'</div>';
+  }else if(r==='#/daily'){
+    h=back('#/','رجوع')+'<h2>ذاكر ملفات اليوم</h2>';
+    h+='<p class="meta">ملفات المحاضرات والتوتوريال يوم بيوم من الباثولوجي والفارما، بتنزل هنا أول ما المحاضرة تتراجع.</p>';
+    h+='<div class="list">'+item(1,'باثولوجي','مفيش ملف جديد دلوقتي')+item(2,'فارما','مفيش ملف جديد دلوقتي')+'</div>';
   }else{
     h='<h2>Data 63 Hub</h2>';
+    h+='<div class="grid2">';
     h+='<a class="biglink" href="#/recordings">المحاضرات المسجلة</a>';
     h+='<a class="biglink" href="#/files">تقارير الشرح والملفات</a>';
     h+='<a class="biglink" href="#/questions">منتدى دفعة 63</a>';
+    h+='<a class="biglink" href="#/daily">ذاكر ملفات اليوم</a>';
+    h+='</div>';
+    h+='<div class="notice">لو مفيش نت أو عايز تحمّل من غير إنترنت، حمّل الفيديوهات من قناة اليوتيوب <a href="https://www.youtube.com/@Data63Team" target="_blank" rel="noopener">اضغط هنا</a></div>';
   }
   app.innerHTML=h;window.scrollTo(0,0);wire();wireQuestions();
 }
