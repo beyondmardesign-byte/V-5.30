@@ -219,8 +219,7 @@ var POD_SUBJECTS = [
   ]}
 ];
 var POD_AREAS = [
-  {key:'files', name:'ملفات الشرح', hint:'ملف كل محاضرة'},
-  {key:'vid',   name:'فيديوهات الشرح', hint:'فيديو كل محاضرة مع ملف الشرح بتاعه'}
+  {key:'rep', name:'التقارير', hint:''}
 ];
 /* التسجيلات والملخصات اتنقلوا لصفحة المحاضرات المسجلة */
 
@@ -1028,9 +1027,9 @@ function render(){
       }
     }
   }else if(r==='#/pod'){
-    h=back('#/files','رجوع')+'<h2>داتا موديول POD</h2><p class="meta">اختار القسم، بعدين المادة، بعدين المحاضرة.</p>';
+    h=back('#/files','رجوع')+'<h2>داتا موديول POD</h2><p class="meta">اختار المادة، وبعدين التقرير.</p>';
     h+=POD_AREAS.map(function(ar,ai){
-      var o='<section class="card"><h3>'+esc(ar.name)+'</h3><p class="meta" style="margin:2px 0 0">'+esc(ar.hint)+'</p><div class="podsubs">';
+      var o='<section class="card"><h3>'+esc(ar.name)+'</h3>'+(ar.hint?'<p class="meta" style="margin:2px 0 0">'+esc(ar.hint)+'</p>':'')+'<div class="podsubs">';
       o+=POD_SUBJECTS.map(function(sub){
         return '<button type="button" class="podsub" data-area="'+ar.key+'" data-subj="'+sub.key+'">'+POD_ICON[sub.key]+'<span>'+esc(sub.name)+'</span></button>';
       }).join('');
@@ -1038,7 +1037,7 @@ function render(){
       o+=POD_SUBJECTS.map(function(sub){
         var l='<div class="podlist" data-list="'+ar.key+'-'+sub.key+'" hidden>';
         var _lecs=sub.lecs.slice().sort(function(a,b){return (a.n||0)-(b.n||0)});
-        if(!_lecs.length)l+='<p class="soon">مفيش محاضرات هنا لسه.</p>';
+        if(!_lecs.length)l+='<p class="soon">مفيش تقارير هنا لسه.</p>';
         l+=_lecs.map(function(lc){
           if(ar.key==='vid'&&!lc.video&&!lc.yt&&!lc.dur)return '';
           var d='<div class="poddet" data-det="'+ar.key+'-'+sub.key+'-'+lc.n+'" hidden>';
