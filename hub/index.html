@@ -184,7 +184,7 @@ textarea.qta{width:100%;min-height:110px;border:1px solid var(--line);border-rad
 
 <!--D63POP-->
 <style id="d63pop-css">
-#d63pop{position:fixed;inset:auto 0 0 0;z-index:9000;display:flex;justify-content:center;padding:0 10px 78px;pointer-events:none;font-family:inherit;direction:rtl}
+#d63pop{position:fixed;inset:auto 0 0 0;z-index:2147483000;display:flex;justify-content:center;padding:0 10px 78px;pointer-events:none;font-family:inherit;direction:rtl}
 #d63pop[hidden]{display:none!important}
 #d63pop .d63p-card{pointer-events:auto;position:relative;width:100%;max-width:400px;background:linear-gradient(165deg,#FFFDF3 0%,#FFF3C9 45%,#FFE1B0 100%);border:2px solid #FFC24D;border-radius:22px;box-shadow:0 16px 40px rgba(120,70,0,.28);padding:10px 14px 12px;text-align:center;animation:d63popIn .5s cubic-bezier(.18,.9,.3,1.2) both;overflow:hidden}
 @keyframes d63popIn{from{transform:translateY(26px) scale(.96);opacity:0}to{transform:none;opacity:1}}
@@ -272,23 +272,25 @@ textarea.qta{width:100%;min-height:110px;border:1px solid var(--line);border-rad
 </div>
 <script id="d63pop-js">
 (function(){
-  /* يظهر يوم 6 ديسمبر 2026 بس، مرة واحدة لكل جهاز، وبعد كده مبيبانش خالص */
+  /* يظهر يوم 6 ديسمبر 2026، مرة واحدة لكل جهاز. ?notify=1 يفرض الظهور دايمًا */
   var KEY='d63_pop_20261206', ONLY='2026-12-06';
+  var FORCE=/[?&]notify=1/.test(location.search)||/notify=1/.test(location.hash);
   function today(){var d=new Date();return d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2)+'-'+('0'+d.getDate()).slice(-2)}
-  try{ if(today()!==ONLY)return; if(localStorage.getItem(KEY)==='1')return }catch(e){}
-  function mark(){ try{ localStorage.setItem(KEY,'1') }catch(e){} }
+  if(!FORCE){ try{ if(today()!==ONLY)return; if(localStorage.getItem(KEY)==='1')return }catch(e){} }
+  function mark(){ if(FORCE)return; try{ localStorage.setItem(KEY,'1') }catch(e){} }
   function hide(){ mark(); var n=document.getElementById('d63pop'); if(n&&n.parentNode)n.parentNode.removeChild(n); }
   var tries=0;
   function show(){
-    if(tries++>400)return;
-    if(document.getElementById('d63gate')||document.getElementById('tour5')){ return setTimeout(show,1500) }
+    tries++;
+    if(!FORCE && tries<11 && (document.getElementById('d63gate')||document.getElementById('tour5'))){ return setTimeout(show,1500) }
     var n=document.getElementById('d63pop');
     if(!n)return;
     n.hidden=false; mark();
     var x=n.querySelector('.d63p-x');
     if(x)x.onclick=hide;
   }
-  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',function(){setTimeout(show,2400)});
+  if(FORCE){ setTimeout(show,400) }
+  else if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',function(){setTimeout(show,2400)});
   else setTimeout(show,2400);
 })();
 </script>
