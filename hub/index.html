@@ -149,6 +149,37 @@ textarea.qta{width:100%;min-height:110px;border:1px solid var(--line);border-rad
 
 #d63refresh{position:fixed;top:calc(10px + env(safe-area-inset-top,0px));left:10px;z-index:9;width:44px;height:44px;border-radius:14px;border:2px solid var(--line);background:#fff;font-size:20px;line-height:1;cursor:pointer;color:var(--teal);display:flex;align-items:center;justify-content:center}
 #d63refresh:active{transform:scale(.94)}
+
+.qfilt{flex-wrap:wrap;position:sticky;top:0;z-index:5;background:var(--bg,#f6f8fb);padding:8px 0}
+.qfb{min-height:40px;padding:0 14px;font-size:14px}
+.qfb small{opacity:.75;font-weight:600;margin-inline-start:4px}
+.qa{position:relative;box-shadow:0 1px 3px rgba(15,40,60,.06);border-inline-start:5px solid #c9a227;padding:14px 14px 14px}
+.qa.done{border-inline-start-color:var(--teal)}
+.qa .qhead{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px;padding-bottom:8px;border-bottom:1px dashed var(--line)}
+.qa .qhead .lbl{margin:0}
+.qa .kind{font-size:12px;font-weight:700;border-radius:999px;padding:3px 10px;background:#eef1f5;color:#52606d}
+.qa .st{font-size:12px;font-weight:700;border-radius:999px;padding:3px 10px;background:#fff4d6;color:#8a6a00}
+.qa.done .st{background:#e0f2ee;color:#0f6b5f}
+.qa .qaw{margin-top:12px;background:#f3faf8;border:1px solid #cfe8e2;border-radius:12px;padding:12px}
+.qa .qaw .lbl{margin-top:0!important}
+.qa .abadge{display:inline-block;background:#0f6b5f;color:#fff;border-radius:999px;padding:4px 12px;font-size:12px;font-weight:700;margin:0 0 8px}
+.qa .tmreply{margin-top:12px;border-top:1px dashed var(--line);padding-top:12px}
+.qa .tmreply .tmta{width:100%;box-sizing:border-box;padding:10px;border:1.5px solid #d9deee;border-radius:12px;font:inherit;min-height:84px}
+.qa .tmreply .qbtn{width:100%;margin-top:8px}
+#qlist.f-open .qa.done,#qlist.f-done .qa:not(.done){display:none}
+
+.qx{margin-top:12px;border-top:1px dashed var(--line);padding-top:10px}
+.qx .rx{display:flex;gap:6px;flex-wrap:wrap}
+.qx .rx button{border:1px solid var(--line);background:#fff;border-radius:999px;min-height:36px;padding:0 12px;font:inherit;font-size:15px;cursor:pointer}
+.qx .rx button.on{background:#e0f2ee;border-color:var(--teal);font-weight:700}
+.qx .rx button small{margin-inline-start:4px;font-size:12px;color:#52606d}
+.qx .cm{background:#f6f8fb;border-radius:10px;padding:8px 10px;margin-top:8px;font-size:14px}
+.qx .cm b{font-size:12px;color:var(--teal);display:block}
+.qx .cm .cd{float:left;border:0;background:none;color:#b3261e;font:inherit;font-size:12px;cursor:pointer}
+.qx .cf{display:flex;gap:6px;margin-top:8px}
+.qx .cf input{flex:1;min-width:0;border:1.5px solid #d9deee;border-radius:10px;padding:8px 10px;font:inherit;font-size:14px}
+.qx .cf button{border:0;background:var(--teal);color:#fff;border-radius:10px;padding:0 14px;font:inherit;font-weight:700;cursor:pointer}
+.qx .hint{font-size:12px;color:#7b8794;margin-top:6px}
 </style>
 </head>
 <body>
@@ -236,17 +267,17 @@ var BIOCHEM_VIDEOS = [
 /* ===== بيوكيمستري: عملي الجينيتكس ===== */
 var BIO_PRAC_FILE = {path:'files/biochem-practical-genetics.pdf', label:'تحميل ملف عملي الجينيتكس (PDF، 36 صفحة)'};
 var BIO_PRAC_VIDEOS = [
-  {n:1, title:'عملي الجينيتكس، الفيديو 1: استخراج الـ DNA', dur:'19 دقيقة و26 ثانية', video:'', yt:null, pending:true,
+  {n:1, title:'عملي الجينيتكس، الفيديو 1: استخراج الـ DNA', dur:'19 دقيقة و26 ثانية', video:'media/biochem-practical-g1.mp4', yt:null,
    contents:'خمس تقنيات والترتيب، وخطوات استخراج الـ DNA الأربعة، وحل أسئلة الملف من Q3 لـ Q39.', chapters:'chapters/g1.json', file:null, fileLabel:'', fileSoon:''},
-  {n:2, title:'عملي الجينيتكس، الفيديو 2: الـ Electrophoresis', dur:'18 دقيقة و29 ثانية', video:'', yt:null, pending:true,
+  {n:2, title:'عملي الجينيتكس، الفيديو 2: الـ Electrophoresis', dur:'18 دقيقة و29 ثانية', video:'media/biochem-practical-g2.mp4', yt:null,
    contents:'الجهاز والمبدأ والـ ladder، وقراءة النتايج والـ gel، وحل أسئلة Q42 لـ Q76.', chapters:'chapters/g2.json', file:null, fileLabel:'', fileSoon:''},
-  {n:3, title:'عملي الجينيتكس، الفيديو 3: الـ Recombinant DNA', dur:'20 دقيقة و58 ثانية', video:'', yt:null, pending:true,
+  {n:3, title:'عملي الجينيتكس، الفيديو 3: الـ Recombinant DNA', dur:'20 دقيقة و58 ثانية', video:'media/biochem-practical-g3.mp4', yt:null,
    contents:'Donor وVector والـ plasmids، والـ restriction enzymes والـ ligase، وخطوات الـ cloning، وأسئلة Q79 لـ Q105.', chapters:'chapters/g3.json', file:null, fileLabel:'', fileSoon:''},
-  {n:4, title:'عملي الجينيتكس، الفيديو 4: الـ PCR', dur:'16 دقيقة', video:'', yt:null, pending:true,
+  {n:4, title:'عملي الجينيتكس، الفيديو 4: الـ PCR', dur:'16 دقيقة', video:'media/biochem-practical-g4.mp4', yt:null,
    contents:'مبدأ الـ PCR ومكوناته والخطوات الثلاث ودرجات الحرارة، واستخداماته، وأسئلة Q108 لـ Q131.', chapters:'chapters/g4.json', file:null, fileLabel:'', fileSoon:''},
-  {n:5, title:'عملي الجينيتكس، الفيديو 5: Blotting', dur:'14 دقيقة و42 ثانية', video:'', yt:null, pending:true,
+  {n:5, title:'عملي الجينيتكس، الفيديو 5: Blotting', dur:'14 دقيقة و42 ثانية', video:'media/biochem-practical-g5.mp4', yt:null,
    contents:'Southern وNorthern وWestern والـ probes والمقارنة بينهم، وأسئلة Q133 لـ Q149.', chapters:'chapters/g5.json', file:null, fileLabel:'', fileSoon:''},
-  {n:6, title:'عملي الجينيتكس، الفيديو 6: مراجعة سريعة لكل الموديول', dur:'6 دقايق و51 ثانية', video:'', yt:null, pending:true,
+  {n:6, title:'عملي الجينيتكس، الفيديو 6: مراجعة سريعة لكل الموديول', dur:'6 دقايق و51 ثانية', video:'media/biochem-practical-g6.mp4', yt:null,
    contents:'مراجعة سريعة للخمس تقنيات كلها في فيديو واحد مع جدول واختبار في الآخر.', chapters:'chapters/g6.json', file:null, fileLabel:'', fileSoon:''}
 ];
 
@@ -538,15 +569,77 @@ function qcard(it){
   var mine=ownGet(it.n);
   var ownAttr=mine?' data-own="1"':'';
   var own=mine?'<div class="qown"><button type="button" data-edit="'+it.n+'">تعديل</button><button type="button" data-del="'+it.n+'">حذف</button></div>':'';
-  return '<div class="qa" data-qid="'+it.n+'"'+ownAttr+'><span class="lbl">'+(it.code?('رسالة من '+esc(it.code)):('سؤال '+it.n))+'</span><p class="q">'+renderFmt(sp.text)+'</p>'+renderAtts(sp.atts)+more+own+(it.a?btn+'<div class="qaw" hidden><span class="lbl" style="margin-top:12px">الإجابة</span><p class="a">'+renderFmt(it.a)+'</p></div>':'<p class="soon" style="margin:0">في انتظار الرد</p>')+'</div>';
+  var done=!!it.a;
+  var head='<div class="qhead"><span class="lbl">'+(it.code?('رسالة من '+esc(it.code)):('سؤال رقم '+it.n))+'</span><span><span class="kind">'+(it.code?'رسالة':'سؤال')+'</span> <span class="st">'+(done?'اتجاوب':'من غير رد')+'</span></span></div>';
+  var tail;
+  if(done){
+    tail=btn+'<div class="qaw" hidden><span class="lbl">الإجابة</span>'+(it.ab?'<span class="abadge">\uD83E\uDDD1\u200D\u2695\uFE0F '+esc(it.ab)+(it.ag?' \u00b7 \u062c\u0631\u0648\u0628 '+esc(it.ag):'')+' \u00b7 \u062a\u064a\u0645 Data 63</span>':'')+'<p class="a">'+renderFmt(it.a)+'</p></div>';
+  }else{
+    tail='<p class="soon" style="margin:8px 0 0">في انتظار الرد</p>'+(TM.on&&!(TM.perms&&TM.perms.reply===false)?'<div class="tmreply"><span class="lbl">ردك كعضو تيم</span><textarea class="tmta" rows="3" placeholder="اكتب الرد"></textarea><button type="button" class="qbtn tmsend" data-id="'+it.n+'">نشر الرد</button><p class="qnote tmm" style="color:#b3261e"></p></div>':'');
+  }
+  return '<div class="qa'+(done?' done':'')+'" data-qid="'+it.n+'"'+ownAttr+'>'+head+'<p class="q">'+renderFmt(sp.text)+'</p>'+renderAtts(sp.atts)+more+own+tail+'<div class="qx" data-qx="'+it.n+'">'+qxHTML(it.n)+'</div></div>';
 }
+
+var TM_KEY='d63_team_code';
+var TM={on:false,name:'',grp:''};
+function tmRpc(fn,body){return fetch(SUPA_URL+'/rest/v1/rpc/'+fn,{method:'POST',headers:{'apikey':SUPA_KEY,'Authorization':'Bearer '+SUPA_KEY,'Content-Type':'application/json'},body:JSON.stringify(body)}).then(function(r){return r.text().then(function(t){if(!r.ok){var m='';try{m=JSON.parse(t).message}catch(e){}throw new Error(m||'err')}return t?JSON.parse(t):null})})}
+function tmCode(){try{return localStorage.getItem(TM_KEY)||''}catch(e){return ''}}
+function tmBar(){return document.getElementById('tmbar')}
+function tmRepaint(){if(typeof loadFeed==='function')loadFeed()}
+function teamForumInit(){
+  var bar=tmBar();if(!bar)return;
+  var c=tmCode();
+  if(!c){TM.on=false;teamIdle(bar);return}
+  tmRpc('team_login',{p_code:c}).then(function(o){teamNext(bar,o)}).catch(function(e){
+    TM.on=false;
+    if(e.message==='unauthorized'){try{localStorage.removeItem(TM_KEY)}catch(x){}}
+    teamIdle(bar,e.message==='unauthorized'?'الكود ده مش شغال أو اتلغى':'')});
+}
+function teamIdle(bar,msg){
+  bar.innerHTML='<button type="button" id="tmenter" style="border:0;background:none;color:#7b8794;font:inherit;font-size:12px;cursor:pointer;padding:6px 0">دخول التيم</button>'+(msg?'<span style="color:#b3261e;font-size:12px;margin-right:8px">'+esc(msg)+'</span>':'');
+  document.getElementById('tmenter').onclick=function(){teamLoginView(bar)};
+}
+function teamLoginView(bar,msg){
+  bar.innerHTML='<section class="card"><h3>دخول التيم</h3><form id="tmform"><input id="tmcode" type="password" autocomplete="off" placeholder="الكود" style="width:100%;box-sizing:border-box;padding:12px;border:1.5px solid #d9deee;border-radius:12px;font:inherit;direction:ltr;text-align:center;margin:8px 0"><button class="qbtn" type="submit">دخول</button> <button type="button" id="tmcancel" style="border:0;background:none;color:#7b8794;font:inherit;cursor:pointer">إلغاء</button><p class="qnote" id="tmmsg" style="color:#b3261e">'+(msg?esc(msg):'')+'</p></form></section>';
+  document.getElementById('tmcancel').onclick=function(){teamIdle(bar)};
+  document.getElementById('tmform').onsubmit=function(e){e.preventDefault();var v=(document.getElementById('tmcode').value||'').trim();if(!v)return;
+    var m=document.getElementById('tmmsg');m.textContent='';
+    tmRpc('team_login',{p_code:v}).then(function(o){try{localStorage.setItem(TM_KEY,v)}catch(x){}teamNext(bar,o)}).catch(function(){m.textContent='الكود غلط أو اتلغى'})};
+}
+function teamNext(bar,o){
+  if(o&&o.set){TM.perms=o.perms||null;TM.on=true;TM.name=o.name||'';TM.grp=o.grp||'';teamBadge(bar);tmRepaint()}
+  else teamProfileView(bar,o);
+}
+function teamBadge(bar){
+  bar.innerHTML='<div style="display:flex;align-items:center;gap:8px;background:#e6f4f1;color:#0f6b5f;border-radius:14px;padding:10px 12px;margin:0 0 12px;font-size:13px;font-weight:700"><span>\uD83E\uDDD1\u200D\u2695\uFE0F عضو تيم Data 63 · '+esc(TM.name)+' · جروب '+esc(TM.grp)+'</span><button type="button" id="tmout" style="margin-right:auto;border:1px solid #b9ddd6;background:#fff;color:#0f6b5f;border-radius:10px;padding:5px 10px;font:inherit;font-size:12px;cursor:pointer">خروج</button></div>';
+  document.getElementById('tmout').onclick=function(){try{localStorage.removeItem(TM_KEY)}catch(x){}TM.on=false;teamIdle(bar);tmRepaint()};
+}
+function teamProfileView(bar,o){
+  bar.innerHTML='<section class="card"><h3>أول مرة بتدخل</h3><p class="contents">اكتب اسمك واختار جروبك. بيتحفظوا ومش هتكتبهم تاني، وبيظهروا مع ردودك.</p>'
+   +'<form id="tmpf"><input id="tmname" type="text" value="'+esc((o&&(o.name||o.label))||'')+'" placeholder="الاسم" maxlength="40" style="width:100%;box-sizing:border-box;padding:12px;border:1.5px solid #d9deee;border-radius:12px;font:inherit;margin:8px 0">'
+   +'<select id="tmgrp" style="width:100%;box-sizing:border-box;padding:12px;border:1.5px solid #d9deee;border-radius:12px;font:inherit;background:#fff;margin-bottom:8px"><option value="">اختار الجروب</option><option>A</option><option>B</option><option>C</option><option>D</option><option>E</option></select>'
+   +'<button class="qbtn" type="submit">حفظ ودخول</button><p class="qnote" id="tmpm" style="color:#b3261e"></p></form></section>';
+  document.getElementById('tmpf').onsubmit=function(e){e.preventDefault();var n=(document.getElementById('tmname').value||'').trim(),g=document.getElementById('tmgrp').value,m=document.getElementById('tmpm');
+    if(!n){m.textContent='اكتب اسمك';return}if(!g){m.textContent='اختار الجروب';return}
+    tmRpc('team_set_profile',{p_code:tmCode(),p_name:n,p_grp:g}).then(function(r){TM.on=true;TM.name=r.name;TM.grp=r.grp;teamBadge(bar);tmRepaint()}).catch(function(){m.textContent='مش قادر أحفظ، جرب تاني'})};
+}
+document.addEventListener('click',function(e){
+  var b=e.target.closest?e.target.closest('.tmsend'):null;if(!b)return;
+  var card=b.closest('.qa'),ta=card.querySelector('.tmta'),m=card.querySelector('.tmm'),v=(ta.value||'').trim();
+  if(!v){m.textContent='اكتب الرد الأول';return}
+  if(!confirm('تنشر الرد ده في المنتدى؟ هيظهر للجميع باسمك.'))return;
+  b.disabled=true;m.textContent='';
+  tmRpc('team_reply',{p_code:tmCode(),p_id:Number(b.getAttribute('data-id')),p_answer:v}).then(function(){tmRepaint()}).catch(function(er){b.disabled=false;
+    if(er.message==='profile_required'){var bar=tmBar();if(bar)teamProfileView(bar,{name:TM.name});return}
+    m.textContent=er.message==='no_permission'?'الصلاحية دي مقفولة عليك':er.message==='unknown_or_answered'?'السؤال ده اتجاوب عليه قبل كده':(er.message==='unauthorized'?'الكود اتلغى':'مش قادر أنشر، جرب تاني')});
+});
 function setSubmitLabel(t){var b=document.querySelector('#qform .qbtn');if(b)b.textContent=t;}
 document.addEventListener('click',function(e){
   var fb2=e.target.closest?e.target.closest('.qfb'):null;
   if(fb2){
     var mode=fb2.getAttribute('data-filt'),list=document.getElementById('qlist');
     document.querySelectorAll('.qfilt .qfb').forEach(function(b){b.classList.toggle('on',b.getAttribute('data-filt')===mode)});
-    if(list)list.classList.toggle('mineonly',mode==='mine');
+    if(list){list.classList.toggle('mineonly',mode==='mine');list.classList.toggle('f-open',mode==='open');list.classList.toggle('f-done',mode==='done');}
     qNoneCheck();
     return;
   }
@@ -626,13 +719,47 @@ document.addEventListener('click',function(e){
   var w=b.nextElementSibling;if(!w)return;var h=w.hidden;w.hidden=!h;
   b.textContent=h?'اخفي الإجابة':'أظهر الإجابة';b.setAttribute('aria-expanded',h?'true':'false');
 });
-function qNoneCheck(){var l=document.getElementById('qlist'),n=document.getElementById('qnone');if(!l||!n)return;var mine=l.classList.contains('mineonly');n.hidden=!(mine&&!l.querySelector('.qa[data-own]'));}
+function qCounts(){var l=document.getElementById('qlist');if(!l)return;var all=l.querySelectorAll('.qa').length,dn=l.querySelectorAll('.qa.done').length,m={all:all,open:all-dn,done:dn};document.querySelectorAll('.qfilt .qfb').forEach(function(b){var k=b.getAttribute('data-filt'),sm=b.querySelector('small');if(sm&&m[k]!=null)sm.textContent=m[k]})}
+function qNoneCheck(){qCounts();var l=document.getElementById('qlist'),n=document.getElementById('qnone');if(!l||!n)return;var mine=l.classList.contains('mineonly');n.hidden=!(mine&&!l.querySelector('.qa[data-own]'));}
+
+var EX={comments:[],reacts:[],mine:[]};
+var EMO=['\uD83D\uDC4D','\u2764\uFE0F','\uD83D\uDE02','\uD83E\uDD14'];
+function qxHTML(qid){
+  var pc=profCode(),h='<div class="rx">';
+  EMO.forEach(function(e){
+    var n=0;EX.reacts.forEach(function(r){if(r.qid==qid&&r.emoji===e)n=r.n});
+    var on=EX.mine.some(function(m){return m.qid==qid&&m.emoji===e});
+    h+='<button type="button" class="'+(on?'on':'')+'" data-rx="'+qid+'" data-em="'+e+'">'+e+(n?'<small>'+n+'</small>':'')+'</button>';
+  });
+  h+='</div>';
+  var cs=EX.comments.filter(function(c){return c.qid==qid});
+  cs.forEach(function(c){
+    var can=(pc&&c.code.toUpperCase()===String(pc).toUpperCase())||(TM.on&&TM.perms&&TM.perms.moderate);
+    h+='<div class="cm"><b>'+esc(c.code)+(can?'<button type="button" class="cd" data-cdel="'+c.id+'">حذف</button>':'')+'</b>'+esc(c.body)+'</div>';
+  });
+  if(pc)h+='<div class="cf"><input maxlength="400" placeholder="اكتب تعليق" data-ci="'+qid+'"><button type="button" data-csend="'+qid+'">نشر</button></div><p class="hint" data-cm="'+qid+'"></p>';
+  else h+='<p class="hint">سجّل بياناتك من الصفحة الرئيسية عشان تعلّق وتتفاعل.</p>';
+  return h;
+}
+function loadExtras(){
+  var c=profCode()||'';
+  return tmRpc('forum_extras',{p_code:c||null}).then(function(o){EX=o||EX;document.querySelectorAll('.qx[data-qx]').forEach(function(d){var keep=d.querySelector('input'),v=keep?keep.value:'';d.innerHTML=qxHTML(d.getAttribute('data-qx'));if(v){var i=d.querySelector('input');if(i)i.value=v}})}).catch(function(){});
+}
+document.addEventListener('click',function(e){
+  var t=e.target.closest?e.target.closest('[data-rx],[data-cdel],[data-csend]'):null;if(!t)return;
+  var pc=profCode();
+  if(t.hasAttribute('data-rx')){if(!pc)return;t.disabled=true;tmRpc('react_toggle',{p_code:pc,p_qid:Number(t.getAttribute('data-rx')),p_emoji:t.getAttribute('data-em')}).then(loadExtras).catch(function(){t.disabled=false});return}
+  if(t.hasAttribute('data-cdel')){if(!confirm('تحذف التعليق ده؟'))return;var cc=(TM.on&&TM.perms&&TM.perms.moderate&&tmCode())?tmCode():pc;tmRpc('comment_delete',{p_code:cc,p_id:Number(t.getAttribute('data-cdel'))}).then(loadExtras).catch(function(){});return}
+  var q=t.getAttribute('data-csend'),box=t.closest('.qx'),inp=box.querySelector('input'),m=box.querySelector('[data-cm]'),v=(inp.value||'').trim();
+  if(!v||!pc)return;t.disabled=true;
+  tmRpc('comment_add',{p_code:pc,p_qid:Number(q),p_body:v}).then(function(){inp.value='';return loadExtras()}).catch(function(er){t.disabled=false;if(m)m.textContent=er.message==='slow_down'?'استنى شوية وجرب تاني':'مش قادر أنشر التعليق'});
+});
 function loadFeed(){
   var box=document.getElementById('qlist');if(!box)return;
-  fetch(SUPA_URL+'/rest/v1/questions?select=id,body,answer,by_code&order=id.desc&limit=200',{headers:{'apikey':SUPA_KEY,'Authorization':'Bearer '+SUPA_KEY}})
+  fetch(SUPA_URL+'/rest/v1/questions?select=id,body,answer,by_code,answer_by,answer_grp&order=id.desc&limit=200',{headers:{'apikey':SUPA_KEY,'Authorization':'Bearer '+SUPA_KEY}})
   .then(function(r){if(!r.ok)throw 0;return r.json()}).then(function(rows){
-    var items=rows.map(function(x){return {n:x.id,q:x.body,a:x.answer,code:x.by_code}});
-    box.innerHTML=items.length?items.map(qcard).join(''):'<p class="soon">كن أول من يكتب هنا.</p>';qclamp(box);qNoneCheck();
+    var items=rows.map(function(x){return {n:x.id,q:x.body,a:x.answer,code:x.by_code,ab:x.answer_by,ag:x.answer_grp}});
+    box.innerHTML=items.length?items.map(qcard).join(''):'<p class="soon">كن أول من يكتب هنا.</p>';qclamp(box);qNoneCheck();loadExtras();
   }).catch(function(){box.innerHTML=QUESTIONS.length?QUESTIONS.map(qcard).join(''):'<p class="soon">تعذر تحميل الأسئلة، جرب تحديث الصفحة.</p>';qclamp(box);qNoneCheck();});
 }
 
@@ -809,10 +936,13 @@ function render(){
     h+=ready(BIOCHEM_VIDEOS).length?ready(BIOCHEM_VIDEOS).map(card).join(''):(BIOCHEM_FILE?'<section class="card"><h3>فيديوهات الشرح</h3><p class="soon">لسه بيتجهز وهينزل قريب</p></section>':'<div class="list">'+item('','بيوكيمستري','لسه بيتجهز وهينزل قريب')+'</div>');
     h+='<section class="card"><h3>عملي الجينيتكس (Molecular Biology and Genetics)</h3><p class="contents">شرح العملي صفحة صفحة مع حل أسئلة الملف، 6 فيديوهات. الملف 36 صفحة.</p>'+(BIO_PRAC_FILE?'<a class="dl" href="#/view/'+encodeURIComponent(BIO_PRAC_FILE.path)+'">عرض الملف بملء الشاشة</a> <a class="dl" href="'+BIO_PRAC_FILE.path+'" download>'+esc(BIO_PRAC_FILE.label)+'</a>':'')+'</section>';
     h+=ready(BIO_PRAC_VIDEOS).length?ready(BIO_PRAC_VIDEOS).map(card).join(''):'<div class="list">'+BIO_PRAC_VIDEOS.map(function(v){return item(v.n,v.title,'لسه بيتجهز وهينزل قريب')}).join('')+'</div>';
+  }else if(r==='#/team'){
+    h='';setTimeout(function(){location.hash='#/questions'},0);
   }else if(r==='#/questions'){
-    h=back('#/','رجوع')+'<h2>منتدى دفعة 63</h2>';
+    h=back('#/','رجوع')+'<h2>منتدى دفعة 63</h2><div id="tmbar"></div>';
+    setTimeout(teamForumInit,0);
     h+='<section class="card"><h3>اكتب سؤالك أو أي موضوع</h3><form id="qform"><div class="qfmt" role="toolbar" aria-label="تنسيق النص"><button type="button" data-fmt="b" title="عريض" aria-label="عريض"><b>B</b></button><button type="button" data-fmt="u" title="تسطير" aria-label="تسطير"><u>U</u></button><button type="button" class="sw" data-fmt="c1" style="--sw:#0f6b5f" title="لون أخضر" aria-label="لون أخضر"></button><button type="button" class="sw" data-fmt="c2" style="--sw:#b3261e" title="لون أحمر" aria-label="لون أحمر"></button><button type="button" class="sw" data-fmt="c3" style="--sw:#1a56b3" title="لون أزرق" aria-label="لون أزرق"></button><button type="button" class="sw" data-fmt="c4" style="--sw:#6b4ea8" title="لون بنفسجي" aria-label="لون بنفسجي"></button></div><div class="qattbar"><button type="button" id="qatt-btn" class="qatt">📎 إرفاق ملف</button><button type="button" id="qvoice-btn" class="qatt">🎤 تسجيل فويس</button><input type="file" id="qatt-in" multiple hidden accept="image/jpeg,image/png,image/webp,image/gif,audio/ogg,audio/mpeg,audio/mp4,audio/wav,audio/webm,video/mp4,video/webm,video/quicktime,application/pdf,application/vnd.ms-powerpoint,application/vnd.openxmlformats-officedocument.presentationml.presentation,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document,application/zip"></div><div id="qatt-list"></div><div class="qta" id="qbody" contenteditable="true" role="textbox" aria-multiline="true" data-ph="اكتب سؤالك أو رسالتك هنا"></div><input class="hp" type="text" id="qhp" tabindex="-1" autocomplete="off" aria-hidden="true"><button class="qbtn" type="submit">إرسال</button><p class="qnote" id="qmsg">سؤالك وإجابته بيظهروا للجميع هنا في المنتدى. مفيش تسجيل ولا اسم مطلوب، فمتكتبش بياناتك الشخصية.</p></form></section>';
-    h+='<div class="qfilt"><button type="button" class="qfb on" data-filt="all">كل الأسئلة</button><button type="button" class="qfb" data-filt="mine">أسئلتي</button></div>'+'<div id="qnone" hidden>مفيش أسئلة ليك لسه. اسأل من الفورم تحت وهتلاقي سؤالك هنا.<br><button type="button" class="qback" data-filt="all">اعرض كل الأسئلة</button></div>';
+    h+='<div class="qfilt"><button type="button" class="qfb on" data-filt="all">الكل <small>'+QUESTIONS.length+'</small></button><button type="button" class="qfb" data-filt="open">من غير رد <small>'+QUESTIONS.filter(function(x){return !x.a}).length+'</small></button><button type="button" class="qfb" data-filt="done">اتجاوب <small>'+QUESTIONS.filter(function(x){return !!x.a}).length+'</small></button><button type="button" class="qfb" data-filt="mine">أسئلتي</button></div>'+'<div id="qnone" hidden>مفيش أسئلة ليك لسه. اسأل من الفورم تحت وهتلاقي سؤالك هنا.<br><button type="button" class="qback" data-filt="all">اعرض كل الأسئلة</button></div>';
     h+='<div id="qlist">'+(QUESTIONS.length?QUESTIONS.map(qcard).join(''):'<p class="soon">كن أول من يكتب هنا.</p>')+'</div>';
   }else if(r==='#/recordings'){
     h=back('#/','رجوع')+'<h2>المحاضرات</h2>';
@@ -962,6 +1092,42 @@ window.addEventListener('hashchange',render);render();
 #d63ntoast{position:fixed;left:50%;bottom:calc(90px + env(safe-area-inset-bottom,0px));transform:translate(-50%,20px);opacity:0;pointer-events:none;z-index:10070;background:#0f6b5f;color:#fff;font:700 14px var(--hf,system-ui);padding:10px 18px;border-radius:99px;box-shadow:0 10px 28px rgba(0,0,0,.28);transition:opacity .25s,transform .25s;max-width:90vw;text-align:center}
 #d63ntoast.on{opacity:1;transform:translate(-50%,0)}
 </style>
+<script id="d63ban">(function(){try{
+var U="https://jcdhblowdkwojxrfnedl.supabase.co",K="sb_publishable_Q_ne827DJAYy3iyo3n2wMg_iAf6wPxC",LSK="d63_dev",CK="d63_prof_cache";
+function dev(){try{return localStorage.getItem(LSK)||""}catch(e){return ""}}
+function cur(){try{return JSON.parse(localStorage.getItem(CK)||"null")}catch(e){return null}}
+function show(p){var o=document.getElementById("d63banov");
+ if(p&&p.banned&&!/admin63/.test(location.hash)){if(!o){o=document.createElement("div");o.id="d63banov";o.style.cssText="position:fixed;inset:0;z-index:2147483000;background:#fff;display:flex;align-items:center;justify-content:center;padding:24px;direction:rtl;font-family:inherit";document.body.appendChild(o)}
+  o.innerHTML='<div style="max-width:360px;text-align:center"><div style="font-size:48px">\u26D4</div><h2 style="margin:8px 0">\u062a\u0645 \u0625\u064a\u0642\u0627\u0641 \u062d\u0633\u0627\u0628\u0643</h2><p style="color:#52606d;line-height:1.8">\u062a\u0645 \u0645\u0646\u0639 \u0627\u0633\u062a\u062e\u062f\u0627\u0645 \u0627\u0644\u0645\u0648\u0642\u0639 \u0645\u0646 \u0647\u0630\u0627 \u0627\u0644\u062d\u0633\u0627\u0628. \u062a\u0648\u0627\u0635\u0644 \u0645\u0639 \u0627\u0644\u0625\u062f\u0627\u0631\u0629.</p>'+(p.ban_reason?'<p style="background:#fdecec;color:#8a1f17;border-radius:10px;padding:8px">'+String(p.ban_reason).replace(/[<>&]/g,"")+'</p>':'')+'</div>'}
+ else if(o)o.remove()}
+function check(){var d=dev();if(!d)return;fetch(U+"/rest/v1/rpc/profile_get",{method:"POST",headers:{apikey:K,Authorization:"Bearer "+K,"Content-Type":"application/json"},body:JSON.stringify({p_dev:d})}).then(function(r){return r.ok?r.json():null}).then(function(o){if(!o)return;var c=cur();if(!c||c.title!==o.title||c.banned!==o.banned||c.ban_reason!==o.ban_reason){var n=Object.assign({},c||{},{title:o.title,banned:o.banned,ban_reason:o.ban_reason});try{localStorage.setItem(CK,JSON.stringify(n))}catch(e){}}show(o)}).catch(function(){})}
+show(cur());
+function start(){check();setInterval(check,180000)}
+if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",function(){show(cur());setTimeout(start,1500)});else setTimeout(start,1500);
+window.addEventListener("hashchange",function(){show(cur())});
+}catch(e){}})();</script>
+<script id="d63ov">(function(){try{
+var U="https://jcdhblowdkwojxrfnedl.supabase.co",K="sb_publishable_Q_ne827DJAYy3iyo3n2wMg_iAf6wPxC",ov={},tm=0;
+try{ov=JSON.parse(localStorage.getItem("d63_ov")||"{}")||{}}catch(e){}
+function skip(){return /admin63/.test(location.hash)}
+function apply(){try{
+ if(skip()){var b0=document.getElementById("d63ovb");if(b0)b0.remove();return}
+ var bt=ov.banner,b=document.getElementById("d63ovb");
+ if(bt){if(!b){b=document.createElement("div");b.id="d63ovb";b.style.cssText="position:relative;z-index:50;background:#fff4d6;color:#6b4e00;border-bottom:1px solid #f0d98a;padding:10px 14px;font:600 14px/1.6 inherit;text-align:center;direction:rtl";document.body.insertBefore(b,document.body.firstChild)}
+  var link=ov.banner_link||"";var html=bt;if(b.getAttribute("data-k")!==bt+"|"+link){b.setAttribute("data-k",bt+"|"+link);b.textContent=bt;if(/^https?:\/\/|^#/.test(link)){var a=document.createElement("a");a.href=link;a.textContent=" \u2190 \u0627\u0641\u062a\u062d";a.style.cssText="color:#8a4b00;font-weight:800;margin-inline-start:8px";b.appendChild(a)}}}
+ else if(b)b.remove();
+ var tk=Object.keys(ov).filter(function(k){return k.indexOf("t:")===0}),uk=Object.keys(ov).filter(function(k){return k.indexOf("u:")===0});
+ if(tk.length){var w=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT,{acceptNode:function(n){var p=n.parentNode&&n.parentNode.nodeName;return (p==="SCRIPT"||p==="STYLE"||p==="TEXTAREA"||p==="NOSCRIPT")?NodeFilter.FILTER_REJECT:NodeFilter.FILTER_ACCEPT}}),n,list=[];while((n=w.nextNode()))list.push(n);
+  list.forEach(function(n){var v=n.nodeValue,c=v;tk.forEach(function(k){var o=k.slice(2),nv=ov[k];if(o&&nv&&nv.indexOf(o)<0&&c.indexOf(o)>=0)c=c.split(o).join(nv)});if(c!==v)n.nodeValue=c})}
+ if(uk.length){document.querySelectorAll("a[href]").forEach(function(a){var h=a.getAttribute("href");uk.forEach(function(k){var o=k.slice(2),nv=ov[k];if(o&&nv&&nv.indexOf(o)<0&&h.indexOf(o)>=0){a.setAttribute("href",h.split(o).join(nv))}})})}
+}catch(e){}}
+var last=0;function sched(){if(tm)return;var w=Math.max(1500,2500-(Date.now()-last));tm=setTimeout(function(){tm=0;var t0=Date.now();apply();last=Date.now();if(last-t0>150)last+=4000},w)}
+function load(){fetch(U+"/rest/v1/rpc/site_get",{method:"POST",headers:{apikey:K,Authorization:"Bearer "+K,"Content-Type":"application/json"},body:"{}"}).then(function(r){return r.ok?r.json():null}).then(function(o){if(o&&typeof o==="object"){ov=o;try{localStorage.setItem("d63_ov",JSON.stringify(o))}catch(e){};apply()}}).catch(function(){})}
+window.d63ovReload=load;
+if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",function(){apply();load()});else{apply();load()}
+try{new MutationObserver(function(ms){if(!Object.keys(ov).length)return;for(var i=0;i<ms.length;i++){if(ms[i].addedNodes.length&&ms[i].target.id!=="d63ovb"){sched();return}}}).observe(document.body||document.documentElement,{childList:true,subtree:true})}catch(e){}
+window.addEventListener("hashchange",sched);
+}catch(e){}})();</script>
 <script id="d63notif">
 (function(){
 "use strict";
@@ -979,6 +1145,8 @@ function unread(){return N.filter(function(x){return !x.read_at})}
 function meta(k){
  if(k==="admin")return {ic:"\uD83D\uDCEE",label:"الإدارة",bg:"#e8f5ee",fg:"#1f6b45",ttl:"رسالة من الإدارة"};
  if(k==="ai")return {ic:"\uD83E\uDD16",label:"الذكاء الاصطناعي",bg:"#efe9fb",fg:"#5b3ea8",ttl:"رد الذكاء الاصطناعي"};
+ if(k==="gift")return {ic:"\uD83C\uDF81",label:"هدية",bg:"#fff4d6",fg:"#8a6a00",ttl:"هدية ليك"};
+ if(k==="media")return {ic:"\uD83C\uDFAC",label:"من الإدارة",bg:"#e8f5ee",fg:"#1f6b45",ttl:"محتوى جديد ليك"};
  if(k==="answer"||k==="comment")return {ic:"\uD83D\uDCAC",label:"المنتدى",bg:"#e6f0fb",fg:"#1c5fa8",ttl:(k==="answer"?"سؤالك اتجاوب عليه":"تعليق جديد على سؤالك")};
  return {ic:"\uD83D\uDD14",label:"النظام",bg:"#eef1f6",fg:"#4a5568",ttl:"إشعار"};
 }
@@ -1008,7 +1176,8 @@ function itemHTML(x){
  var m=meta(x.kind);
  var act="";
  if(x.kind==="admin")act='<div class="bd">'+esc(x.body)+'</div>';
- if(x.kind==="ai")act='<div class="bd">'+esc(x.body)+'</div><button class="go" type="button" data-ai="1">افتح نافذة AI</button>';
+ if(x.kind==="gift"||x.kind==="media")act='<div class="bd" style="white-space:pre-wrap">'+esc(x.body)+'</div>'+(x.link&&/^https?:\/\//.test(x.link)?'<a class="go" style="display:inline-block;text-decoration:none" target="_blank" rel="noopener" href="'+esc(x.link)+'">'+(x.kind==="media"?"افتح الفيديو/الملف":"افتح")+'</a>':'');
+  if(x.kind==="ai")act='<div class="bd">'+esc(x.body)+'</div><button class="go" type="button" data-ai="1">افتح نافذة AI</button>';
  if(x.kind==="answer"||x.kind==="comment")act='<button class="go" type="button" data-go="'+x.ref_id+'">افتح السؤال</button>';
  return '<div class="it"><div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap">'+badge(x.kind)+'<b style="font-size:13.5px">'+m.ttl+'</b>'+(x.read_at?'':'<span class="new">جديدة</span>')+'</div>'+act+'<div class="tm">'+fmt(x.created_at)+'</div></div>';
 }
@@ -1137,5 +1306,29 @@ try{
 }catch(e){}
 })();
 </script>
+<script id="d63hide">(function(){
+var U="https://jcdhblowdkwojxrfnedl.supabase.co",K="sb_publishable_Q_ne827DJAYy3iyo3n2wMg_iAf6wPxC",CK="d63_prof_cache";
+var AL={sched:["sched","jad"],upd:["upd","updates","imp"],qb:["qbankall","qbhub","qbr","prac","qbm","qbp","qbg","sq","qbmod","sk"],forum:["questions","forum"],acad:["acad"],search:["search"],glos:["glos"],arch:["arch","abms","agen","bms"],pod:["pod"],revlist:["revlist"],flash:["flash"],tr:["tr"],src:["src"],exsched:["exsched"],lect:["lect"],faq:["faq"],me:["me"],comp:["comp"],join:["join"]};
+var H=[];
+function prof(){try{return JSON.parse(localStorage.getItem(CK)||"null")}catch(e){return null}}
+function va(){try{return JSON.parse(localStorage.getItem("d63_viewas")||"null")}catch(e){return null}}
+function calc(){var p=prof(),o=[],v=va();((v?v.h:(p&&p.hidden))||[]).forEach(function(k){(AL[k]||[k]).forEach(function(x){o.push(x)})});H=o}
+function css(){var st=document.getElementById("d63hidecss");if(!H.length){if(st)st.remove();return}if(!st){st=document.createElement("style");st.id="d63hidecss";document.head.appendChild(st)}
+ st.textContent=H.map(function(k){return 'a[href="#'+k+'"],a[href="#/'+k+'"],a[href$="#/'+k+'"],a[href^="#'+k+'/"]{display:none!important}'}).join("")}
+function guard(){if(!H.length)return;var h=(location.hash||"#home").replace(/^#\/?/,"").split("/")[0].split("?")[0];if(H.indexOf(h)<0)return;var a=document.getElementById("app");if(!a||a.querySelector("#d63blk"))return;
+ a.innerHTML='<div id="d63blk" style="margin:40px 16px;padding:22px;border-radius:18px;background:#fff;border:1px solid #e3eaf5;text-align:center;font-family:inherit"><div style="font-size:38px">\uD83D\uDD12</div><b style="font-size:17px">\u0627\u0644\u0635\u0641\u062d\u0629 \u062f\u064a \u0645\u0634 \u0645\u062a\u0627\u062d\u0629 \u0644\u064a\u0643</b></div>'}
+function bar(){var v=va(),b=document.getElementById("d63vabar"),adm=false;try{adm=!!(localStorage.getItem("d63_admin_tok")||localStorage.getItem("d63_adm_team"))}catch(e){}
+ var onadm=/admin63/.test(location.hash);
+ if(v&&!onadm){if(!b){b=document.createElement("div");b.id="d63vabar";document.body.appendChild(b)}b.style.cssText="position:fixed;left:8px;right:8px;top:8px;z-index:10060;background:#101a2b;color:#fff;border-radius:14px;padding:8px 12px;font:600 13px/1.4 inherit;display:flex;align-items:center;gap:8px;direction:rtl;box-shadow:0 6px 18px rgba(0,0,0,.3)";b.innerHTML='<span style="flex:1">\uD83D\uDC41\uFE0F \u0628\u062a\u0634\u0648\u0641 \u0627\u0644\u0645\u0648\u0642\u0639 \u0643\u0623\u0646\u0643 '+String(v.n||"").replace(/[<>&"]/g,"")+'</span><button type="button" id="d63vaback" style="border:0;background:#1f9b5c;color:#fff;border-radius:10px;padding:6px 10px;font:inherit;cursor:pointer">\u0631\u062c\u0648\u0639 \u0644\u0644\u0625\u062f\u0627\u0631\u0629</button>';document.getElementById("d63vaback").onclick=function(){try{localStorage.removeItem("d63_viewas")}catch(e){}location.hash="#admin63";apply();location.reload()}}
+ else if(b)b.remove();
+ var pl=document.getElementById("d63admpill");
+ if(adm&&!v&&!onadm){if(!pl){pl=document.createElement("button");pl.id="d63admpill";pl.type="button";pl.textContent="\uD83D\uDEE1\uFE0F";pl.setAttribute("aria-label","\u0627\u0644\u0625\u062f\u0627\u0631\u0629");pl.style.cssText="position:fixed;right:10px;bottom:84px;z-index:80;width:34px;height:34px;border-radius:50%;border:1px solid #cfd8e6;background:#fff;opacity:.7;font-size:16px;cursor:pointer;box-shadow:0 2px 8px rgba(0,0,0,.15)";pl.onclick=function(){location.hash="#admin63"};document.body.appendChild(pl)}}
+ else if(pl)pl.remove()}
+function apply(){calc();css();guard();bar()}
+function refresh(){var p=prof();if(va())return;if(!p||!p.code)return;var d="";try{d=localStorage.getItem("d63_dev")||""}catch(e){}if(!d)return;
+ fetch(U+"/rest/v1/rpc/profile_get",{method:"POST",headers:{apikey:K,Authorization:"Bearer "+K,"Content-Type":"application/json"},body:JSON.stringify({p_dev:d})}).then(function(r){return r.ok?r.json():null}).then(function(o){if(!o)return;var q=prof();if(!q)return;var a=JSON.stringify(q.hidden||[]),b=JSON.stringify(o.hidden||[]);if(a!==b){q.hidden=o.hidden||[];try{localStorage.setItem(CK,JSON.stringify(q))}catch(e){}apply()}}).catch(function(){})}
+window.addEventListener("hashchange",function(){setTimeout(guard,60);setTimeout(guard,400);bar()});window.addEventListener("d63prof",apply);
+function start(){var a=document.getElementById("app");if(!a){setTimeout(start,300);return}new MutationObserver(function(){if(H.length)guard()}).observe(a,{childList:true});apply();refresh();setInterval(refresh,60000)}
+start()})();</script>
 </body>
 </html>
