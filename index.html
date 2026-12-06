@@ -6535,6 +6535,8 @@ function renderProf(){
 
 function showGate(){
  if(location.hash==="#admin63")return;
+ try{if(localStorage.getItem("d63_gate_skip")==="1")return}catch(e){}
+ if(/^#(qbm|qbp|qbg|qbr|sq)/.test(location.hash))return;
  var p=cached();
  if(p&&p.name&&p.grp){var g0=document.getElementById("d63gate");if(g0)g0.remove();return}
  if(document.getElementById("d63gate"))return;
@@ -6546,8 +6548,10 @@ function showGate(){
  +'<label style="display:block;margin:0 0 10px"><span style="font-size:13px">الاسم *</span><input id="d63gname" style="width:100%;box-sizing:border-box;padding:10px;border-radius:12px;border:1px solid #d7dfea;font:inherit"></label>'
  +'<label style="display:block;margin:0 0 12px"><span style="font-size:13px">الجروب *</span><select id="d63ggrp" style="width:100%;box-sizing:border-box;padding:10px;border-radius:12px;border:1px solid #d7dfea;font:inherit;background:#fff"><option value="">اختار الجروب</option>'+["A","B","C","D","E"].map(function(o){return '<option value="'+o+'">'+o+'</option>'}).join("")+'</select></label>'
  +'<button type="button" id="d63gsave" style="width:100%;background:#d32f2f;color:#fff;border:0;border-radius:12px;padding:12px;font:inherit;font-size:15px;cursor:pointer">سجّل وادخل</button>'
+ +'<button type="button" id="d63gskip" style="width:100%;margin-top:8px;background:#fff;color:#40506a;border:1px solid #d7dfea;border-radius:12px;padding:10px;font:inherit;font-size:13.5px;cursor:pointer">تخطي الآن</button>'
  +'<div id="d63gmsg" style="min-height:18px;font-size:13px;margin-top:8px;color:#b3261e"></div></div>';
  document.body.appendChild(ov);
+ document.getElementById("d63gskip").onclick=function(){try{localStorage.setItem("d63_gate_skip","1")}catch(err){}var o=document.getElementById("d63gate");if(o&&o.parentNode)o.parentNode.removeChild(o)};
  var m=function(t){var e=document.getElementById("d63gmsg");if(e)e.textContent=t};
  document.getElementById("d63gsave").onclick=function(){
   var n=document.getElementById("d63gname").value.trim(),g=document.getElementById("d63ggrp").value;
