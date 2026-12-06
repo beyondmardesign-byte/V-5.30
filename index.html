@@ -394,7 +394,7 @@ main{padding-bottom:calc(64px + env(safe-area-inset-bottom,0px))!important}
   var tries=0;
   function show(){
     if(tries++>400)return;
-    if(document.getElementById('d63gate')||document.getElementById('tour5')){ return setTimeout(show,1500) }
+    if((document.getElementById('d63gate')||document.getElementById('tour5'))&&tries<9){ return setTimeout(show,1500) }
     var n=document.getElementById('d63pop');
     if(!n)return;
     n.hidden=false; mark();
