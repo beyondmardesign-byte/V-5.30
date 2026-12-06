@@ -1661,7 +1661,7 @@ function setup(r){setup0(r);addBtns(r)}
 function printQ(k,ch){const b=BK[k],ids=b.q.map((_,i)=>i).filter(i=>ch<0||b.q[i][0]===ch);
  let h=`<html dir="ltr"><head><meta charset="utf-8"><title>${NM[k]}</title><style>body{font:13px/1.5 Arial,sans-serif;margin:18px}h1{font-size:18px}.q{margin:10px 0;page-break-inside:avoid}.q b{display:block}p{margin:1px 0 1px 14px}.k{columns:5;margin-top:8px}</style></head><body><h1>${NM[k]}${ch>=0?" — "+E(b.ch[ch]):""}</h1>`;
  ids.forEach((i,n)=>{const x=b.q[i];h+=`<div class="q"><b>${n+1}. ${E(x[1])}</b>${x[2].map((o,j)=>`<p>${L(j)}. ${E(o)}</p>`).join("")}</div>`});
- h+='<h1 style="page-break-before:always">Answer Key</h1><div class="k">'+ids.map((i,n)=>`<div>${n+1}. ${b.q[i][3]>=0?L(b.q[i][3]):"؟"}</div>`).join("")+"</div><script>(function(){function scan(){document.querySelectorAll('img:not([loading])').forEach(function(i){if(i.getBoundingClientRect().top>innerHeight)i.loading='lazy';i.decoding='async'});document.querySelectorAll('iframe:not([loading])').forEach(function(i){i.loading='lazy'})}document.addEventListener('DOMContentLoaded',scan);window.addEventListener('hashchange',function(){setTimeout(scan,50)})})();</script></body></html>";
+ h+='<h1 style="page-break-before:always">Answer Key</h1><div class="k">'+ids.map((i,n)=>`<div>${n+1}. ${b.q[i][3]>=0?L(b.q[i][3]):"؟"}</div>`).join("")+"</div></body></html>";
  const _old=document.getElementById("__anspf");if(_old)_old.remove();const f=document.createElement("iframe");f.id="__anspf";f.style.cssText="position:fixed;width:0;height:0;border:0";document.body.appendChild(f);const d=f.contentDocument;d.open();d.write(h);d.close();
  setTimeout(()=>{try{f.contentWindow.focus();f.contentWindow.print()}catch(e){}setTimeout(()=>f.remove(),3e4)},300)}
 function hx(r){return()=>{if(SES[r])return drawS(r);({qbx:exSetup,qbr:revHome,qbf:srch,qbs:stats})[r]()}}
@@ -7542,4 +7542,4 @@ start()})();</script>
 <script id="d63admnogate">(function(){function adm(){try{return !!(localStorage.getItem("d63_admin_tok")||localStorage.getItem("d63_adm_team"))}catch(e){return false}}
 function rm(){if(!adm())return;["d63gate","tour5"].forEach(function(i){var e=document.getElementById(i);if(e&&e.parentNode)e.parentNode.removeChild(e)});try{var k=document.querySelectorAll("#d63gate,.d63gate");k.forEach(function(e){e.remove()})}catch(e){}document.documentElement.style.overflow=""}
 new MutationObserver(rm).observe(document.documentElement,{childList:true,subtree:true});rm()})();</script>
-</body></html>
+<script>(function(){function scan(){document.querySelectorAll('img:not([loading])').forEach(function(i){if(i.getBoundingClientRect().top>innerHeight)i.loading='lazy';i.decoding='async'});document.querySelectorAll('iframe:not([loading])').forEach(function(i){i.loading='lazy'})}document.addEventListener('DOMContentLoaded',scan);window.addEventListener('hashchange',function(){setTimeout(scan,50)})})();</script></body></html>
