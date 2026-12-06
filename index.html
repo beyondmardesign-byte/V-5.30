@@ -423,6 +423,22 @@ main{padding-bottom:calc(64px + env(safe-area-inset-bottom,0px))!important}
 #d63toast.show{opacity:1}
 @media(min-width:620px){#d63bell{left:18px;bottom:24px}}
 </style>
+<style id="d63pp-css">
+#d63pp{position:fixed;left:10px;right:10px;bottom:84px;z-index:2147482500;display:flex;justify-content:center;pointer-events:none;direction:rtl;font-family:inherit}
+#d63pp[hidden]{display:none!important}
+#d63pp .pcard{pointer-events:auto;width:100%;max-width:420px;background:#fff;border:1px solid #d7dfea;border-radius:18px;box-shadow:0 14px 34px rgba(10,40,60,.20);padding:14px 14px 10px}
+#d63pp .pt{font-weight:800;font-size:15px;color:#0f3d3a;margin:0 0 5px}
+#d63pp .pb{font-size:13px;line-height:1.65;color:#40506a;margin:0 0 10px}
+#d63pp .prow{display:flex;gap:8px;align-items:center}
+#d63pp .pallow{flex:1;background:#0f6b5f;color:#fff;border:0;border-radius:12px;padding:12px;font:inherit;font-weight:800;font-size:14px;cursor:pointer}
+#d63pp .pno{background:transparent;border:0;color:#6b7a90;font:inherit;font-size:13px;padding:12px 10px;cursor:pointer}
+@media(min-width:620px){#d63pp{bottom:24px;left:auto;right:18px;width:380px}}
+</style>
+<div id="d63pp" hidden><div class="pcard">
+  <div class="pt">🔔 خليك أول واحد يعرف</div>
+  <div class="pb">فعّل الإشعارات عشان يوصلك كل جديد في الداتا 63 أول ما ينزل: تقرير، فيديو، أو رسالة مهمة من التيم. مش هنبعتلك غير المهم.</div>
+  <div class="prow"><button class="pallow" id="d63ppok" type="button">اسمح بالإشعارات</button><button class="pno" id="d63ppno" type="button">مش دلوقتي</button></div>
+</div></div>
 <button id="d63bell" type="button" hidden aria-label="تفعيل الإشعارات" title="فعّل الإشعارات">🔔</button>
 <div id="d63toast" role="status" aria-live="polite"></div>
 <script id="d63push">
@@ -503,6 +519,49 @@ main{padding-bottom:calc(64px + env(safe-area-inset-bottom,0px))!important}
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', paint);
   else paint();
+
+  /* ---- كارت طلب الإذن ---- */
+  var PP = document.getElementById('d63pp'), POK = document.getElementById('d63ppok'), PNO = document.getElementById('d63ppno');
+  var K_DENY = 'd63_push_denies', K_NEXT = 'd63_push_next', K_STOP = 'd63_push_stop';
+  function lsGet(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
+  function lsSet(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
+  function ppAllowed() {
+    if (!supported() || !PP) return false;
+    if (Notification.permission !== 'default') return false;
+    if (lsGet(K_STOP) === '1') return false;
+    var next = parseInt(lsGet(K_NEXT) || '0', 10) || 0;
+    return Date.now() >= next;
+  }
+  function overlays() {
+    return !!(document.getElementById('d63gate') || document.getElementById('tour5') || document.getElementById('d63pop'));
+  }
+  var ppTries = 0;
+  function ppMaybe() {
+    if (!ppAllowed()) { if (PP) PP.hidden = true; return; }
+    if (overlays() && ppTries < 45) { ppTries++; return setTimeout(ppMaybe, 2000); }
+    PP.hidden = false;
+  }
+  function ppClose() { if (PP) PP.hidden = true; }
+  function ppRefuse() {
+    var d = (parseInt(lsGet(K_DENY) || '0', 10) || 0) + 1;
+    lsSet(K_DENY, String(d));
+    if (d >= 2) { lsSet(K_STOP, '1'); } else { lsSet(K_NEXT, String(Date.now() + 3600000)); }
+    ppClose();
+  }
+  if (POK) POK.addEventListener('click', function () {
+    if (!supported()) { say('جهازك مش بيدعم الإشعارات.'); ppClose(); return; }
+    POK.disabled = true;
+    Notification.requestPermission().then(function (p) {
+      POK.disabled = false;
+      if (p === 'granted') {
+        lsSet(K_DENY, '0'); lsSet(K_NEXT, '0'); lsSet(K_STOP, '0');
+        subscribe().then(function () { ppClose(); paint(); say('تمام، هنبعتلك كل جديد أول ما ينزل.'); })
+                   .catch(function () { ppClose(); say('المتصفح رفض التسجيل، جرب تاني.'); });
+      } else { ppRefuse(); say('مفيش مشكلة، تقدر تفعّلها في أي وقت من الجرس.'); }
+    }).catch(function () { POK.disabled = false; ppRefuse(); });
+  });
+  if (PNO) PNO.addEventListener('click', function () { ppRefuse(); });
+  setTimeout(ppMaybe, 3000);
   window.__d63push = { subscribe: subscribe, paint: paint };
 })();
 </script>
