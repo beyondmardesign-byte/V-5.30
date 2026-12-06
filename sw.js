@@ -1,3 +1,4 @@
+const D63_SW_VERSION='20261206-push2';
 /* Data 63 service worker — push only, no caching (the site must always be fresh) */
 self.addEventListener('install', function (e) { self.skipWaiting(); });
 self.addEventListener('activate', function (e) { e.waitUntil(self.clients.claim()); });
@@ -15,6 +16,8 @@ self.addEventListener('push', function (e) {
     dir: 'rtl',
     lang: 'ar',
     tag: d.tag || 'd63',
+    requireInteraction: true,
+    timestamp: Date.now(),
     renotify: true,
     data: { url: url }
   };

@@ -533,12 +533,18 @@ textarea.qta{width:100%;min-height:110px;border:1px solid var(--line);border-rad
   var K_DENY = 'd63_push_denies', K_NEXT = 'd63_push_next', K_STOP = 'd63_push_stop';
   function lsGet(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
   function lsSet(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
+
+  function isIOS(){return /iPad|iPhone|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1)}
+  function iosNeedsInstall(){return isIOS()&&!(navigator.standalone||window.matchMedia('(display-mode: standalone)').matches)}
+  function iosGuide(){return '<div style="text-align:right;font-size:13px;line-height:1.9"><b>على آيفون: ضيف الموقع على الشاشة الرئيسية الأول</b><div style="display:flex;gap:8px;margin:10px 0"><span style="flex:1;border-radius:12px;background:#fff;padding:9px;color:#172434;text-align:center"><big>① ⬆️</big><br>اضغط مشاركة<br><small>في Safari</small></span><span style="flex:1;border-radius:12px;background:#fff;padding:9px;color:#172434;text-align:center"><big>② ＋</big><br>Add to Home Screen<br><small>إضافة للشاشة الرئيسية</small></span><span style="flex:1;border-radius:12px;background:#fff;padding:9px;color:#172434;text-align:center"><big>③ 📱</big><br>افتح Data 63<br><small>من الأيقونة ثم فعّل</small></span></div><small>محتاج iOS 16.4 أو أحدث. افتحه في Safari لو أنت جوه واتساب أو تليجرام.</small></div>'}
+  function iosPaint(){if(!iosNeedsInstall())return;[POK,POK2].forEach(function(b){if(!b||b.dataset.ios)return;b.dataset.ios='1';b.textContent='إزاي أضيفه على الشاشة الرئيسية؟';var d=document.createElement('div');d.innerHTML=iosGuide();b.before(d)})}
+
   function ppRegistered() { try { var p=JSON.parse(lsGet('d63_prof_cache')||'null'); return !!(p && p.code && p.grp); } catch(e) { return false; } }
   function ppAllowed() {
     if (!ppRegistered()) return false;
-    if (!supported() || !PP) return false;
-    if (Notification.permission === 'denied' || pushActive) return false;
-    if (lsGet(K_STOP) === '1' && Notification.permission === 'denied') return false;
+    if ((!supported() && !iosNeedsInstall()) || !PP) return false;
+    if (!iosNeedsInstall() && (Notification.permission === 'denied' || pushActive)) return false;
+    if (!iosNeedsInstall() && lsGet(K_STOP) === '1' && Notification.permission === 'denied') return false;
     var next = parseInt(lsGet(K_NEXT) || '0', 10) || 0;
     return Date.now() >= next;
   }
@@ -553,7 +559,7 @@ textarea.qta{width:100%;min-height:110px;border:1px solid var(--line);border-rad
     if (!ppAllowed()) { ppClose(); return; }
     if (PP2 && !PP2.hidden) return;
     if (document.getElementById('d63gate') || document.getElementById('tour5') || document.getElementById('d63pop')) { return setTimeout(ppMaybe, 300); }
-    PP.hidden = false;
+    iosPaint(); PP.hidden = false;
   }
   function permPaint() {
     var b = document.getElementById('d63permbtn'), m = document.getElementById('d63permmsg');
@@ -565,6 +571,7 @@ textarea.qta{width:100%;min-height:110px;border:1px solid var(--line);border-rad
     else { b.textContent = 'تفعيل'; b.style.background = '#0f6b5f'; if (m) m.textContent = 'فعّل الإشعارات عشان يوصلك كل جديد أول ما ينزل.'; }
   }
   function doAllow(btn) {
+    if(iosNeedsInstall()){iosPaint();say('اضغط مشاركة في Safari، ثم إضافة للشاشة الرئيسية. افتحه من الأيقونة وفعّل.');return;}
     if (!supported()) { say('جهازك مش بيدعم الإشعارات.'); return; }
     if (btn) btn.disabled = true;
     function done() { if (btn) btn.disabled = false; permPaint(); }
@@ -602,12 +609,12 @@ textarea.qta{width:100%;min-height:110px;border:1px solid var(--line);border-rad
   var pushActive=false,checkingPush=false,prevRegistered=false;
   function warningPaint(){
     var old=document.getElementById('d63pushwarn'),q=document.getElementById('d63daily')||document.getElementById('d63qzbar');
-    var show=ppRegistered()&&supported()&&Notification.permission!=='denied'&&!pushActive;
+    var show=ppRegistered()&&(iosNeedsInstall()||(supported()&&Notification.permission!=='denied'))&&!pushActive;
     if(!show||!q){if(old)old.remove();return}
-    if(old)return;var b=document.createElement('button');b.id='d63pushwarn';b.type='button';b.style.cssText='display:flex;align-items:center;gap:9px;width:100%;box-sizing:border-box;margin:0 0 14px;padding:12px 14px;border:2px solid #e69b20;border-radius:16px;background:#fff3cd;color:#713f08;text-align:right;font:800 14px/1.7 var(--hf);cursor:pointer';b.innerHTML='<span style="font-size:26px" aria-hidden="true">⚠️</span><span>فعّل الإشعارات يا دكتور، مهم جدًا وضروري</span><span style="margin-right:auto;font-size:12px">تفعيل</span>';b.onclick=function(){doAllow(b)};q.before(b);
+    if(old)return;var b=document.createElement('button');b.id='d63pushwarn';b.type='button';b.style.cssText='display:flex;align-items:center;gap:9px;width:100%;box-sizing:border-box;margin:0 0 14px;padding:12px 14px;border:2px solid #e69b20;border-radius:16px;background:#fff3cd;color:#713f08;text-align:right;font:800 14px/1.7 var(--hf);cursor:pointer';b.innerHTML='<span style="font-size:26px" aria-hidden="true">⚠️</span><span>فعّل الإشعارات يا دكتور، مهم جدًا وضروري</span><span style="margin-right:auto;font-size:12px">تفعيل</span>';if(iosNeedsInstall())b.innerHTML='<span style="font-size:24px">⚠️</span><span>على آيفون: ضيف Data 63 للشاشة الرئيسية الأول عشان تفعّل الإشعارات</span>';b.onclick=function(){if(iosNeedsInstall()){lsSet(K_NEXT,'0');ppMaybe()}else doAllow(b)};q.before(b);
   }
   function pushStateCheck(){
-    if(!supported()||checkingPush)return;checkingPush=true;
+    if(!supported()){warningPaint();ppMaybe();return}if(checkingPush)return;checkingPush=true;
     var was=lsGet('d63_push_was_on')==='1';
     function finish(on){pushActive=on;checkingPush=false;if(on){lsSet('d63_push_was_on','1');ppClose()}else if(was&&Notification.permission!=='denied'){lsSet('d63_push_was_on','0');lsSet(K_NEXT,'0');lsSet(K_STOP,'0')}warningPaint();permPaint();ppMaybe()}
     if(Notification.permission!=='granted'){finish(false);return}

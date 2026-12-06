@@ -646,12 +646,18 @@ main{padding-bottom:calc(64px + env(safe-area-inset-bottom,0px))!important}
   var K_DENY = 'd63_push_denies', K_NEXT = 'd63_push_next', K_STOP = 'd63_push_stop';
   function lsGet(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
   function lsSet(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
+
+  function isIOS(){return /iPad|iPhone|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1)}
+  function iosNeedsInstall(){return isIOS()&&!(navigator.standalone||window.matchMedia('(display-mode: standalone)').matches)}
+  function iosGuide(){return '<div style="text-align:right;font-size:13px;line-height:1.9"><b>على آيفون: ضيف الموقع على الشاشة الرئيسية الأول</b><div style="display:flex;gap:8px;margin:10px 0"><span style="flex:1;border-radius:12px;background:#fff;padding:9px;color:#172434;text-align:center"><big>① ⬆️</big><br>اضغط مشاركة<br><small>في Safari</small></span><span style="flex:1;border-radius:12px;background:#fff;padding:9px;color:#172434;text-align:center"><big>② ＋</big><br>Add to Home Screen<br><small>إضافة للشاشة الرئيسية</small></span><span style="flex:1;border-radius:12px;background:#fff;padding:9px;color:#172434;text-align:center"><big>③ 📱</big><br>افتح Data 63<br><small>من الأيقونة ثم فعّل</small></span></div><small>محتاج iOS 16.4 أو أحدث. افتحه في Safari لو أنت جوه واتساب أو تليجرام.</small></div>'}
+  function iosPaint(){if(!iosNeedsInstall())return;[POK,POK2].forEach(function(b){if(!b||b.dataset.ios)return;b.dataset.ios='1';b.textContent='إزاي أضيفه على الشاشة الرئيسية؟';var d=document.createElement('div');d.innerHTML=iosGuide();b.before(d)})}
+
   function ppRegistered() { try { var p=JSON.parse(lsGet('d63_prof_cache')||'null'); return !!(p && p.code && p.grp); } catch(e) { return false; } }
   function ppAllowed() {
     if (!ppRegistered()) return false;
-    if (!supported() || !PP) return false;
-    if (Notification.permission === 'denied' || pushActive) return false;
-    if (lsGet(K_STOP) === '1' && Notification.permission === 'denied') return false;
+    if ((!supported() && !iosNeedsInstall()) || !PP) return false;
+    if (!iosNeedsInstall() && (Notification.permission === 'denied' || pushActive)) return false;
+    if (!iosNeedsInstall() && lsGet(K_STOP) === '1' && Notification.permission === 'denied') return false;
     var next = parseInt(lsGet(K_NEXT) || '0', 10) || 0;
     return Date.now() >= next;
   }
@@ -666,7 +672,7 @@ main{padding-bottom:calc(64px + env(safe-area-inset-bottom,0px))!important}
     if (!ppAllowed()) { ppClose(); return; }
     if (PP2 && !PP2.hidden) return;
     if (document.getElementById('d63gate') || document.getElementById('tour5') || document.getElementById('d63pop')) { return setTimeout(ppMaybe, 300); }
-    PP.hidden = false;
+    iosPaint(); PP.hidden = false;
   }
   function permPaint() {
     var b = document.getElementById('d63permbtn'), m = document.getElementById('d63permmsg');
@@ -678,6 +684,7 @@ main{padding-bottom:calc(64px + env(safe-area-inset-bottom,0px))!important}
     else { b.textContent = 'تفعيل'; b.style.background = '#0f6b5f'; if (m) m.textContent = 'فعّل الإشعارات عشان يوصلك كل جديد أول ما ينزل.'; }
   }
   function doAllow(btn) {
+    if(iosNeedsInstall()){iosPaint();say('اضغط مشاركة في Safari، ثم إضافة للشاشة الرئيسية. افتحه من الأيقونة وفعّل.');return;}
     if (!supported()) { say('جهازك مش بيدعم الإشعارات.'); return; }
     if (btn) btn.disabled = true;
     function done() { if (btn) btn.disabled = false; permPaint(); }
@@ -715,12 +722,12 @@ main{padding-bottom:calc(64px + env(safe-area-inset-bottom,0px))!important}
   var pushActive=false,checkingPush=false,prevRegistered=false;
   function warningPaint(){
     var old=document.getElementById('d63pushwarn'),q=document.getElementById('d63daily')||document.getElementById('d63qzbar');
-    var show=ppRegistered()&&supported()&&Notification.permission!=='denied'&&!pushActive;
+    var show=ppRegistered()&&(iosNeedsInstall()||(supported()&&Notification.permission!=='denied'))&&!pushActive;
     if(!show||!q){if(old)old.remove();return}
-    if(old)return;var b=document.createElement('button');b.id='d63pushwarn';b.type='button';b.style.cssText='display:flex;align-items:center;gap:9px;width:100%;box-sizing:border-box;margin:0 0 14px;padding:12px 14px;border:2px solid #e69b20;border-radius:16px;background:#fff3cd;color:#713f08;text-align:right;font:800 14px/1.7 var(--hf);cursor:pointer';b.innerHTML='<span style="font-size:26px" aria-hidden="true">⚠️</span><span>فعّل الإشعارات يا دكتور، مهم جدًا وضروري</span><span style="margin-right:auto;font-size:12px">تفعيل</span>';b.onclick=function(){doAllow(b)};q.before(b);
+    if(old)return;var b=document.createElement('button');b.id='d63pushwarn';b.type='button';b.style.cssText='display:flex;align-items:center;gap:9px;width:100%;box-sizing:border-box;margin:0 0 14px;padding:12px 14px;border:2px solid #e69b20;border-radius:16px;background:#fff3cd;color:#713f08;text-align:right;font:800 14px/1.7 var(--hf);cursor:pointer';b.innerHTML='<span style="font-size:26px" aria-hidden="true">⚠️</span><span>فعّل الإشعارات يا دكتور، مهم جدًا وضروري</span><span style="margin-right:auto;font-size:12px">تفعيل</span>';if(iosNeedsInstall())b.innerHTML='<span style="font-size:24px">⚠️</span><span>على آيفون: ضيف Data 63 للشاشة الرئيسية الأول عشان تفعّل الإشعارات</span>';b.onclick=function(){if(iosNeedsInstall()){lsSet(K_NEXT,'0');ppMaybe()}else doAllow(b)};q.before(b);
   }
   function pushStateCheck(){
-    if(!supported()||checkingPush)return;checkingPush=true;
+    if(!supported()){warningPaint();ppMaybe();return}if(checkingPush)return;checkingPush=true;
     var was=lsGet('d63_push_was_on')==='1';
     function finish(on){pushActive=on;checkingPush=false;if(on){lsSet('d63_push_was_on','1');ppClose()}else if(was&&Notification.permission!=='denied'){lsSet('d63_push_was_on','0');lsSet(K_NEXT,'0');lsSet(K_STOP,'0')}warningPaint();permPaint();ppMaybe()}
     if(Notification.permission!=='granted'){finish(false);return}
@@ -6710,6 +6717,17 @@ document.addEventListener("change",function(e){
  rpc("admin_team_perms",{p_secret:SEC,p_id:Number(box.getAttribute("data-id")),p_perms:pm}).then(function(){if(msg){msg.style.color="#2a6b4b";msg.textContent="\u0627\u062a\u062d\u0641\u0638\u062a \u2705"}}).catch(function(){if(msg){msg.style.color="#b3261e";msg.textContent="\u0645\u0634 \u0642\u0627\u062f\u0631 \u0623\u062d\u0641\u0638"}});
 });
 
+
+function pushPanelHTML(){return '<div class="card"><h3>🔔 إشعارات الموبايل</h3><a href="/diag/" target="_blank">فحص إشعارات الجهاز الحالي ↗</a><div class="mu">العنوان بيظهر بخط واضح حسب نظام الجهاز. لون الخلفية وشاشة القفل يحددهم النظام، اللون هنا للمعاينة والشريط داخل الموقع فقط. الأيقونة باسم Data 63.</div><label>العنوان<input id="pn-title" maxlength="120" placeholder="عنوان الإشعار" style="width:100%;padding:10px;box-sizing:border-box;margin:8px 0"></label><label>الوصف<textarea id="pn-body" maxlength="400" rows="3" style="width:100%;padding:10px;box-sizing:border-box;margin:8px 0"></textarea></label><label>إيموجي<input id="pn-emoji" value="🔔" maxlength="12" style="width:80px;margin:8px;padding:8px"></label><label>اللون<input id="pn-color" type="color" value="#0f6b5f"></label><div style="display:flex;gap:8px;margin:10px 0">'+['#0f6b5f','#e89012','#7c3aed','#e0483c','#1976d2'].map(function(c){return '<button type="button" class="pn-swatch" data-color="'+c+'" aria-label="'+c+'" style="width:30px;height:30px;border:0;border-radius:50%;background:'+c+'"></button>'}).join('')+'</div><div id="pn-preview" style="border-right:6px solid #0f6b5f;padding:14px;border-radius:14px;background:#f5f8fa;color:#172434;margin:10px 0"><small>Data 63 · معاينة تقريبية</small><b id="pn-pt" style="display:block;margin:8px 0">🔔 عنوان الإشعار</b><span id="pn-pb">وصف الإشعار</span></div><label>المستلم<select id="pn-audience" style="padding:10px;margin:8px"><option value="self">نفسي بس (الجهاز الحالي)</option><option value="all">كل المشتركين</option></select></label><button type="button" class="btn" id="pn-send">إرسال</button><div id="pn-msg" style="margin:10px 0"></div><h4>سجل الإرسال</h4><div id="pn-log">بنحمّل السجل…</div></div>'}
+function bindPushPanel(){
+ var send=document.getElementById('pn-send');if(!send)return;var col=document.getElementById('pn-color');
+ function preview(){document.getElementById('pn-pt').textContent=document.getElementById('pn-emoji').value+' '+(document.getElementById('pn-title').value||'عنوان الإشعار');document.getElementById('pn-pb').textContent=document.getElementById('pn-body').value||'وصف الإشعار';document.getElementById('pn-preview').style.borderRightColor=col.value;send.removeAttribute('data-armed');send.textContent='إرسال'}
+ ['pn-title','pn-body','pn-emoji','pn-color','pn-audience'].forEach(function(k){document.getElementById(k).oninput=preview});document.querySelectorAll('.pn-swatch').forEach(function(b){b.onclick=function(){col.value=b.dataset.color;preview()}});
+ function history(){rpc('push_history',{p_secret:SEC}).then(function(rows){var el=document.getElementById('pn-log');if(!el)return;el.innerHTML=(rows||[]).map(function(r){return '<div style="padding:10px;border-bottom:1px solid #ddd;font-size:12px"><b>'+esc(r.emoji||'🔔')+' '+esc(r.title)+'</b><div>'+esc(r.body)+'</div><div>'+esc(new Date(r.created_at).toLocaleString('ar-EG',{timeZone:'Africa/Cairo'}))+' · '+esc(r.status)+' · '+(r.audience==='self'?'لنفس الجهاز':'للجميع')+'</div><div>قبلته الخدمة: '+r.sent_count+' · فشل: '+r.fail_count+' · المستهدف وقت الإرسال: '+(r.sent_count+r.fail_count)+'</div></div>'}).join('')||'لسه مفيش إرسال';}).catch(function(){var el=document.getElementById('pn-log');if(el)el.textContent='مش قادر أحمّل السجل'})}history();
+ send.onclick=async function(){var msg=document.getElementById('pn-msg'),title=document.getElementById('pn-title').value.trim(),body=document.getElementById('pn-body').value.trim();if(!title||!body){msg.textContent='اكتب العنوان والوصف الأول';return}if(send.dataset.armed!=='1'){send.dataset.armed='1';send.textContent='تأكيد الإرسال';msg.textContent='راجع المستلم والمعاينة، وبعدين اضغط تأكيد الإرسال';return}send.disabled=true;try{var ep=null;if(document.getElementById('pn-audience').value==='self'){var reg=await navigator.serviceWorker.getRegistration('/'),sub=reg&&await reg.pushManager.getSubscription();if(!sub)throw Error('فعّل إشعارات الجهاز الحالي الأول');ep=sub.endpoint}var out=await rpc('push_compose',{p_secret:SEC,p_title:title,p_body:body,p_emoji:document.getElementById('pn-emoji').value,p_color:col.value,p_endpoint:ep});msg.textContent='اتحجز الإرسال رقم '+out.id+'، هيتبعت خلال 5 دقايق. قبول الخدمة مش تأكيد ظهور على الموبايل.';history()}catch(e){msg.textContent=e.message||'الإرسال ما تمش'}send.disabled=false;send.removeAttribute('data-armed');send.textContent='إرسال'};
+}
+function bindDailyReport(){var b=document.getElementById('d63rsave');if(!b)return;b.onclick=function(e){e.stopPropagation();var m=document.getElementById('d63rmsg'),r={date:document.getElementById('d63rdate').value,module:document.getElementById('d63rmodule').value.trim(),url:document.getElementById('d63rurl').value.trim(),text:document.getElementById('d63rtext').value.trim()};if(!r.date||!r.module||!/^https:\/\//.test(r.url)){m.textContent='راجع التاريخ والموديول والرابط';return}b.disabled=true;rpc('admin_site_set',{p_secret:SEC,p_k:'daily_report',p_v:JSON.stringify(r)}).then(function(){m.textContent='اتحفظ تقرير اليوم ✓';window.d63ReportRefresh();b.disabled=false}).catch(function(){b.disabled=false;m.textContent='الحفظ ما تمش'});}}
+
 function dailyReportHTML(){
  var r=window.d63ReportData?window.d63ReportData():{};var st='width:100%;padding:10px;border:1px solid #e2c785;border-radius:10px;margin-top:8px;font:inherit;box-sizing:border-box';
  return '<div class="card" style="border:2px solid #e7b546;background:#fff9e7;margin-bottom:14px"><b style="font-size:18px">☀️ تقرير اليوم</b><div class="mu">التاريخ بتوقيت مصر. التقرير بيختفي تلقائيًا كتقرير حالي بعد نهاية يومه.</div><label>التاريخ<input id="d63rdate" type="date" value="'+esc(r.date||'')+'" style="'+st+'"></label><label>الموديول<input id="d63rmodule" value="'+esc(r.module||'POD')+'" style="'+st+'"></label><label>رابط التقرير<input id="d63rurl" type="url" value="'+esc(r.url||'')+'" style="'+st+';direction:ltr"></label><label>نص قصير<input id="d63rtext" value="'+esc(r.text||'')+'" style="'+st+'"></label><button class="btn" id="d63rsave" style="margin-top:10px;background:#a65b00;color:white">حفظ تقرير اليوم</button><span id="d63rmsg" style="display:block;margin-top:8px"></span></div>';
@@ -6742,7 +6760,7 @@ var Q="";
 var ADMTAB="home",PERMS={},ROLE="";
 function can(k){return ROLE==="owner"||!!PERMS[k]}
 function admTabs(){
- var T=[["home","\uD83C\uDFE0 \u0627\u0644\u0645\u0644\u062e\u0635",1],["users","\uD83D\uDC65 \u0627\u0644\u0623\u0639\u0636\u0627\u0621",can("view_members")],["team","\uD83D\uDEE1\uFE0F \u0627\u0644\u0623\u0643\u0648\u0627\u062f \u0648\u0627\u0644\u0635\u0644\u0627\u062d\u064a\u0627\u062a",ROLE==="owner"],["mail","\u2709\uFE0F \u0627\u0644\u0631\u0633\u0627\u0626\u0644",can("send_messages")||can("broadcast")],["content","\uD83D\uDCDA \u0627\u0644\u0645\u0646\u062a\u062f\u0649",can("view")||can("reply")||can("delete_questions")],["edit","\u270F\uFE0F \u062a\u0639\u062f\u064a\u0644 \u0627\u0644\u0645\u0648\u0642\u0639",can("edit_site")],["sec","\uD83D\uDD10 \u0627\u0644\u0623\u062c\u0647\u0632\u0629",ROLE==="owner"]].filter(function(t){return t[2]});
+ var T=[["push","🔔 إشعارات",ROLE==="owner"],["home","\uD83C\uDFE0 \u0627\u0644\u0645\u0644\u062e\u0635",1],["users","\uD83D\uDC65 \u0627\u0644\u0623\u0639\u0636\u0627\u0621",can("view_members")],["team","\uD83D\uDEE1\uFE0F \u0627\u0644\u0623\u0643\u0648\u0627\u062f \u0648\u0627\u0644\u0635\u0644\u0627\u062d\u064a\u0627\u062a",ROLE==="owner"],["mail","\u2709\uFE0F \u0627\u0644\u0631\u0633\u0627\u0626\u0644",can("send_messages")||can("broadcast")],["content","\uD83D\uDCDA \u0627\u0644\u0645\u0646\u062a\u062f\u0649",can("view")||can("reply")||can("delete_questions")],["edit","\u270F\uFE0F \u062a\u0639\u062f\u064a\u0644 \u0627\u0644\u0645\u0648\u0642\u0639",can("edit_site")],["sec","\uD83D\uDD10 \u0627\u0644\u0623\u062c\u0647\u0632\u0629",ROLE==="owner"]].filter(function(t){return t[2]});
  return '<div style="display:flex;gap:6px;overflow-x:auto;padding:2px 0 12px;-webkit-overflow-scrolling:touch">'+T.map(function(t){var on=(ADMTAB===t[0]);return '<button type="button" class="d63admtab" data-tab="'+t[0]+'" style="flex:none;border:1px solid '+(on?'#1f6b45':'#dbe3ef')+';background:'+(on?'#e8f5ee':'#fff')+';color:'+(on?'#1f6b45':'#40506a')+';border-radius:999px;padding:8px 12px;font:inherit;font-size:12.5px;font-weight:700;cursor:pointer">'+t[1]+'</button>'}).join("")+'</div>';
 }
 function homeHTML(){
@@ -6761,7 +6779,8 @@ function renderAdmin(){
  var app=document.getElementById("app");if(!app)return;
  var body;
  if(!ADMIN){body=adminHTML(ADMIN||null,Q,ADMIN===false?"\u0627\u0644\u0643\u0648\u062f \u0627\u0644\u0625\u062f\u0627\u0631\u064a \u063a\u0644\u0637":null);}
- else if(ADMTAB==="mail"){body=bcastHTML()+pushHTML()+msgAdminHTML();}
+ else if(ADMTAB==="mail"){body=bcastHTML()+msgAdminHTML();}
+ else if(ADMTAB==="push"){body=pushPanelHTML();}
  else if(ADMTAB==="content"){body=adminForumHTML();}
  else if(ADMTAB==="sec"){body=tokenHTML();}
  else if(ADMTAB==="team"){body=teamHTML();}
@@ -6772,6 +6791,7 @@ function renderAdmin(){
  bindAdmin();
 }
 function bindAdmin(){
+ bindDailyReport();bindPushPanel();
  var sm=document.getElementById("d63stumode");if(sm)sm.onclick=function(){try{localStorage.removeItem("d63_viewas")}catch(e){}location.hash="#home"};
  var btn=document.getElementById("d63admload");
  function loadAdmin(v,fromTok){
@@ -7040,12 +7060,15 @@ function showGate(){
  document.body.appendChild(ov);
  document.getElementById("d63gskip").onclick=function(){try{localStorage.setItem("d63_gate_skip","1")}catch(err){}var o=document.getElementById("d63gate");if(o&&o.parentNode)o.parentNode.removeChild(o)};
  var m=function(t){var e=document.getElementById("d63gmsg");if(e)e.textContent=t};
+
+ var gn=document.getElementById('d63ggrp');if(gn&&!document.getElementById('d63gdevice')){var box=document.createElement('div');box.style.cssText='margin:8px 0 12px';box.innerHTML='<label style="font-size:13px">نوع جهازك<select id="d63gdevice" style="display:block;width:100%;padding:10px;margin-top:6px;border:1px solid #d7dfea;border-radius:12px;font:inherit"><option value="android">أندرويد</option><option value="ios">آيفون</option></select></label><div id="d63gdhelp" style="font-size:11px;line-height:1.7;margin-top:7px"></div>';gn.parentElement.after(box);var ds=document.getElementById('d63gdevice'),help=document.getElementById('d63gdhelp');ds.value=/iPhone|iPad|iPod/.test(navigator.userAgent)?'ios':'android';function dhelp(){localStorage.setItem('d63_device_type',ds.value);help.textContent=ds.value==='ios'?'آيفون: مشاركة في Safari ← إضافة للشاشة الرئيسية ← افتح الأيقونة وفعّل الإشعارات (iOS 16.4+)':'أندرويد: بعد التسجيل اضغط تفعيل الإشعارات، واتأكد إن Chrome مسموح له بالإشعارات في إعدادات الموبايل.'}ds.onchange=dhelp;dhelp()}
  document.getElementById("d63gsave").onclick=function(){
   var n=document.getElementById("d63gname").value.trim(),g=document.getElementById("d63ggrp").value;
   if(!n){m("اكتب اسمك");return}
   if(!g){m("اختار الجروب");return}
   var btn=this;btn.disabled=true;m("بنسجل…");
   rpc("profile_upsert",{p_dev:dev(),p_name:n,p_grp:g}).then(function(o){
+   rpc("profile_device_set",{p_dev:dev(),p_type:localStorage.getItem("d63_device_type")||"android"}).catch(function(){});
    setCache(o);
    var e=document.getElementById("d63gate");if(e)e.remove();
    if(o&&o.recovered){
