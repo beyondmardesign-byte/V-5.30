@@ -181,6 +181,109 @@ textarea.qta{width:100%;min-height:110px;border:1px solid var(--line);border-rad
 .qx .cf button{border:0;background:var(--teal);color:#fff;border-radius:10px;padding:0 14px;font:inherit;font-weight:700;cursor:pointer}
 .qx .hint{font-size:12px;color:#7b8794;margin-top:6px}
 </style>
+
+<!--D63POP-->
+<style id="d63pop-css">
+#d63pop{position:fixed;inset:auto 0 0 0;z-index:9000;display:flex;justify-content:center;padding:0 10px 78px;pointer-events:none;font-family:inherit;direction:rtl}
+#d63pop[hidden]{display:none!important}
+#d63pop .d63p-card{pointer-events:auto;position:relative;width:100%;max-width:400px;background:linear-gradient(165deg,#FFFDF3 0%,#FFF3C9 45%,#FFE1B0 100%);border:2px solid #FFC24D;border-radius:22px;box-shadow:0 16px 40px rgba(120,70,0,.28);padding:12px 14px 10px;text-align:center;animation:d63popIn .5s cubic-bezier(.18,.9,.3,1.2) both;overflow:hidden}
+@keyframes d63popIn{from{transform:translateY(26px) scale(.96);opacity:0}to{transform:none;opacity:1}}
+#d63pop .d63p-x{position:absolute;top:8px;left:8px;width:30px;height:30px;border:0;border-radius:50%;background:rgba(255,255,255,.8);color:#8a5a00;font:700 15px/1 system-ui,sans-serif;cursor:pointer;z-index:2}
+#d63pop .d63p-art{width:100%;max-width:200px;margin:-2px auto -8px;display:block}
+#d63pop .d63p-t{display:block;font-size:19px;font-weight:800;color:#8a4b00;margin:0 0 3px}
+#d63pop .d63p-p{font-size:13.5px;line-height:1.6;color:#5c4520;margin:0 0 10px}
+#d63pop .d63p-go{display:flex;align-items:center;justify-content:center;gap:7px;width:100%;box-sizing:border-box;background:linear-gradient(180deg,#15a883,#0d7a63);color:#fff;text-decoration:none;border-radius:14px;padding:12px 10px;font-size:14.5px;font-weight:800;box-shadow:0 4px 0 #0a5c4b}
+#d63pop .d63p-go:active{transform:translateY(2px);box-shadow:0 2px 0 #0a5c4b}
+#d63pop .d63p-u{font-size:10.5px;color:#9a7a3c;direction:ltr;margin:7px 0 0;word-break:break-all}
+#d63pop .d63p-later{background:none;border:0;color:#8a6a2a;font:inherit;font-size:12.5px;padding:5px 8px;cursor:pointer;text-decoration:underline}
+@media(min-width:620px){
+  #d63pop{inset:0;align-items:center;padding:20px}
+  #d63pop .d63p-card{max-width:430px;padding:16px 18px 12px}
+  #d63pop .d63p-art{max-width:230px}
+  #d63pop .d63p-t{font-size:21px}
+  #d63pop .d63p-p{font-size:14.5px}
+}
+</style>
+<div id="d63pop" hidden>
+  <div class="d63p-card" role="dialog" aria-label="أول تقرير فارما">
+    <button type="button" class="d63p-x" aria-label="إغلاق">✕</button>
+    <svg class="d63p-art" viewBox="0 0 220 180" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+      <ellipse cx="110" cy="166" rx="80" ry="9" fill="#8a5a00" opacity=".12"/>
+      <g opacity=".9">
+        <circle cx="26" cy="34" r="4" fill="#FF8A65"/><circle cx="198" cy="24" r="4" fill="#4DB6AC"/>
+        <circle cx="208" cy="64" r="3" fill="#FFD54F"/><circle cx="14" cy="72" r="3" fill="#9575CD"/>
+        <path d="M40 14l3 7 7 3-7 3-3 7-3-7-7-3 7-3z" fill="#FFB300"/>
+        <path d="M188 116l2.5 6 6 2.5-6 2.5-2.5 6-2.5-6-6-2.5 6-2.5z" fill="#FF7043"/>
+      </g>
+      <g>
+        <rect x="14" y="80" width="46" height="7" rx="3.5" fill="#78909C"/>
+        <rect x="8" y="66" width="11" height="35" rx="5" fill="#546E7A"/>
+        <rect x="52" y="66" width="11" height="35" rx="5" fill="#546E7A"/>
+        <rect x="3" y="74" width="6" height="19" rx="3" fill="#455A64"/>
+      </g>
+      <ellipse cx="98" cy="122" rx="44" ry="38" fill="#FFD54F" stroke="#E6A700" stroke-width="3"/>
+      <ellipse cx="98" cy="132" rx="26" ry="21" fill="#FFEFC0"/>
+      <path d="M72 108 C58 106 50 98 52 88 C54 80 62 80 66 88 C71 98 74 104 76 110 Z" fill="#FFC107" stroke="#E6A700" stroke-width="3" stroke-linejoin="round"/>
+      <circle cx="60" cy="94" r="10" fill="#FFC107" stroke="#E6A700" stroke-width="3"/>
+      <path d="M136 120 C146 118 152 112 151 105 C150 99 143 99 139 104 C135 110 134 116 135 120 Z" fill="#FFC107" stroke="#E6A700" stroke-width="3" stroke-linejoin="round"/>
+      <circle cx="98" cy="64" r="32" fill="#FFD54F" stroke="#E6A700" stroke-width="3"/>
+      <g>
+        <ellipse cx="88" cy="31" rx="9" ry="7" fill="#FF7A8A" stroke="#E0556A" stroke-width="2" transform="rotate(-18 88 31)"/>
+        <ellipse cx="108" cy="31" rx="9" ry="7" fill="#FF7A8A" stroke="#E0556A" stroke-width="2" transform="rotate(18 108 31)"/>
+        <circle cx="98" cy="32" r="4" fill="#FFC1C9" stroke="#E0556A" stroke-width="2"/>
+      </g>
+      <path d="M98 70 L115 78 L98 87 Z" fill="#FF8F00" stroke="#E07A00" stroke-width="2" stroke-linejoin="round"/>
+      <circle cx="75" cy="77" r="6" fill="#FFAB91" opacity=".85"/>
+      <circle cx="85" cy="60" r="3.6" fill="#263238"/><circle cx="111" cy="60" r="3.6" fill="#263238"/>
+      <g fill="#ffffff" opacity=".45"><circle cx="85" cy="60" r="12"/><circle cx="111" cy="60" r="12"/></g>
+      <g fill="none" stroke="#37474F" stroke-width="3.4" stroke-linecap="round">
+        <circle cx="85" cy="60" r="12"/><circle cx="111" cy="60" r="12"/>
+        <path d="M97 60h2"/><path d="M73 57l-9-4"/><path d="M123 57l9-4"/>
+      </g>
+      <path d="M66 56 A32 32 0 0 1 130 56" fill="none" stroke="#EF5350" stroke-width="7" stroke-linecap="round"/>
+      <rect x="57" y="50" width="15" height="24" rx="7.5" fill="#EF5350"/>
+      <rect x="124" y="50" width="15" height="24" rx="7.5" fill="#EF5350"/>
+      <g>
+        <rect x="152" y="104" width="56" height="50" rx="5" fill="#EF5350" stroke="#C62828" stroke-width="2.5"/>
+        <rect x="148" y="96" width="64" height="15" rx="5" fill="#E53935" stroke="#C62828" stroke-width="2.5"/>
+        <rect x="172" y="96" width="10" height="58" fill="#FFF59D"/>
+        <rect x="148" y="122" width="64" height="10" fill="#FFF59D"/>
+        <ellipse cx="164" cy="90" rx="10" ry="7" fill="#FFF176" stroke="#FBC02D" stroke-width="2" transform="rotate(-20 164 90)"/>
+        <ellipse cx="196" cy="90" rx="10" ry="7" fill="#FFF176" stroke="#FBC02D" stroke-width="2" transform="rotate(20 196 90)"/>
+        <circle cx="180" cy="91" r="4.5" fill="#FFEE58" stroke="#FBC02D" stroke-width="2"/>
+      </g>
+    </svg>
+    <b class="d63p-t">يا ضكتور</b>
+    <p class="d63p-p">أول تقرير نزل في الفارما، يلا ابدأ من دلوقتي وما تراكمش</p>
+    <a class="d63p-go" href="https://t.me/Data63medicine/411" target="_blank" rel="noopener">افتح التقرير على تيليجرام <span aria-hidden="true">↗</span></a>
+    <div class="d63p-u">https://t.me/Data63medicine/411</div>
+    <button type="button" class="d63p-later">بعدين</button>
+  </div>
+</div>
+<script id="d63pop-js">
+(function(){
+  /* يظهر يوم 6 ديسمبر 2026 بس، مرة واحدة لكل جهاز، وبعد كده مبيبانش خالص */
+  var KEY='d63_pop_20261206', ONLY='2026-12-06';
+  function today(){var d=new Date();return d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2)+'-'+('0'+d.getDate()).slice(-2)}
+  try{ if(today()!==ONLY)return; if(localStorage.getItem(KEY)==='1')return }catch(e){}
+  function mark(){ try{ localStorage.setItem(KEY,'1') }catch(e){} }
+  function hide(){ mark(); var n=document.getElementById('d63pop'); if(n&&n.parentNode)n.parentNode.removeChild(n); }
+  var tries=0;
+  function show(){
+    if(tries++>12)return;
+    if(document.getElementById('d63gate')){ return setTimeout(show,2000) }
+    var n=document.getElementById('d63pop');
+    if(!n)return;
+    n.hidden=false; mark();
+    var x=n.querySelector('.d63p-x'), l=n.querySelector('.d63p-later'), g=n.querySelector('.d63p-go');
+    if(x)x.onclick=hide; if(l)l.onclick=hide;
+    if(g)g.addEventListener('click',function(){ mark() });
+  }
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',function(){setTimeout(show,2400)});
+  else setTimeout(show,2400);
+})();
+</script>
+<!--/D63POP-->
 </head>
 <body>
 <header><img src="assets/logo.png?v=20261205a" alt="Data 63 Team"><h1>Data 63 Hub</h1><p>كل فيديوهات وملفات الدفعة في مكان واحد</p></header>
