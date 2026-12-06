@@ -11,7 +11,7 @@ self.addEventListener('push', function (e) {
   var url = d.url || '/';
   var opts = {
     body: body,
-    icon: '/icons/icon-192.png',
+    icon: notificationIcon(d.color),
     badge: '/icons/badge-72.png',
     dir: 'rtl',
     lang: 'ar',
@@ -58,3 +58,5 @@ self.addEventListener('notificationclick', function (e) {
     return clients.openWindow(url);
   }));
 });
+
+function notificationIcon(c){var cs=['0f6b5f','e89012','7c3aed','e0483c','1976d2'];if(!/^#[0-9a-f]{6}$/i.test(c||''))return '/icons/icon-192.png';function rgb(x){return [parseInt(x.slice(0,2),16),parseInt(x.slice(2,4),16),parseInt(x.slice(4,6),16)]}var v=rgb(c.slice(1));cs.sort(function(a,b){function dist(x){var w=rgb(x);return w.reduce(function(n,z,i){return n+(z-v[i])*(z-v[i])},0)}return dist(a)-dist(b)});return '/icons/push-'+cs[0]+'.png'}
