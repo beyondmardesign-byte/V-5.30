@@ -6512,7 +6512,7 @@ function renderAdmin(){
  var app=document.getElementById("app");if(!app)return;
  var body;
  if(!ADMIN){body=adminHTML(ADMIN||null,Q,ADMIN===false?"\u0627\u0644\u0643\u0648\u062f \u0627\u0644\u0625\u062f\u0627\u0631\u064a \u063a\u0644\u0637":null);}
- else if(ADMTAB==="mail"){body=bcastHTML()+msgAdminHTML();}
+ else if(ADMTAB==="mail"){body=bcastHTML()+pushHTML()+msgAdminHTML();}
  else if(ADMTAB==="content"){body=adminForumHTML();}
  else if(ADMTAB==="sec"){body=tokenHTML();}
  else if(ADMTAB==="team"){body=teamHTML();}
@@ -6576,6 +6576,23 @@ function bindAdmin(){
    return rpc("admin_broadcast_list",{p_secret:SEC}).then(function(l){BCASTS=l||[]}).catch(function(){}).then(function(){
     renderAdmin();var m2=document.getElementById("d63bcmsg");if(m2){m2.style.color="#2a6b4b";m2.textContent="اتبعتت لـ "+n+" حساب"}})
   }).catch(function(){bc.disabled=false;bc.style.background="";bc.removeAttribute("data-armed");bc.textContent="إرسال للجميع";if(ms){ms.style.color="#b3261e";ms.textContent="مش قادر أبعت دلوقتي"}});
+ };
+ var pb=document.getElementById("d63psend");
+ if(pb)pb.onclick=function(){
+  var t=document.getElementById("d63ptitle"),b2=document.getElementById("d63pta"),u=document.getElementById("d63purl"),m=document.getElementById("d63pmsg");
+  var title=t?t.value.trim():"",body2=b2?b2.value.trim():"",url=u?u.value.trim():"/";
+  if(!title||!body2){if(m){m.style.color="#b3261e";m.textContent="\u0627\u0643\u062a\u0628 \u0627\u0644\u0639\u0646\u0648\u0627\u0646 \u0648\u0627\u0644\u0646\u0635 \u0627\u0644\u0623\u0648\u0644"}return}
+  if(pb.getAttribute("data-armed")!=="1"){pb.setAttribute("data-armed","1");pb.style.background="#b3261e";pb.textContent="\u0645\u062a\u0623\u0643\u062f\u061f \u0627\u0636\u063a\u0637 \u062a\u0627\u0646\u064a \u0644\u0644\u0625\u0631\u0633\u0627\u0644";
+   if(m){m.style.color="#8a5a00";m.textContent="\u0627\u0644\u0625\u0634\u0639\u0627\u0631 \u0647\u064a\u062a\u0628\u0639\u062a \u0644\u0643\u0644 \u0627\u0644\u0645\u0634\u062a\u0631\u0643\u064a\u0646. \u0627\u0636\u063a\u0637 \u0627\u0644\u0632\u0631\u0627\u0631 \u062a\u0627\u0646\u064a \u0644\u0644\u062a\u0623\u0643\u064a\u062f."}
+   clearTimeout(pb._t);pb._t=setTimeout(function(){pb.removeAttribute("data-armed");pb.style.background="";pb.textContent="\u0627\u0628\u0639\u062a \u0625\u0634\u0639\u0627\u0631 \u0644\u0643\u0644 \u0627\u0644\u0645\u0634\u062a\u0631\u0643\u064a\u0646";if(m){m.textContent=""}},6000);
+   return}
+  pb.removeAttribute("data-armed");pb.disabled=true;pb.style.background="";pb.textContent="\u0628\u0646\u0628\u0639\u062a\u2026";
+  rpc("push_job_add",{p_secret:SEC,p_title:title,p_body:body2,p_url:url||"/"}).then(function(o){
+   if(!o||!o.ok){pb.disabled=false;pb.textContent="\u0627\u0628\u0639\u062a \u0625\u0634\u0639\u0627\u0631 \u0644\u0643\u0644 \u0627\u0644\u0645\u0634\u062a\u0631\u0643\u064a\u0646";if(m){m.style.color="#b3261e";m.textContent="\u0645\u0634 \u0642\u0627\u062f\u0631 \u0623\u0628\u0639\u062a\u060c \u062c\u0631\u0628 \u062a\u0627\u0646\u064a"}return}
+   pb.disabled=false;pb.textContent="\u0627\u0628\u0639\u062a \u0625\u0634\u0639\u0627\u0631 \u0644\u0643\u0644 \u0627\u0644\u0645\u0634\u062a\u0631\u0643\u064a\u0646";
+   if(t)t.value="";if(b2)b2.value="";
+   if(m){m.style.color="#2a6b4b";m.textContent="\u0627\u0644\u0625\u0634\u0639\u0627\u0631 \u0627\u062a\u062d\u062c\u0632 \u0648\u0647\u064a\u062a\u0628\u0639\u062a \u062e\u0644\u0627\u0644 \u062f\u0642\u0627\u064a\u0642 \u2705"}
+  }).catch(function(){pb.disabled=false;pb.textContent="\u0627\u0628\u0639\u062a \u0625\u0634\u0639\u0627\u0631 \u0644\u0643\u0644 \u0627\u0644\u0645\u0634\u062a\u0631\u0643\u064a\u0646";if(m){m.style.color="#b3261e";m.textContent="\u0645\u0634 \u0642\u0627\u062f\u0631 \u0623\u0628\u0639\u062a\u060c \u062c\u0631\u0628 \u062a\u0627\u0646\u064a"}});
  };
  var ql=document.getElementById("d63qload");
  if(ql)ql.onclick=function(){
@@ -6694,6 +6711,16 @@ function bcastHTML(){
   +'<div id="d63bcmsg" class="mu" style="margin-top:8px;min-height:18px"></div>'
   +((BCASTS&&BCASTS.length)?'<div class="mu" style="margin:14px 0 0">الرسايل المرسلة للجميع ('+BCASTS.length+')</div>'+log:'')
   +'</div>';
+}
+function pushHTML(){
+ if(!ADMIN||!SEC)return '';
+ return '<div class="card" style="margin:0 0 14px"><b style="font-size:16px">\uD83D\uDD14 \u0625\u0634\u0639\u0627\u0631 \u0644\u0644\u0645\u0634\u062a\u0631\u0643\u064a\u0646</b>'
+  +'<div class="mu" style="margin:6px 0 10px">\u0628\u064a\u0648\u0635\u0644 \u0643\u0625\u0634\u0639\u0627\u0631 \u0639\u0644\u0649 \u0627\u0644\u0645\u0648\u0628\u0627\u064a\u0644 \u0648\u0627\u0644\u0643\u0645\u0628\u064a\u0648\u062a\u0631 \u0644\u0643\u0644 \u0627\u0644\u0644\u064a \u0641\u0639\u0651\u0644\u0648\u0627 \u0627\u0644\u0625\u0634\u0639\u0627\u0631\u0627\u062a\u060c \u0645\u0634 \u0625\u064a\u0645\u064a\u0644.</div>'
+  +'<input id="d63ptitle" maxlength="120" placeholder="\u0639\u0646\u0648\u0627\u0646 \u0627\u0644\u0625\u0634\u0639\u0627\u0631" style="width:100%;box-sizing:border-box;padding:10px;border-radius:12px;border:1px solid #d7dfea;font:inherit;margin-bottom:8px">'
+  +'<textarea id="d63pta" rows="3" maxlength="400" placeholder="\u0646\u0635 \u0627\u0644\u0625\u0634\u0639\u0627\u0631" style="width:100%;box-sizing:border-box;padding:10px;border-radius:12px;border:1px solid #d7dfea;font:inherit"></textarea>'
+  +'<input id="d63purl" value="/" placeholder="/" style="width:100%;box-sizing:border-box;padding:10px;border-radius:12px;border:1px solid #d7dfea;font:inherit;margin-top:8px">'
+  +'<button type="button" id="d63psend" class="btn" style="margin-top:8px">\u0627\u0628\u0639\u062a \u0625\u0634\u0639\u0627\u0631 \u0644\u0643\u0644 \u0627\u0644\u0645\u0634\u062a\u0631\u0643\u064a\u0646</button>'
+  +'<div id="d63pmsg" class="mu" style="margin-top:8px;min-height:18px"></div></div>';
 }
 function msgAdminHTML(){
  if(!ADMIN||!SEC)return '';
