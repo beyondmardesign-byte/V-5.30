@@ -1037,8 +1037,9 @@ function render(){
       o+='</div>';
       o+=POD_SUBJECTS.map(function(sub){
         var l='<div class="podlist" data-list="'+ar.key+'-'+sub.key+'" hidden>';
-        if(!sub.lecs.length)l+='<p class="soon">مفيش محاضرات هنا لسه.</p>';
-        l+=sub.lecs.map(function(lc){
+        var _lecs=sub.lecs.slice().sort(function(a,b){return (a.n||0)-(b.n||0)});
+        if(!_lecs.length)l+='<p class="soon">مفيش محاضرات هنا لسه.</p>';
+        l+=_lecs.map(function(lc){
           if(ar.key==='vid'&&!lc.video&&!lc.yt&&!lc.dur)return '';
           var d='<div class="poddet" data-det="'+ar.key+'-'+sub.key+'-'+lc.n+'" hidden>';
           if(ar.key!=='sum'){
