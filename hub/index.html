@@ -651,7 +651,7 @@ function paint(){badge();var box=document.getElementById('d63vip');if(!box)retur
 function change(on){if(!loaded){alert('سجّل اسمك وجروبك الأول عشان تشترك');return}if(busy)return;busy=true;rpc('vip_set',{p_dev:dev(),p_on:on}).then(function(o){vip=!!o.vip;busy=false;document.getElementById('d63vip').dataset.member='';paint();window.dispatchEvent(new Event('d63vip'))}).catch(function(e){busy=false;alert(e.message)})}
 document.addEventListener('DOMContentLoaded',function(){load();new MutationObserver(paint).observe(document.getElementById('app')||document.body,{childList:true,subtree:true})});window.addEventListener('d63prof',load);window.addEventListener('hashchange',function(){setTimeout(function(){if(/#prof/.test(location.hash)){var a=document.querySelector('#app .ph');if(a&&!document.getElementById('d63-vipprofile')){var t=document.createElement('div');t.id='d63-vipprofile';a.after(t)}}paint()},150)});
 })();
-</script></head>
+</script><script>(function(){var last='';function hit(){var p=location.pathname+location.hash;if(p===last)return;last=p;var kind=/record|video|media/i.test(p)?'video':/view|files|report/i.test(p)?'report':null;if(!kind)return;fetch('https://jcdhblowdkwojxrfnedl.supabase.co/rest/v1/rpc/content_view',{method:'POST',headers:{apikey:'sb_publishable_Q_ne827DJAYy3iyo3n2wMg_iAf6wPxC','Content-Type':'application/json'},body:JSON.stringify({p_dev:localStorage.getItem('d63_dev')||'',p_path:p,p_kind:kind})}).catch(function(){})}window.addEventListener('hashchange',hit);document.addEventListener('DOMContentLoaded',hit)})();</script></head>
 <body>
 <header><img src="assets/logo.png?v=20261205a" alt="Data 63 Team"><h1>Data 63 Hub</h1><p>كل فيديوهات وملفات الدفعة في مكان واحد</p></header>
 <div class="wrap" id="app"></div>
@@ -1060,7 +1060,7 @@ function teamForumInit(){
     teamIdle(bar,e.message==='unauthorized'?'الكود ده مش شغال أو اتلغى':'')});
 }
 function teamIdle(bar,msg){
-  bar.innerHTML='<button type="button" id="tmenter" style="border:0;background:none;color:#7b8794;font:inherit;font-size:12px;cursor:pointer;padding:6px 0">دخول التيم</button>'+(msg?'<span style="color:#b3261e;font-size:12px;margin-right:8px">'+esc(msg)+'</span>':'');
+  bar.innerHTML='<button type="button" id="tmenter" style="border:1px solid #a6d6c7;background:#e8f5ee;color:#124d3d;font:700 14px var(--hf,system-ui);cursor:pointer;padding:10px 16px;border-radius:12px;margin:8px 0">دخول التيم</button>'+(msg?'<span style="color:#b3261e;font-size:12px;margin-right:8px">'+esc(msg)+'</span>':'');
   document.getElementById('tmenter').onclick=function(){teamLoginView(bar)};
 }
 function teamLoginView(bar,msg){
