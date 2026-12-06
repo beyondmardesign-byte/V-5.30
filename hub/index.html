@@ -425,6 +425,7 @@ textarea.qta{width:100%;min-height:110px;border:1px solid var(--line);border-rad
   var ppTries = 0;
   function ppMaybe() {
     if (!ppAllowed()) { if (PP) PP.hidden = true; return; }
+    if (document.getElementById('d63pop')) { return setTimeout(ppMaybe, 1500); }
     if (overlays() && ppTries < 8) { ppTries++; return setTimeout(ppMaybe, 2000); }
     PP.hidden = false;
   }
