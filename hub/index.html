@@ -411,7 +411,7 @@ function wire(){
     }
     function set(r){
       r=Math.min(2,Math.max(0.25,Math.round(r*100)/100));
-      rng.value=r;out.textContent=fmt(r);
+      if(rng)rng.value=r;if(out)out.textContent=fmt(r);
       chips.forEach(function(c){c.classList.toggle('on',Math.abs(parseFloat(c.dataset.s)-r)<0.001)});
       if(fr)ytDo('setPlaybackRate',[r]);else if(vid)vid.playbackRate=r;
     }
@@ -423,7 +423,7 @@ function wire(){
       }
       else if(vid){vid.currentTime=t;var pr=vid.play();if(pr&&pr.catch)pr.catch(function(){});vid.scrollIntoView({block:'center',behavior:'smooth'})}
     }
-    rng.addEventListener('input',function(){set(parseFloat(rng.value))});
+    if(rng)rng.addEventListener('input',function(){set(parseFloat(rng.value))});
     p.querySelectorAll('.speed button').forEach(function(b){b.addEventListener('click',function(){set(parseFloat(rng.value)+parseFloat(b.dataset.d))})});
     chips.forEach(function(c){c.addEventListener('click',function(){set(parseFloat(c.dataset.s))})});
     if(cb){
