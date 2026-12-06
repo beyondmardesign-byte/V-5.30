@@ -294,6 +294,104 @@ textarea.qta{width:100%;min-height:110px;border:1px solid var(--line);border-rad
 </script>
 <!--/D63POP-->
 
+<!--D63PUSH-->
+<link rel="manifest" href="/manifest.webmanifest">
+<meta name="theme-color" content="#0f6b5f">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Data 63">
+<link rel="apple-touch-icon" href="/icons/icon-192.png">
+<style id="d63bell-css">
+#d63bell{position:fixed;left:10px;bottom:88px;z-index:8600;width:48px;height:48px;border-radius:50%;border:1px solid #d7dfea;background:#fff;box-shadow:0 8px 22px rgba(10,40,60,.18);display:flex;align-items:center;justify-content:center;cursor:pointer;font-size:22px;line-height:1}
+#d63bell[hidden]{display:none!important}
+#d63bell.on{background:#0f6b5f;border-color:#0f6b5f;color:#fff}
+#d63toast{position:fixed;left:50%;transform:translateX(-50%);bottom:150px;z-index:8700;background:#0f3d3a;color:#fff;padding:10px 16px;border-radius:12px;font-size:13px;box-shadow:0 10px 26px rgba(0,0,0,.25);opacity:0;transition:opacity .25s;pointer-events:none;max-width:88vw;text-align:center;font-family:inherit;direction:rtl}
+#d63toast.show{opacity:1}
+@media(min-width:620px){#d63bell{left:18px;bottom:24px}}
+</style>
+<button id="d63bell" type="button" hidden aria-label="تفعيل الإشعارات" title="فعّل الإشعارات">🔔</button>
+<div id="d63toast" role="status" aria-live="polite"></div>
+<script id="d63push">
+(function () {
+  var SUPA = 'https://jcdhblowdkwojxrfnedl.supabase.co';
+  var KEY = 'sb_publishable_Q_ne827DJAYy3iyo3n2wMg_iAf6wPxC';
+  var VAPID = 'BJtxRyYjEkkLu8R_mPzVBJAr6oEpHX_R2RIX28vKQPV1LcndSD8czluCCCYpJet3sJBAhVO5mUGU1iDMcURvgto';
+  var OFF = 'd63_push_off';
+  var bell = document.getElementById('d63bell');
+  var toast = document.getElementById('d63toast');
+
+  function b64u(s) {
+    var p = '='.repeat((4 - s.length % 4) % 4);
+    var t = (s + p).replace(/-/g, '+').replace(/_/g, '/');
+    var raw = atob(t), out = new Uint8Array(raw.length);
+    for (var i = 0; i < raw.length; i++) out[i] = raw.charCodeAt(i);
+    return out;
+  }
+  function say(msg, ms) {
+    if (!toast) return;
+    toast.textContent = msg; toast.classList.add('show');
+    setTimeout(function () { toast.classList.remove('show'); }, ms || 3200);
+  }
+  function rpc(fn, body) {
+    return fetch(SUPA + '/rest/v1/rpc/' + fn, {
+      method: 'POST',
+      headers: { 'apikey': KEY, 'Authorization': 'Bearer ' + KEY, 'Content-Type': 'application/json' },
+      body: JSON.stringify(body)
+    });
+  }
+  function supported() {
+    return ('serviceWorker' in navigator) && ('PushManager' in window) && ('Notification' in window);
+  }
+  function save(sub) {
+    var j = sub.toJSON();
+    return rpc('push_sub_add', {
+      p_endpoint: j.endpoint, p_p256dh: j.keys.p256dh, p_auth: j.keys.auth, p_ua: navigator.userAgent
+    });
+  }
+  function subscribe() {
+    return navigator.serviceWorker.register('/sw.js', { scope: '/' }).then(function () {
+      return navigator.serviceWorker.ready;
+    }).then(function (reg) {
+      return reg.pushManager.getSubscription().then(function (s) {
+        return s || reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: b64u(VAPID) });
+      });
+    }).then(function (sub) { return save(sub).then(function () { return sub; }); });
+  }
+  function paint() {
+    if (!bell) return;
+    if (!supported()) { bell.hidden = true; return; }
+    var off = false;
+    try { off = localStorage.getItem(OFF) === '1'; } catch (e) {}
+    if (off || Notification.permission === 'denied') { bell.hidden = true; return; }
+    if (Notification.permission === 'granted') {
+      bell.hidden = false; bell.classList.add('on'); bell.textContent = '🔔';
+      bell.title = 'الإشعارات مفعّلة'; bell.setAttribute('aria-label', 'الإشعارات مفعّلة');
+      subscribe().catch(function () {});
+      return;
+    }
+    bell.hidden = false; bell.classList.remove('on'); bell.textContent = '🔔';
+  }
+  if (bell) {
+    bell.addEventListener('click', function () {
+      if (!supported()) { say('جهازك أو المتصفح مش بيدعم الإشعارات.'); return; }
+      if (Notification.permission === 'granted') { subscribe().then(function () { say('الإشعارات مفعّلة على الجهاز ده.'); }).catch(function () { say('حصلت مشكلة، جرب تاني.'); }); return; }
+      Notification.requestPermission().then(function (p) {
+        if (p === 'granted') {
+          subscribe().then(function () { paint(); say('تمام، هنبعتلك إشعار أول ما ينزل جديد.'); })
+                     .catch(function () { say('المتصفح رفض التسجيل، جرب من كروم أو من التطبيق المثبت.'); });
+        } else {
+          try { localStorage.setItem(OFF, '1'); } catch (e) {}
+          bell.hidden = true;
+          say('مفيش مشكلة، تقدر تفعّلها في أي وقت من هنا.');
+        }
+      }).catch(function () { say('المتصفح مش سامح بالإشعارات دلوقتي.'); });
+    });
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', paint);
+  else paint();
+  window.__d63push = { subscribe: subscribe, paint: paint };
+})();
+</script>
+<!--/D63PUSH-->
 </head>
 <body>
 <header><img src="assets/logo.png?v=20261205a" alt="Data 63 Team"><h1>Data 63 Hub</h1><p>كل فيديوهات وملفات الدفعة في مكان واحد</p></header>
@@ -1427,9 +1525,6 @@ try{
  check();
  document.addEventListener("visibilitychange",function(){if(document.visibilityState==="visible")check()});
  window.addEventListener("pageshow",function(e){if(e.persisted)check()});
- if(navigator.serviceWorker&&navigator.serviceWorker.getRegistrations){
-  navigator.serviceWorker.getRegistrations().then(function(rs){rs.forEach(function(r){try{r.unregister()}catch(e){}})}).catch(function(){});
- }
 }catch(e){}
 })();
 </script>
