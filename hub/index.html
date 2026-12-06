@@ -531,7 +531,9 @@ textarea.qta{width:100%;min-height:110px;border:1px solid var(--line);border-rad
   var K_DENY = 'd63_push_denies', K_NEXT = 'd63_push_next', K_STOP = 'd63_push_stop';
   function lsGet(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
   function lsSet(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
+  function ppRegistered() { try { var p=JSON.parse(lsGet('d63_prof_cache')||'null'); return !!(p && p.code && p.grp); } catch(e) { return false; } }
   function ppAllowed() {
+    if (!ppRegistered()) return false;
     if (!supported() || !PP) return false;
     if (Notification.permission !== 'default') return false;
     if (lsGet(K_STOP) === '1') return false;
@@ -548,7 +550,7 @@ textarea.qta{width:100%;min-height:110px;border:1px solid var(--line);border-rad
   function ppMaybe() {
     if (!ppAllowed()) { ppClose(); return; }
     if (PP2 && !PP2.hidden) return;
-    if (document.getElementById('d63pop')) { return setTimeout(ppMaybe, 1500); }
+    if (document.getElementById('d63gate') || document.getElementById('tour5') || document.getElementById('d63pop')) { return setTimeout(ppMaybe, 300); }
     PP.hidden = false;
   }
   function permPaint() {
@@ -591,6 +593,8 @@ textarea.qta{width:100%;min-height:110px;border:1px solid var(--line);border-rad
     permPaint();
   })();
   setTimeout(ppMaybe, 2500);
+  window.addEventListener('d63prof', function(){ if(ppRegistered()) lsSet(K_NEXT, '0'); setTimeout(ppMaybe, 50); });
+  window.addEventListener('storage', function(e){if(e.key==='d63_prof_cache') ppMaybe();});
   if (supported() && Notification.permission === 'granted') subscribe().catch(function(){});
 
   window.__d63push = { subscribe: subscribe, paint: paint };
