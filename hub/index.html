@@ -205,6 +205,9 @@ var POD_ICON = {
 };
 var POD_SUBJECTS = [
   {key:'pharma', name:'الفارماكولوجي', lecs:[
+    /* تقرير على تيليجرام: {n, title, desc, tg:'https://t.me/...', tgLabel:'...'} — ضيف تقرير جديد بنفس الشكل */
+    {n:1, title:'التقرير الأول — فارما', desc:'مصدرين للمذاكرة في التقرير الأول: محاضرات ومراجع، والاتنين مكملين لبعض.',
+     tg:'https://t.me/Data63medicine/411', tgLabel:'📄 فتح التقرير على تيليجرام'},
     {n:0, title:'المحاضرة صفر — التأسيس', desc:'تأسيس من الصفر قبل محاضرات الفارماكولوجي.',
      file:'files/pod-pharmacology-lec0-foundation.pdf', fileLabel:'تحميل ملف التأسيس (PDF، 17 صفحة)',
      video:'media/pod-pharmacology-foundation-1080p.mp4', dur:'36 دقيقة و18 ثانية'}
@@ -1038,14 +1041,19 @@ function render(){
         l+=sub.lecs.map(function(lc){
           var d='<div class="poddet" data-det="'+ar.key+'-'+sub.key+'-'+lc.n+'" hidden>';
           if(ar.key!=='sum'){
-            d+='<span class="lbl2">الملف</span>';
-            d+=lc.file?('<a class="dl" href="#/view/'+encodeURIComponent(lc.file)+'">عرض الملف بملء الشاشة</a> <a class="dl" href="'+lc.file+'" download>'+esc(lc.fileLabel||'تحميل الملف')+'</a>'):'<p class="soon">الملف لسه هينزل هنا.</p>';
-            d+='<span class="lbl2">الفيديو</span>';
-            var yid=lc.yt?String(lc.yt).replace(/[^A-Za-z0-9_-]/g,''):'';
-            if(lc.dur)d+='<p class="dur">'+esc(lc.dur)+'</p>';
-            if(lc.video)d+='<div class="player v16"><video controls preload="metadata" playsinline src="'+esc(lc.video)+'"></video></div>';
-            else if(yid)d+='<div class="player ytp"><div class="ytwrap"><iframe src="https://www.youtube-nocookie.com/embed/'+yid+'?rel=0&playsinline=1" title="'+esc(lc.title)+'" loading="lazy" allow="accelerometer; encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe></div></div>';
-            else d+='<p class="soon">الفيديو لسه هينزل هنا.</p>';
+            if(lc.tg)d+='<span class="lbl2">التقرير</span><a class="dl" href="'+esc(lc.tg)+'" target="_blank" rel="noopener">'+esc(lc.tgLabel||'فتح التقرير على تيليجرام')+'</a>';
+            if(lc.file||!lc.tg){
+              d+='<span class="lbl2">الملف</span>';
+              d+=lc.file?('<a class="dl" href="#/view/'+encodeURIComponent(lc.file)+'">عرض الملف بملء الشاشة</a> <a class="dl" href="'+lc.file+'" download>'+esc(lc.fileLabel||'تحميل الملف')+'</a>'):'<p class="soon">الملف لسه هينزل هنا.</p>';
+            }
+            if(lc.video||lc.yt||lc.dur||!lc.tg){
+              d+='<span class="lbl2">الفيديو</span>';
+              var yid=lc.yt?String(lc.yt).replace(/[^A-Za-z0-9_-]/g,''):'';
+              if(lc.dur)d+='<p class="dur">'+esc(lc.dur)+'</p>';
+              if(lc.video)d+='<div class="player v16"><video controls preload="metadata" playsinline src="'+esc(lc.video)+'"></video></div>';
+              else if(yid)d+='<div class="player ytp"><div class="ytwrap"><iframe src="https://www.youtube-nocookie.com/embed/'+yid+'?rel=0&playsinline=1" title="'+esc(lc.title)+'" loading="lazy" allow="accelerometer; encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe></div></div>';
+              else d+='<p class="soon">الفيديو لسه هينزل هنا.</p>';
+            }
           }else{
             d+=lc.summary?('<a class="dl" href="#/view/'+encodeURIComponent(lc.summary)+'">عرض الملخص</a>'):'<p class="soon">الملخص لسه هينزل هنا.</p>';
           }
