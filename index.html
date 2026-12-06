@@ -537,8 +537,8 @@ main{padding-bottom:calc(64px + env(safe-area-inset-bottom,0px))!important}
   var ppTries = 0;
   function ppMaybe() {
     if (!ppAllowed()) { if (PP) PP.hidden = true; return; }
-    if (document.getElementById('d63pop')) { return setTimeout(ppMaybe, 1500); }
-    if (overlays() && ppTries < 8) { ppTries++; return setTimeout(ppMaybe, 2000); }
+    if (document.getElementById('d63pop') || document.getElementById('d63gate')) { return setTimeout(ppMaybe, 1500); }
+    if (document.getElementById('tour5') && ppTries < 8) { ppTries++; return setTimeout(ppMaybe, 2000); }
     PP.hidden = false;
   }
   function ppClose() { if (PP) PP.hidden = true; }
