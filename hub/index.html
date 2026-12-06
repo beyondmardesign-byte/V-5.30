@@ -226,16 +226,8 @@ var POD_AREAS = [
 /* ===== ذاكر ملفات اليوم ===== */
 /* كل عنصر: {n, tag:'Lecture 0 · Foundation', title, desc, file:'files/x.pdf', fileLabel:'تحميل الملف (PDF)', yt:'<youtube id>'} */
 var DAILY = [
-  {key:'path', name:'باثولوجي', icon:'🔬', items:[
-    {n:0, tag:'Lecture 0 · Foundation', title:'ملف التأسيس — باثولوجي',
-     desc:'تأسيس الباثولوجي من الصفر: لغة المادة، الخلية، الالتهاب والشفاء، الدورة الدموية، الأورام، والتشخيص. ستة أجزاء وكل موضوع على شكل رحلة بمحطات مرقّمة.',
-     file:'files/pod-pathology-lec0-foundation.pdf', fileLabel:'تحميل ملف التأسيس (PDF، 31 صفحة)', yt:null, sub:'تأسيس الباثولوجي من الصفر في 35 دقيقة + ملف 31 صفحة', video:'media/pod-pathology-foundation-1080p.mp4', dur:'35 دقيقة و12 ثانية'}
-  ]},
-  {key:'pharma', name:'فارماكولوجي', icon:'💊', items:[
-    {n:0, tag:'Lecture 0 · Foundation', title:'ملف التأسيس — فارما',
-     desc:'تأسيس الفارماكولوجي من الصفر: رحلة الدوا ADME، القرص لحد الدم وfirst pass، التوزيع وVd، الميتابوليزم، عمر النص وsteady state، المستقبلات، الإشارة اللاإرادية، المضاد الحيوي وأهدافه، الأعراض الجانبية، والوصفة.',
-     file:'files/pod-pharmacology-lec0-foundation.pdf', fileLabel:'تحميل ملف التأسيس (PDF، 17 صفحة)', yt:null, sub:'تأسيس الفارماكولوجي من الصفر في 36 دقيقة + ملف 17 صفحة', video:'media/pod-pharmacology-foundation-1080p.mp4', dur:'36 دقيقة و18 ثانية'}
-  ]}
+  {key:'path', name:'باثولوجي', icon:'🔬', items:[]},
+  {key:'pharma', name:'فارماكولوجي', icon:'💊', items:[]}
 ];
 
 var VIDEOS = [
@@ -996,16 +988,29 @@ function render(){
   }else if(r==='#/files'){
     h=back('#/','رجوع')+'<h2>تقارير الشرح والملفات</h2><div class="list">'+MODULES.map(function(m,i){return item(i+1,m.name,m.d,m.to)}).join('')+'</div>';
   }else if(r==='#/daily'){
-    h=back('#/','رجوع')+'<h2>ذاكر ملفات اليوم</h2><p class="meta">اختار المادة الأول، وبعدين اختار المحاضرة.</p>';
-    h+='<div class="list">'+DAILY.map(function(d){return '<a class="item" href="#/daily/'+d.key+'"><span class="n" style="font-size:26px">'+(d.icon||'\uD83D\uDCDA')+'</span><div><b>'+esc(d.name)+'</b><span class="d">'+esc(d.tagline||('\u0627\u0644\u0645\u062dاضرات \u0648\u0627\u0644\u0645\u0644فات'))+'</span></div></a>'}).join('')+'</div>';
+    h=back('#/','رجوع')+'<h2>ذاكر ملفات اليوم</h2><p class="meta">اختار المادة.</p>';
+    h+='<section class="card"><div class="podsubs">'+DAILY.map(function(d){
+      return '<button type="button" class="podsub" data-area="d" data-subj="'+d.key+'">'+(POD_ICON[d.key]||'')+'<span>'+esc(d.name)+'</span></button>';
+    }).join('')+'</div>';
+    h+=DAILY.map(function(d){
+      var inner='';
+      if(d.items.length){
+        inner=d.items.map(function(it,i){
+          return '<button type="button" class="podlec" data-lec="d-'+d.key+'-'+i+'"><span class="n">'+arNum((it.n!==undefined&&it.n!==null)?it.n:i)+'</span><span class="t">'+esc(it.title||(''))+'</span><span class="ar">تفاصيل</span></button>';
+        }).join('');
+      }else{ inner='<p class="soon">مفيش تقارير هنا لسه.</p>'; }
+      return '<div class="podlist" data-list="d-'+d.key+'" hidden>'+inner+'</div>';
+    }).join('');
+    h+='</section>';
   }else if(r.indexOf('#/daily/')===0){
     var dsg=r.split('/'), dkey=dsg[2], dnum=dsg[3];
     var subj=null;DAILY.forEach(function(d){if(d.key===dkey)subj=d});
     if(!subj){
       h=back('#/daily','رجوع')+'<h2>المادة مش موجودة</h2>';
     }else if(dnum===undefined||dnum===''){
-      h=back('#/daily','رجوع')+'<h2>'+(subj.icon||'')+' '+esc(subj.name)+'</h2><p class="meta">اختار المحاضرة عشان تفتح الفيديو والملف.</p>';
-      h+='<div class="list">'+subj.items.map(function(it,i){
+      h=back('#/daily','رجوع')+'<h2>'+(subj.icon||'')+' '+esc(subj.name)+'</h2>';
+      if(!subj.items.length){h+='<p class="soon">مفيش تقارير هنا لسه.</p>'}
+      else h+='<div class="list">'+subj.items.map(function(it,i){
         var nn=(it.n!==undefined&&it.n!==null)?it.n:i;
         return '<a class="item" href="#/daily/'+dkey+'/'+i+'"><span class="n">'+arNum(nn)+'</span><div><b>المحاضرة '+arNum(nn)+'</b><span class="d">'+esc(it.sub||String(it.desc||'').split('،')[0].slice(0,70))+'</span></div></a>';
       }).join('')+'</div>';
