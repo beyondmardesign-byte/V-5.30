@@ -492,7 +492,7 @@ main{padding-bottom:calc(64px + env(safe-area-inset-bottom,0px))!important}
     if (!supported()) { bell.hidden = true; return; }
     var off = false;
     try { off = localStorage.getItem(OFF) === '1'; } catch (e) {}
-    if (off || Notification.permission === 'denied') { bell.hidden = true; return; }
+    if (off) { bell.hidden = true; return; }
     if (Notification.permission === 'granted') {
       bell.hidden = false; bell.classList.add('on'); bell.textContent = '🔔';
       bell.title = 'الإشعارات مفعّلة'; bell.setAttribute('aria-label', 'الإشعارات مفعّلة');
@@ -504,14 +504,13 @@ main{padding-bottom:calc(64px + env(safe-area-inset-bottom,0px))!important}
   if (bell) {
     bell.addEventListener('click', function () {
       if (!supported()) { say('جهازك أو المتصفح مش بيدعم الإشعارات.'); return; }
+      if (Notification.permission === 'denied') { say('الإشعارات مقفولة من إعدادات المتصفح. افتح إعدادات الموقع في المتصفح وفعّلها.'); return; }
       if (Notification.permission === 'granted') { subscribe().then(function () { say('الإشعارات مفعّلة على الجهاز ده.'); }).catch(function () { say('حصلت مشكلة، جرب تاني.'); }); return; }
       Notification.requestPermission().then(function (p) {
         if (p === 'granted') {
           subscribe().then(function () { paint(); say('تمام، هنبعتلك إشعار أول ما ينزل جديد.'); })
                      .catch(function () { say('المتصفح رفض التسجيل، جرب من كروم أو من التطبيق المثبت.'); });
         } else {
-          try { localStorage.setItem(OFF, '1'); } catch (e) {}
-          bell.hidden = true;
           say('مفيش مشكلة، تقدر تفعّلها في أي وقت من هنا.');
         }
       }).catch(function () { say('المتصفح مش سامح بالإشعارات دلوقتي.'); });
@@ -544,9 +543,8 @@ main{padding-bottom:calc(64px + env(safe-area-inset-bottom,0px))!important}
   }
   function ppClose() { if (PP) PP.hidden = true; }
   function ppRefuse() {
-    var d = (parseInt(lsGet(K_DENY) || '0', 10) || 0) + 1;
-    lsSet(K_DENY, String(d));
-    if (d >= 2) { lsSet(K_STOP, '1'); } else { lsSet(K_NEXT, String(Date.now() + 3600000)); }
+    if (Notification.permission === 'denied') { lsSet(K_STOP, '1'); }
+    else { lsSet(K_NEXT, String(Date.now() + 3600000)); }
     ppClose();
   }
   if (POK) POK.addEventListener('click', function () {
