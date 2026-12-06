@@ -1555,7 +1555,43 @@ function render(){
 }
 window.addEventListener('hashchange',render);render();
 </script>
-<script>
+<script id="d63-hub-items">(function(){
+var U="https://jcdhblowdkwojxrfnedl.supabase.co",K="sb_publishable_Q_ne827DJAYy3iyo3n2wMg_iAf6wPxC";
+var ITEMS=null,lastRoute="";
+function kindFor(r){
+ if(r==="#/files")return "files";
+ if(r==="#/daily"||r.indexOf("#/daily/")===0)return "reports";
+ if(r==="#/recordings"||r.indexOf("#/recordings/")===0)return "recordings";
+ if(r.indexOf("#/bms/microbiology")===0)return "micro";
+ if(r==="#/pod")return "pod";
+ return null;
+}
+function load(cb){
+ fetch(U+"/rest/v1/rpc/hub_items_list",{method:"POST",headers:{apikey:K,Authorization:"Bearer "+K,"Content-Type":"application/json"},body:"{}"})
+  .then(function(r){return r.ok?r.json():null}).then(function(l){ITEMS=l||[];cb&&cb()}).catch(function(){ITEMS=[]});
+}
+function paint(){
+ var r=location.hash||"#/",k=kindFor(r),app=document.getElementById("app");
+ var old=document.getElementById("d63hubnew");if(old)old.remove();
+ if(!app||!k||!ITEMS||!ITEMS.length)return;
+ var list=ITEMS.filter(function(x){return x.kind===k});
+ if(!list.length)return;
+ var h='<section class="card" id="d63hubnew" style="border:2px solid #5534c6"><b style="font-size:17px">\u062c\u062f\u064a\u062f \u0645\u0646 \u0627\u0644\u062a\u064a\u0645</b><div class="list" style="margin-top:10px">';
+ h+=list.map(function(x){
+  var t=String(x.title||"");
+  var sub=[x.module,x.dur,x.note].filter(Boolean).join(" \u00b7 ");
+  var inner='<span class="n">\u2728</span><div><b>'+esc(t)+'</b><span class="d">'+esc(sub||"\u0645\u0646\u0634\u0648\u0631 \u062c\u062f\u064a\u062f")+'</span></div>';
+  return x.url?('<a class="item" href="'+esc(x.url)+'" target="_blank" rel="noopener">'+inner+'</a>'):('<div class="item">'+inner+'</div>');
+ }).join("");
+ h+='</div></section>';
+ app.insertAdjacentHTML("afterbegin",h);
+}
+function tick(){if(ITEMS===null){load(paint);return}paint()}
+window.d63HubItemsRefresh=function(){load(paint)};
+if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",tick);else tick();
+window.addEventListener("hashchange",function(){setTimeout(tick,60)});
+setInterval(function(){if(document.getElementById("app")&&!document.getElementById("d63hubnew")&&ITEMS&&ITEMS.length)paint()},1500);
+})();</script><script>
 (function(){try{var b=document.createElement('button');b.id='d63refresh';b.type='button';b.setAttribute('aria-label','تحديث الصفحة');b.textContent='\u21bb';b.addEventListener('click',function(){var base=location.href.split('#')[0].split('?')[0];location.replace(base+'?r='+Date.now()+(location.hash||''));});document.body.appendChild(b);}catch(e){}})();
 </script><style id="d63notif-css">
 #d63mail,#d63myq,#d63aibtn{position:fixed;top:calc(10px + env(safe-area-inset-top,0px));z-index:9;width:44px;height:44px;border-radius:14px;border:2px solid var(--ln,var(--line,#d9deee));background:var(--glass,#fff);backdrop-filter:blur(10px);font-size:20px;line-height:1;cursor:pointer;color:inherit;display:flex;align-items:center;justify-content:center}
