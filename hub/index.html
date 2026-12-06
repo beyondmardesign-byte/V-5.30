@@ -434,7 +434,7 @@ textarea.qta{width:100%;min-height:110px;border:1px solid var(--line);border-rad
   </g>
 </svg></div>
   <div class="pt">خليك أول واحد يعرف</div>
-  <div class="pb">فعّل الإشعارات عشان يوصلك كل جديد في الداتا 63 أول ما ينزل: تقرير، فيديو، أو رسالة مهمة من التيم. التفعيل مهم جدًا ومش هنبعتلك غير المهم.</div>
+  <div class="pb">فعّل الإشعارات عشان يوصلك كل جديد في الداتا 63 أول ما ينزل: تقرير، فيديو، أو رسالة مهمة من التيم. التفعيل ضروري ومش هنبعتلك غير المهم.</div>
   <button class="pallow" id="d63ppok" type="button">فعّل الإشعارات</button>
 </div></div>
 <div id="d63pp2" hidden><div class="pcard2">
@@ -597,7 +597,17 @@ textarea.qta{width:100%;min-height:110px;border:1px solid var(--line);border-rad
 })();
 </script>
 <!--/D63PUSH-->
-</head>
+<script id="d63daily-script">
+(function(){
+ var R={date:'2026-12-06',module:'POD',url:'https://t.me/Data63medicine/411',text:'افتح تقرير النهارده على تيليجرام'};
+ function today(){return new Intl.DateTimeFormat('en-CA',{timeZone:'Africa/Cairo',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date())}
+ function clean(x){return String(x||'').replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
+ window.d63ReportData=function(){return R};
+ window.d63ReportRefresh=function(){fetch('https://jcdhblowdkwojxrfnedl.supabase.co/rest/v1/rpc/site_get',{method:'POST',headers:{apikey:'sb_publishable_Q_ne827DJAYy3iyo3n2wMg_iAf6wPxC','Content-Type':'application/json'},body:'{}'}).then(function(r){if(!r.ok)throw 0;return r.json()}).then(function(o){if(o.daily_report){try{R=JSON.parse(o.daily_report)}catch(e){}}draw()}).catch(function(){draw()})};
+ function draw(){var q=document.getElementById('d63qzbar');if(!q)return;var old=document.getElementById('d63daily');var live=R.date===today()&&/^https:\/\//.test(R.url);var signature=JSON.stringify(R)+live;if(old&&old.dataset.sig===signature)return;if(old)old.remove();var a=document.createElement(live?'a':'div');a.id='d63daily';a.dataset.sig=signature;if(live){a.href=R.url;a.target='_blank';a.rel='noopener noreferrer'}a.style.cssText='display:flex!important;align-items:center;gap:12px;margin:0 0 14px;padding:16px;border-radius:22px;background:linear-gradient(120deg,#fff1a8,#ffc43d 58%,#ff962b)!important;color:#4d2900!important;border:2px solid #fff0b8;box-shadow:0 8px 0 #c87915,0 14px 24px #d8912830;font-family:var(--hf);text-decoration:none;direction:rtl';a.innerHTML='<span style="font-size:28px;flex:none">☀️</span><span style="flex:1;min-width:0"><small style="display:block;font-weight:800;font-size:11px;letter-spacing:.2px">'+(live?'الجديد النهارده':'قريبًا')+'</small><b style="display:block;font-size:20px;line-height:1.6">تقرير اليوم <span style="font-size:13px;background:#fff8dc;border-radius:8px;padding:2px 8px">'+clean(R.module||'POD')+'</span></b><small style="display:block;font-size:12px;line-height:1.6">'+(live?clean(R.text):'تقرير النهارده لسه، هتلاقيه هنا أول ما ينزل')+'</small></span><span style="font-size:25px">'+(live?'↗':'◷')+'</span>';q.before(a)}
+ window.addEventListener('hashchange',function(){setTimeout(draw,80)});document.addEventListener('DOMContentLoaded',function(){draw();window.d63ReportRefresh();new MutationObserver(function(){if(document.getElementById('d63qzbar')&&!document.getElementById('d63daily'))draw()}).observe(document.getElementById('app')||document.body,{childList:true,subtree:true})});setInterval(draw,60000);
+})();
+</script></head>
 <body>
 <header><img src="assets/logo.png?v=20261205a" alt="Data 63 Team"><h1>Data 63 Hub</h1><p>كل فيديوهات وملفات الدفعة في مكان واحد</p></header>
 <div class="wrap" id="app"></div>
