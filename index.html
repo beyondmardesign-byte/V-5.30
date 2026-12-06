@@ -1124,7 +1124,7 @@ function quiz(r){
 function result(r){
  const m=META[r],b=BK[m.k],u=st(r).run,L=i=>String.fromCharCode(65+i);
  const graded=u.pool.filter(id=>b.q[id][3]>=0).length,pc=u.n?Math.round(u.ok*100/u.n):0;
- out.html=graded?PH("🏁","النتيجة",u.ok+" صحيح من "+u.n+" سؤال تم حله ("+pc+"%)"):PH("🏁","خلصت ✔️","سجلنا اختياراتك في "+u.n+" سؤال — التصحيح غير متاح لحد ما تتضاف الإجابات النموذجية")
+ out.html=(graded?PH("🏁","النتيجة",u.ok+" صحيح من "+u.n+" سؤال تم حله ("+pc+"%)"):PH("🏁","خلصت ✔️","سجلنا اختياراتك في "+u.n+" سؤال — التصحيح غير متاح لحد ما تتضاف الإجابات النموذجية"))
  +`<div class="qb-bar"><i style="width:${pc}%"></i></div>`
  +(u.wrong.length?`<h2>الأسئلة اللي غلطت فيها (${u.wrong.length})</h2>`+u.wrong.map(id=>{const x=b.q[id];return `<div class="card en"><div class="mu">${E(b.ch[x[0]])}</div><div class="q">${E(x[1])}</div><p class="m"><b>✅ ${L(x[3])}. ${E(x[2][x[3]])}</b></p></div>`}).join(""):(graded?`<div class="card"><b>${u.n?"ممتاز! ولا غلطة 👏":"لسه ماجاوبتش على أي سؤال."}</b></div>`:""))
  +`<p class="qb-act"><button class="btn pr" id="qb-again">🔄 إعادة نفس الأسئلة</button>${u.wrong.length?`<button class="btn" id="qb-rw">🔁 حل أخطائي</button>`:""}<button class="btn" id="qb-ex">← الفصول</button></p>`;
@@ -1167,7 +1167,7 @@ function finish(r){const u=SES[r];if(!u||u.done)return;u.done=true;clearInterval
 function sres(r){const u=SES[r],ex=u.o.exam;let ok=0,n=0,gn=0;const w=[];u.keys.forEach((k,j)=>{const t=item(k),a=u.ans[j];if(t.x[3]<0)return;gn++;if(a!=null){n++;if(a===t.x[3])ok++;else w.push(k)}else if(ex)w.push(k)});
  const den=ex?gn:Math.max(n,1),pc=Math.round(ok*100/den);
  try{const H=JSON.parse(localStorage.getItem("amh_qb_examhist")||"[]");H.push({t:Date.now(),title:u.title,ok:ok,n:n,pc:pc});localStorage.setItem("amh_qb_examhist",JSON.stringify(H.slice(-300)));localStorage.removeItem("amh_qb_lastses")}catch(e){}
- out.html=gn?PH("🏁","النتيجة",ok+" من "+den+" ("+pc+"%)"):PH("🏁","خلصت ✔️","سجلنا اختياراتك — التصحيح غير متاح لحد ما تتضاف الإجابات النموذجية")+`<div class="qb-bar"><i style="width:${pc}%"></i></div>`+(ex?`<div class="note">تم حل ${n} من ${u.keys.length} سؤال${u.keys.length-n?" · "+(u.keys.length-n)+" بدون إجابة":""}</div>`:"")
+ out.html=(gn?PH("🏁","النتيجة",ok+" من "+den+" ("+pc+"%)"):PH("🏁","خلصت ✔️","سجلنا اختياراتك — التصحيح غير متاح لحد ما تتضاف الإجابات النموذجية"))+`<div class="qb-bar"><i style="width:${pc}%"></i></div>`+(ex?`<div class="note">تم حل ${n} من ${u.keys.length} سؤال${u.keys.length-n?" · "+(u.keys.length-n)+" بدون إجابة":""}</div>`:"")
  +(w.length?`<h2>للمراجعة (${w.length})</h2>`+w.map(k=>{const t=item(k);return `<div class="card en"><div class="mu">${NM[t.k]} · ${E(t.ch)}</div><div class="q">${E(t.x[1])}</div><p class="m"><b>✅ ${L(t.x[3])}. ${E(t.x[2][t.x[3]])}</b></p></div>`}).join(""):(gn?'<div class="card"><b>ممتاز! ولا غلطة 👏</b></div>':''))
  +`<p class="qb-act">${w.length?'<button class="btn pr" id="qb-rw">🔁 حل الأسئلة دي بتصحيح فوري</button>':""}<button class="btn" id="qb-ex">← رجوع</button></p>`;
  const rw=document.getElementById("qb-rw");if(rw)rw.onclick=()=>runner(r,"مراجعة الأخطاء",w);
