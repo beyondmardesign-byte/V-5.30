@@ -32,10 +32,28 @@
       '<small>Data 63 Team</small></div>';
     document.body.appendChild(d);
   };
-  function chk(){ try{ var ap=document.getElementById("app"); var has=!!(ap&&ap.children&&ap.children.length>0); if(!has&&(!B.ok||B.err>=12)) window.__D63SHOW(); }catch(e){} }
+  function hasApp(){var ap=document.getElementById("app");return !!(ap&&ap.children&&ap.children.length>0)}
+  function softShow(){
+    if(document.getElementById("v8int"))return;
+    var d=document.createElement("div");d.id="v8int";
+    d.innerHTML='<div class="v8i-card"><div class="v8i-ic">⏳</div><b>الصفحة لسه ما اتحمّلتش</b>'+
+      '<p>الملف سليم، بس الصفحة اتأخرت في التحميل (غالبًا النت أو الموبايل بطيء). دوس تحديث وهتفتح.</p>'+
+      '<button type="button" class="v8i-btn" onclick="location.reload()">🔄 حدّث الصفحة</button>'+
+      '<small>Data 63 Team</small></div>';
+    document.body.appendChild(d);
+  }
+  /* الملف الناقص الحقيقي = السكربت الأخير (v8-ok) ما اشتغلش خالص. غير كده الملف سليم ولا نقول إنه ناقص. */
+  function chk(n){ try{
+    if(hasApp()){var m=document.getElementById("v8int");if(m)m.remove();return}
+    if(B.ok){
+      if(n===0){try{window.dispatchEvent(new Event("hashchange"))}catch(e){}}
+      else if(n===1){ try{ if(!sessionStorage.getItem("d63_softreload")){sessionStorage.setItem("d63_softreload","1");location.reload();return} }catch(e){} }
+      else softShow();
+    } else if(n>=2){ window.__D63SHOW(); }
+  }catch(e){} }
   try{
     if(/[?#].*integrity/.test(location.href)){document.addEventListener("DOMContentLoaded",function(){window.__D63SHOW()});}
-    else{ window.addEventListener("load",function(){sT(chk,20000)}); sT(chk,30000); }
+    else{ window.addEventListener("load",function(){sT(function(){chk(0)},25000);sT(function(){chk(1)},40000);sT(function(){chk(2)},70000);sT(function(){chk(3)},100000)}); }
   }catch(e){}
 })();
 </script>
@@ -5984,7 +6002,7 @@ function sendHit(){try{var k=secName();if(__hit[k])return;__hit[k]=1;rpc("hit",{
 addEventListener("hashchange",function(){setTimeout(sendHit,400)});
 setTimeout(sendHit,1800);
 function hideFalse(){try{if(window.__D63BOOT&&window.__D63BOOT.ok){var m=document.getElementById("v8int");if(m)m.remove()}}catch(e){}}
-setTimeout(hideFalse,4000);setTimeout(hideFalse,9000);setTimeout(hideFalse,15000);
+setTimeout(hideFalse,4000);setTimeout(hideFalse,9000);setTimeout(hideFalse,15000);setInterval(function(){try{var a=document.getElementById("app");if(a&&a.children.length&&document.getElementById("v8int"))document.getElementById("v8int").remove()}catch(e){}},3000);
 function loadProfile(){return rpc("profile_get",{p_dev:dev()}).then(function(o){setCache(o);return o})}
 function uploadPhoto(file){var safe=(file.name||"photo").replace(/[^\w.\-]+/g,"_").slice(-40);var path="prof-"+dev()+"-"+Date.now().toString(36)+"-"+safe;
  return fetch(U+"/storage/v1/object/qmedia/"+encodeURIComponent(path),{method:"POST",headers:{apikey:K,Authorization:"Bearer "+K,"Content-Type":file.type||"application/octet-stream","x-upsert":"true"},body:file})
