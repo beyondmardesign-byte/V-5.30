@@ -931,7 +931,7 @@ Object.assign(P,{me,ai,ask});
 let dp=null;addEventListener("beforeinstallprompt",e=>{e.preventDefault();dp=e});
 document.getElementById("amh-sp").insertAdjacentHTML("beforeend",'<div class="bw"><button class="btn" id="amh-inst">📲 ثبّت التطبيق</button><button class="btn" data-share="site">📤 شارك الموقع</button></div>');
 $("#amh-inst").onclick=async()=>{if(dp){dp.prompt();dp=null}else alert("للتثبيت: في أندرويد (Chrome) افتح القائمة ⋮ ثم «تثبيت التطبيق». في الآيفون (Safari) اضغط زر المشاركة ثم «إضافة إلى الشاشة الرئيسية». التثبيت يعمل لما الموقع يكون مرفوعًا على رابط https.")};
-if("serviceWorker"in navigator&&/^https?:$/.test(location.protocol))navigator.serviceWorker.register("sw.js").catch(()=>{});
+if("serviceWorker"in navigator&&/^https?:$/.test(location.protocol))
 document.head.insertAdjacentHTML("beforeend",'<style>.sq1{font:inherit;width:100%;padding:9px 12px;border-radius:12px;border:2px solid var(--ln);background:var(--sf);color:var(--ink)}</style>');
 route();
 })();
