@@ -311,17 +311,24 @@ textarea.qta{width:100%;min-height:110px;border:1px solid var(--line);border-rad
 @media(min-width:620px){#d63bell{left:18px;bottom:24px}}
 </style>
 <style id="d63pp-css">
-#d63pp{position:fixed;left:10px;right:10px;bottom:84px;z-index:2147482500;display:flex;justify-content:center;pointer-events:none;direction:rtl;font-family:inherit}
-#d63pp[hidden]{display:none!important}
+#d63pp,#d63pp2{position:fixed;left:10px;right:10px;bottom:84px;z-index:2147482500;display:flex;justify-content:center;pointer-events:none;direction:rtl;font-family:inherit}
+#d63pp[hidden],#d63pp2[hidden]{display:none!important}
 #d63pp .pcard{pointer-events:auto;position:relative;width:100%;max-width:400px;background:linear-gradient(170deg,#FFFDF6 0%,#FFF6DE 55%,#FFEBC4 100%);border:1px solid #F0D9A8;border-radius:22px;box-shadow:0 16px 40px rgba(10,40,60,.20);padding:6px 16px 14px;text-align:center}
-#d63pp .pclose{position:absolute;top:8px;left:8px;width:28px;height:28px;border:0;border-radius:50%;background:rgba(255,255,255,.85);color:#9a7a44;font:700 16px/1 system-ui,sans-serif;cursor:pointer;z-index:2}
+#d63pp .pclose,#d63pp2 .pclose{position:absolute;top:8px;left:8px;width:28px;height:28px;border:0;border-radius:50%;background:rgba(255,255,255,.85);color:#9a7a44;font:700 16px/1 system-ui,sans-serif;cursor:pointer;z-index:2}
 #d63pp .part{width:142px;height:142px;margin:-8px auto -6px}
 #d63pp .part svg{display:block;width:100%;height:100%}
 #d63pp .pt{font-weight:800;font-size:16.5px;color:#8a4b00;margin:0 0 6px}
 #d63pp .pb{font-size:13px;line-height:1.68;color:#5c4520;margin:0 0 12px}
-#d63pp .pallow{display:block;width:100%;background:#0f6b5f;color:#fff;border:0;border-radius:14px;padding:14px;font:inherit;font-weight:800;font-size:15px;cursor:pointer;box-shadow:0 6px 0 #0a4c43}
+#d63pp .pallow,#d63pp2 .pallow2{display:block;width:100%;background:#0f6b5f;color:#fff;border:0;border-radius:14px;padding:14px;font:inherit;font-weight:800;font-size:15px;cursor:pointer;box-shadow:0 6px 0 #0a4c43}
 #d63pp .pallow:active{transform:translateY(2px);box-shadow:0 4px 0 #0a4c43}
-@media(min-width:620px){#d63pp{bottom:24px;left:auto;right:18px;width:390px}}
+#d63pp2 .pcard2{pointer-events:auto;position:relative;width:100%;max-width:400px;background:linear-gradient(160deg,#14202e 0%,#1d2f42 60%,#25384d 100%);border-radius:14px;border-right:6px solid #e0483c;box-shadow:0 18px 44px rgba(4,12,22,.45);padding:18px 18px 16px;text-align:right;color:#eaf1f8}
+#d63pp2 .pclose{background:rgba(255,255,255,.12);color:#cfe0ee}
+#d63pp2 .warn{font-size:26px;line-height:1;margin:0 0 8px;display:block}
+#d63pp2 .pt2{font-weight:800;font-size:17px;color:#fff;margin:0 0 8px;line-height:1.45}
+#d63pp2 .pb2{font-size:13.5px;line-height:1.75;color:#c8d8e6;margin:0 0 14px}
+#d63pp2 .pb2 b{color:#ffd7a8}
+#d63pp2 .pallow2{background:#e0483c;box-shadow:0 6px 0 #a5312a}
+@media(min-width:620px){#d63pp,#d63pp2{bottom:24px;left:auto;right:18px;width:390px}}
 </style>
 <div id="d63pp" hidden><div class="pcard">
   <button class="pclose" id="d63ppno" type="button" aria-label="إغلاق">×</button>
@@ -427,8 +434,15 @@ textarea.qta{width:100%;min-height:110px;border:1px solid var(--line);border-rad
   </g>
 </svg></div>
   <div class="pt">خليك أول واحد يعرف</div>
-  <div class="pb">فعّل الإشعارات عشان يوصلك كل جديد في الداتا 63 أول ما ينزل: تقرير، فيديو، أو رسالة مهمة من التيم. مش هنبعتلك غير المهم.</div>
+  <div class="pb">فعّل الإشعارات عشان يوصلك كل جديد في الداتا 63 أول ما ينزل: تقرير، فيديو، أو رسالة مهمة من التيم. التفعيل مهم جدًا ومش هنبعتلك غير المهم.</div>
   <button class="pallow" id="d63ppok" type="button">فعّل الإشعارات</button>
+</div></div>
+<div id="d63pp2" hidden><div class="pcard2">
+  <button class="pclose" id="d63ppno2" type="button" aria-label="إغلاق">×</button>
+  <span class="warn">⚠️</span>
+  <div class="pt2">الموضوع ده مش رفاهية</div>
+  <div class="pb2">من غير الإشعارات هيبقى صعب جدًا إنك تكمل معانا على النظام، لأنك هتفوّت التحديثات أول بأول. علشان تمشي صح لازم تكون <b>عارف كل حاجة بتحصل</b> وواصلك كل جديد في وقته: التقرير، المحاضرة، والامتحان. ثانية واحدة تفعّل بيها الإشعارات وتضمن إنك مش هتفوّت حاجة.</div>
+  <button class="pallow2" id="d63ppok2" type="button">فعّل الإشعارات دلوقتي</button>
 </div></div>
 <button id="d63bell" type="button" hidden aria-label="تفعيل الإشعارات" title="فعّل الإشعارات">🔔</button>
 <div id="d63toast" role="status" aria-live="polite"></div>
@@ -510,8 +524,10 @@ textarea.qta{width:100%;min-height:110px;border:1px solid var(--line);border-rad
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', paint);
   else paint();
 
-  /* ---- كارت طلب الإذن ---- */
-  var PP = document.getElementById('d63pp'), POK = document.getElementById('d63ppok'), PNO = document.getElementById('d63ppno');
+  /* ---- كارت طلب الإذن (كارت أول + كارت تاني لو قفل) ---- */
+  var PP = document.getElementById('d63pp'), PP2 = document.getElementById('d63pp2');
+  var POK = document.getElementById('d63ppok'), PNO = document.getElementById('d63ppno');
+  var POK2 = document.getElementById('d63ppok2'), PNO2 = document.getElementById('d63ppno2');
   var K_DENY = 'd63_push_denies', K_NEXT = 'd63_push_next', K_STOP = 'd63_push_stop';
   function lsGet(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
   function lsSet(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
@@ -522,36 +538,58 @@ textarea.qta{width:100%;min-height:110px;border:1px solid var(--line);border-rad
     var next = parseInt(lsGet(K_NEXT) || '0', 10) || 0;
     return Date.now() >= next;
   }
-  function overlays() {
-    return !!(document.getElementById('d63gate') || document.getElementById('tour5') || document.getElementById('d63pop'));
-  }
-  var ppTries = 0;
-  function ppMaybe() {
-    if (!ppAllowed()) { if (PP) PP.hidden = true; return; }
-    if (document.getElementById('d63pop') || document.getElementById('d63gate')) { return setTimeout(ppMaybe, 1500); }
-    if (document.getElementById('tour5') && ppTries < 8) { ppTries++; return setTimeout(ppMaybe, 2000); }
-    PP.hidden = false;
-  }
-  function ppClose() { if (PP) PP.hidden = true; }
+  function ppClose() { if (PP) PP.hidden = true; if (PP2) PP2.hidden = true; }
   function ppRefuse() {
     if (Notification.permission === 'denied') { lsSet(K_STOP, '1'); }
     else { lsSet(K_NEXT, String(Date.now() + 3600000)); }
     ppClose();
   }
-  if (POK) POK.addEventListener('click', function () {
-    if (!supported()) { say('جهازك مش بيدعم الإشعارات.'); ppClose(); return; }
-    POK.disabled = true;
+  var ppTries = 0;
+  function ppMaybe() {
+    if (!ppAllowed()) { ppClose(); return; }
+    if (document.getElementById('d63pop')) { return setTimeout(ppMaybe, 1500); }
+    PP.hidden = false;
+  }
+  function permPaint() {
+    var b = document.getElementById('d63permbtn'), m = document.getElementById('d63permmsg');
+    if (!b) return;
+    if (!supported()) { b.textContent = 'غير مدعوم'; b.disabled = true; if (m) m.textContent = 'المتصفح ده مش بيدعم الإشعارات.'; return; }
+    if (Notification.permission === 'granted') { b.textContent = 'مفعّلة'; b.style.background = '#2a6b4b'; if (m) m.textContent = 'الإشعارات مفعّلة على الجهاز ده.'; }
+    else if (Notification.permission === 'denied') { b.textContent = 'مقفولة'; b.style.background = '#b3261e'; if (m) m.textContent = 'الإشعارات مقفولة من إعدادات المتصفح. افتحها من هناك.'; }
+    else { b.textContent = 'تفعيل'; b.style.background = '#0f6b5f'; if (m) m.textContent = 'فعّل الإشعارات عشان يوصلك كل جديد أول ما ينزل.'; }
+  }
+  function doAllow(btn) {
+    if (!supported()) { say('جهازك مش بيدعم الإشعارات.'); return; }
+    if (btn) btn.disabled = true;
+    function done() { if (btn) btn.disabled = false; permPaint(); }
+    if (Notification.permission === 'denied') { say('الإشعارات مقفولة من إعدادات المتصفح. افتحها من هناك.'); done(); return; }
+    if (Notification.permission === 'granted') {
+      subscribe().then(function () { ppClose(); say('الإشعارات مفعّلة على الجهاز ده.'); done(); }).catch(function () { say('حصلت مشكلة، جرب تاني.'); done(); });
+      return;
+    }
     Notification.requestPermission().then(function (p) {
-      POK.disabled = false;
+      done();
       if (p === 'granted') {
         lsSet(K_DENY, '0'); lsSet(K_NEXT, '0'); lsSet(K_STOP, '0');
-        subscribe().then(function () { ppClose(); paint(); say('تمام، هنبعتلك كل جديد أول ما ينزل.'); })
+        subscribe().then(function () { ppClose(); say('تمام، هنبعتلك كل جديد أول ما ينزل.'); })
                    .catch(function () { ppClose(); say('المتصفح رفض التسجيل، جرب تاني.'); });
-      } else { ppRefuse(); say('مفيش مشكلة، تقدر تفعّلها في أي وقت من الجرس.'); }
-    }).catch(function () { POK.disabled = false; ppRefuse(); });
-  });
-  if (PNO) PNO.addEventListener('click', function () { ppRefuse(); });
-  setTimeout(ppMaybe, 3000);
+      } else { ppRefuse(); say('مفيش مشكلة، تقدر تفعّلها من الإعدادات في أي وقت.'); }
+    }).catch(function () { done(); ppRefuse(); });
+  }
+  if (POK) POK.addEventListener('click', function () { doAllow(POK); });
+  if (POK2) POK2.addEventListener('click', function () { doAllow(POK2); });
+  if (PNO) PNO.addEventListener('click', function () { if (PP) PP.hidden = true; if (PP2) PP2.hidden = false; });
+  if (PNO2) PNO2.addEventListener('click', function () { ppRefuse(); });
+  (function settingsRow() {
+    var SP = document.getElementById('amh-sp');
+    if (!SP || document.getElementById('d63permrow')) return;
+    SP.insertAdjacentHTML('beforeend', '<div id="d63permrow" style="margin-top:12px;border-top:1px solid rgba(0,0,0,.10);padding-top:10px"><b style="display:block;font-family:var(--hf);margin-bottom:8px">التحكم في الأذونات</b><div style="display:flex;align-items:center;justify-content:space-between;gap:10px"><span style="font-size:13px">الإشعارات</span><button type="button" id="d63permbtn" style="border:0;border-radius:10px;padding:8px 14px;font:inherit;font-size:12.5px;font-weight:700;background:#0f6b5f;color:#fff;cursor:pointer">تفعيل</button></div><div id="d63permmsg" style="font-size:11.5px;color:#6b7a90;margin-top:6px"></div></div>');
+    var b = document.getElementById('d63permbtn');
+    if (b) b.addEventListener('click', function () { doAllow(b); });
+    permPaint();
+  })();
+  setTimeout(ppMaybe, 2500);
+
   window.__d63push = { subscribe: subscribe, paint: paint };
 })();
 </script>
