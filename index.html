@@ -6832,25 +6832,26 @@ function renderAdmin(){
  bindAdmin();
 }
 function bindAdmin(){
- bindDailyReport();bindPushPanel();bindVip();bindDashboard();bindBan();var so=document.getElementById("d63-switch-owner");if(so)so.onclick=function(){localStorage.removeItem("d63_admin_tok");localStorage.removeItem("d63_adm_team");location.reload()};
+ bindDailyReport();bindPushPanel();bindVip();bindDashboard();bindBan();var so=document.getElementById("d63-switch-owner");if(so)so.onclick=function(){SEC="";ROLE="";PERMS={};ADMIN=null;DENIED=false;try{localStorage.removeItem("d63_admin_tok");localStorage.removeItem("d63_adm_team");localStorage.removeItem("d63_owner_session")}catch(e){}SEC="";ROLE="";PERMS={};ADMIN=null;DENIED=false;renderAdmin()};
  var sm=document.getElementById("d63stumode");if(sm)sm.onclick=function(){try{localStorage.removeItem("d63_viewas")}catch(e){}location.hash="#home"};
  var btn=document.getElementById("d63admload");
  function loadAdmin(v,fromTok){
   SEC=v;
-  rpc("admin_whoami",{p_secret:v}).then(function(w){PERMS=w.perms||{};ROLE=w.role||"";DENIED=false;return (ROLE==="owner"||PERMS.view_members)?rpc("profile_admin",{p_secret:v}):[]}).then(function(list){ADMIN=list;Q="";MEMBERS=null;TEAMS=null;return rpc("admin_stats",{p_secret:v}).then(function(st){STATS=st}).catch(function(){STATS=null})}).then(function(){return rpc("msg_admin_list",{p_secret:v}).then(function(l){MMSGS=l||[]}).catch(function(){MMSGS=[]})}).then(function(){return rpc("admin_token_list",{p_secret:v}).then(function(l){TOKS=l||[]}).catch(function(){TOKS=[]})}).then(function(){return rpc("admin_broadcast_list",{p_secret:v}).then(function(l){BCASTS=l||[]}).catch(function(){BCASTS=[]})}).then(function(){return rpc("admin_presence",{p_secret:v}).then(function(l){PRES={};(l||[]).forEach(function(x){if(x&&x.code)PRES[String(x.code).toUpperCase()]={t:x.last_seen,p:x.page||""}})}).catch(function(){PRES={}})}).then(function(){renderAdmin()}).catch(function(){ADMIN=false;if(fromTok&&String(arguments[0]||"").indexOf("unauthorized")>=0){try{localStorage.removeItem("d63_admin_tok")}catch(e){}}renderAdmin()});
+  rpc("admin_whoami",{p_secret:v}).then(function(w){PERMS=w.perms||{};ROLE=w.role||"";DENIED=false;if(ROLE==="owner"){try{localStorage.removeItem("d63_adm_team")}catch(e){}ADMTAB="home"}return (ROLE==="owner"||PERMS.view_members)?rpc("profile_admin",{p_secret:v}):[]}).then(function(list){ADMIN=list;Q="";MEMBERS=null;TEAMS=null;return rpc("admin_stats",{p_secret:v}).then(function(st){STATS=st}).catch(function(){STATS=null})}).then(function(){return rpc("msg_admin_list",{p_secret:v}).then(function(l){MMSGS=l||[]}).catch(function(){MMSGS=[]})}).then(function(){return rpc("admin_token_list",{p_secret:v}).then(function(l){TOKS=l||[]}).catch(function(){TOKS=[]})}).then(function(){return rpc("admin_broadcast_list",{p_secret:v}).then(function(l){BCASTS=l||[]}).catch(function(){BCASTS=[]})}).then(function(){return rpc("admin_presence",{p_secret:v}).then(function(l){PRES={};(l||[]).forEach(function(x){if(x&&x.code)PRES[String(x.code).toUpperCase()]={t:x.last_seen,p:x.page||""}})}).catch(function(){PRES={}})}).then(function(){renderAdmin()}).catch(function(er){ADMIN=false;ROLE="";PERMS={};DENIED=false;SEC="";if(fromTok){try{localStorage.removeItem("d63_admin_tok")}catch(e){}}renderAdmin()});
  }
  if(btn)btn.onclick=function(){
   var c=document.getElementById("d63admcode");var v=c?c.value.trim():"";if(!v)return;
   btn.disabled=true;btn.textContent="بنجيب…";
-  rpc("admin_token_new",{p_secret:v,p_label:"جهاز محفوظ",p_days:365}).then(function(o){if(o&&o.token){try{localStorage.setItem("d63_admin_tok",o.token)}catch(e){}}}).catch(function(){})
+  rpc("admin_token_new",{p_secret:v,p_label:"جهاز محفوظ",p_days:365}).then(function(o){if(o&&o.token){try{localStorage.setItem("d63_admin_tok",o.token);localStorage.setItem("d63_owner_session","1");localStorage.removeItem("d63_adm_team")}catch(e){}}}).catch(function(){})
   loadAdmin(v,false);
  };
- var tk="";try{tk=localStorage.getItem("d63_admin_tok")||localStorage.getItem("d63_adm_team")||""}catch(e){}
+ var tk="",tcode="";try{tk=localStorage.getItem("d63_admin_tok")||"";tcode=localStorage.getItem("d63_adm_team")||""}catch(e){}
+ if(!tk&&tcode)tk=tcode;
  if(tk&&!ADMIN&&!SEC){setTimeout(function(){loadAdmin(tk,true)},80)}
  var lo=document.getElementById("d63admout");
  if(lo){lo.innerHTML=tk?'<button type="button" id="d63admlogout" class="btn" style="background:#fdecec;color:#b3261e;border:1px solid #f3c7c7">تسجيل خروج الجهاز ده</button>':'';
   var lb=document.getElementById("d63admlogout");
-  if(lb)lb.onclick=function(){try{localStorage.removeItem("d63_admin_tok");localStorage.removeItem("d63_adm_team")}catch(e){}ADMTAB="home";PERMS={};ROLE="";SEC="";ADMIN=null;STATS=null;MMSGS=null;renderAdmin()};
+  if(lb)lb.onclick=function(){try{localStorage.removeItem("d63_admin_tok");localStorage.removeItem("d63_adm_team");localStorage.removeItem("d63_owner_session")}catch(e){}ADMTAB="home";PERMS={};ROLE="";SEC="";ADMIN=null;STATS=null;MMSGS=null;renderAdmin()};
  }
  var q=document.getElementById("d63admq");
  if(q)q.oninput=function(){Q=q.value;var pos=q.selectionStart;renderAdmin();var q2=document.getElementById("d63admq");if(q2){q2.focus();try{q2.setSelectionRange(pos,pos)}catch(e){}}};
@@ -7512,7 +7513,8 @@ document.body.appendChild(o);var c=document.getElementById("d63admmc"),m=documen
 function close(){o.remove()}document.getElementById("d63admmx").onclick=close;o.addEventListener("click",function(e){if(e.target===o)close()});
 function go(){var v=c.value.trim();if(!v)return;m.style.color="#40506a";m.textContent="\u062b\u0627\u0646\u064a\u0629\u2026";
  rpc("admin_whoami",{p_secret:v}).then(function(w){
-  try{if(w.role==="owner"){localStorage.removeItem("d63_adm_team");return rpc("admin_token_new",{p_secret:v,p_label:"\u062c\u0647\u0627\u0632 \u0645\u062d\u0641\u0648\u0638",p_days:365}).then(function(t){if(t&&t.token)localStorage.setItem("d63_admin_tok",t.token)})}else{localStorage.removeItem("d63_admin_tok");localStorage.setItem("d63_adm_team",v)}}catch(e){}
+  if(w.role==="owner"){try{localStorage.removeItem("d63_adm_team");localStorage.setItem("d63_owner_session","1")}catch(e){}return rpc("admin_token_new",{p_secret:v,p_label:"\u062c\u0647\u0627\u0632 \u0645\u062d\u0641\u0648\u0638",p_days:365}).then(function(t){try{if(t&&t.token)localStorage.setItem("d63_admin_tok",t.token)}catch(e){}}).catch(function(){})}
+  try{localStorage.removeItem("d63_admin_tok");localStorage.removeItem("d63_owner_session");localStorage.setItem("d63_adm_team",v)}catch(e){}
  }).then(function(){close();location.hash="#admin63";location.reload()}).catch(function(){m.style.color="#b3261e";m.textContent="\u0627\u0644\u0643\u0648\u062f \u063a\u0644\u0637\u060c \u0647\u0630\u0627 \u0627\u0644\u0632\u0631\u0627\u0631 \u0644\u064a\u0633 \u0644\u0643"})}
 document.getElementById("d63admmg").onclick=go;c.addEventListener("keydown",function(e){if(e.key==="Enter")go()})}
 function start(){var a=document.getElementById("app");if(!a){setTimeout(start,300);return}new MutationObserver(place).observe(a,{childList:true,subtree:true});place()}
