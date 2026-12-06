@@ -433,7 +433,7 @@ textarea.qta{width:100%;min-height:110px;border:1px solid var(--line);border-rad
     <ellipse cx="96" cy="62" rx="16" ry="9" fill="#ffffff" opacity=".45"/>
   </g>
 </svg></div>
-  <div class="pt">خليك أول واحد يعرف</div>
+  <div class="pt">⚠️ خليك أول واحد يعرف</div>
   <div class="pb">فعّل الإشعارات عشان يوصلك كل جديد في الداتا 63 أول ما ينزل: تقرير، فيديو، أو رسالة مهمة من التيم. التفعيل ضروري ومش هنبعتلك غير المهم.</div>
   <button class="pallow" id="d63ppok" type="button">فعّل الإشعارات</button>
 </div></div>
@@ -535,8 +535,8 @@ textarea.qta{width:100%;min-height:110px;border:1px solid var(--line);border-rad
   function ppAllowed() {
     if (!ppRegistered()) return false;
     if (!supported() || !PP) return false;
-    if (Notification.permission !== 'default') return false;
-    if (lsGet(K_STOP) === '1') return false;
+    if (Notification.permission === 'denied' || pushActive) return false;
+    if (lsGet(K_STOP) === '1' && Notification.permission === 'denied') return false;
     var next = parseInt(lsGet(K_NEXT) || '0', 10) || 0;
     return Date.now() >= next;
   }
@@ -557,7 +557,8 @@ textarea.qta{width:100%;min-height:110px;border:1px solid var(--line);border-rad
     var b = document.getElementById('d63permbtn'), m = document.getElementById('d63permmsg');
     if (!b) return;
     if (!supported()) { b.textContent = 'غير مدعوم'; b.disabled = true; if (m) m.textContent = 'المتصفح ده مش بيدعم الإشعارات.'; return; }
-    if (Notification.permission === 'granted') { b.textContent = 'مفعّلة'; b.style.background = '#2a6b4b'; if (m) m.textContent = 'الإشعارات مفعّلة على الجهاز ده.'; }
+    b.disabled=false;
+    if (pushActive) { b.textContent = 'مفعّلة'; b.style.background = '#2a6b4b'; if (m) m.textContent = 'الإشعارات مفعّلة على الجهاز ده.'; }
     else if (Notification.permission === 'denied') { b.textContent = 'مقفولة'; b.style.background = '#b3261e'; if (m) m.textContent = 'الإشعارات مقفولة من إعدادات المتصفح. افتحها من هناك.'; }
     else { b.textContent = 'تفعيل'; b.style.background = '#0f6b5f'; if (m) m.textContent = 'فعّل الإشعارات عشان يوصلك كل جديد أول ما ينزل.'; }
   }
@@ -567,14 +568,14 @@ textarea.qta{width:100%;min-height:110px;border:1px solid var(--line);border-rad
     function done() { if (btn) btn.disabled = false; permPaint(); }
     if (Notification.permission === 'denied') { say('الإشعارات مقفولة من إعدادات المتصفح. افتحها من هناك.'); done(); return; }
     if (Notification.permission === 'granted') {
-      subscribe().then(function () { ppClose(); say('الإشعارات مفعّلة على الجهاز ده.'); done(); }).catch(function () { say('حصلت مشكلة، جرب تاني.'); done(); });
+      subscribe().then(function () { pushActive=true; lsSet('d63_push_was_on','1'); ppClose(); warningPaint(); say('الإشعارات مفعّلة على الجهاز ده.'); done(); }).catch(function () { say('حصلت مشكلة، جرب تاني.'); done(); });
       return;
     }
     Notification.requestPermission().then(function (p) {
       done();
       if (p === 'granted') {
         lsSet(K_DENY, '0'); lsSet(K_NEXT, '0'); lsSet(K_STOP, '0');
-        subscribe().then(function () { ppClose(); say('تمام، هنبعتلك كل جديد أول ما ينزل.'); })
+        subscribe().then(function () { pushActive=true; lsSet('d63_push_was_on','1'); ppClose(); permPaint(); warningPaint(); say('تمام، هنبعتلك كل جديد أول ما ينزل.'); })
                    .catch(function () { ppClose(); say('المتصفح رفض التسجيل، جرب تاني.'); });
       } else { ppRefuse(); say('مفيش مشكلة، تقدر تفعّلها من الإعدادات في أي وقت.'); }
     }).catch(function () { done(); ppRefuse(); });
@@ -593,9 +594,29 @@ textarea.qta{width:100%;min-height:110px;border:1px solid var(--line);border-rad
     permPaint();
   })();
   setTimeout(ppMaybe, 2500);
-  window.addEventListener('d63prof', function(){ if(ppRegistered()) lsSet(K_NEXT, '0'); setTimeout(ppMaybe, 50); });
+  window.addEventListener('d63prof', function(){ var now=ppRegistered(); if(now&&!prevRegistered) lsSet(K_NEXT, '0'); prevRegistered=now; setTimeout(function(){ppMaybe();warningPaint()},50); });
   window.addEventListener('storage', function(e){if(e.key==='d63_prof_cache') ppMaybe();});
-  if (supported() && Notification.permission === 'granted') subscribe().catch(function(){});
+
+  var pushActive=false,checkingPush=false,prevRegistered=false;
+  function warningPaint(){
+    var old=document.getElementById('d63pushwarn'),q=document.getElementById('d63daily')||document.getElementById('d63qzbar');
+    var show=ppRegistered()&&supported()&&Notification.permission!=='denied'&&!pushActive;
+    if(!show||!q){if(old)old.remove();return}
+    if(old)return;var b=document.createElement('button');b.id='d63pushwarn';b.type='button';b.style.cssText='display:flex;align-items:center;gap:9px;width:100%;box-sizing:border-box;margin:0 0 14px;padding:12px 14px;border:2px solid #e69b20;border-radius:16px;background:#fff3cd;color:#713f08;text-align:right;font:800 14px/1.7 var(--hf);cursor:pointer';b.innerHTML='<span style="font-size:26px" aria-hidden="true">⚠️</span><span>فعّل الإشعارات يا دكتور، مهم جدًا وضروري</span><span style="margin-right:auto;font-size:12px">تفعيل</span>';b.onclick=function(){doAllow(b)};q.before(b);
+  }
+  function pushStateCheck(){
+    if(!supported()||checkingPush)return;checkingPush=true;
+    var was=lsGet('d63_push_was_on')==='1';
+    function finish(on){pushActive=on;checkingPush=false;if(on){lsSet('d63_push_was_on','1');ppClose()}else if(was&&Notification.permission!=='denied'){lsSet('d63_push_was_on','0');lsSet(K_NEXT,'0');lsSet(K_STOP,'0')}warningPaint();permPaint();ppMaybe()}
+    if(Notification.permission!=='granted'){finish(false);return}
+    navigator.serviceWorker.getRegistration('/').then(function(r){return r?r.pushManager.getSubscription():null}).then(function(sub){finish(!!sub);if(sub)save(sub).catch(function(){})}).catch(function(){finish(false)});
+  }
+  window.addEventListener('focus',pushStateCheck);window.addEventListener('pageshow',pushStateCheck);
+  document.addEventListener('visibilitychange',function(){if(!document.hidden)pushStateCheck()});
+  window.addEventListener('hashchange',function(){setTimeout(warningPaint,100)});
+  document.addEventListener('DOMContentLoaded',function(){new MutationObserver(warningPaint).observe(document.getElementById('app')||document.body,{childList:true,subtree:true});pushStateCheck()});
+  try{navigator.permissions.query({name:'notifications'}).then(function(p){p.onchange=pushStateCheck}).catch(function(){})}catch(e){}
+
 
   window.__d63push = { subscribe: subscribe, paint: paint };
 })();
