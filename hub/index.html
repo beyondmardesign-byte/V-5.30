@@ -820,6 +820,7 @@ function item(n,name,d,to){
 }
 function back(to,label){return '<a class="back" href="'+to+'">→ '+esc(label)+'</a>'}
 function fmt(r){return (Math.round(r*100)/100)+'x'}
+function microSlots(list){return (list||[]).map(function(v){if(!v.pending)return card(v);return '<section class="card" style="border-style:dashed;background:#f5faf8"><div class="num">'+v.n+'</div><h3>'+esc(v.title)+'</h3><p class="dur">'+esc(v.dur||'')+'</p><p class="meta">قريبًا على يوتيوب، الرابط هيظهر هنا أول ما الرفع يكتمل.</p></section>'}).join('')}
 function ready(list){return (list||[]).filter(function(v){return !v.pending})}
 function card(v){
   var yid=v.yt?String(v.yt).replace(/[^A-Za-z0-9_-]/g,''):'';
@@ -1449,10 +1450,10 @@ function render(){
   }else if(r==='#/bms'){
     h=back('#/files','رجوع')+'<h2>BMS</h2><p class="meta">الموديول فيه مادتين: Parasitology وMicrobiology</p><div class="list">'+item(1,'Parasitology','','#/bms/parasitology')+item(2,'Microbiology','','#/bms/microbiology')+'</div>';
   }else if(r==='#/bms/microbiology'){
-    h=back('#/bms','رجوع لـ BMS')+'<h2>Microbiology</h2><div class="list">'+['comp','night','focus'].map(function(k,i){var m=MICRO[k];return item(i+1,m.title,ready(m.videos).length?ready(m.videos).length+' فيديو':'','#/bms/microbiology/'+k)}).join('')+'</div>';
+    h=back('#/bms','رجوع لـ BMS')+'<h2>الميكروبيولوجي (BMS)</h2><p class="meta">11 فيديو: 8 مراجعة شاملة + Focus + جزئين ليلة الامتحان. روابط يوتيوب بتتضاف تدريجيًا.</p><div class="list">'+['comp','focus','night'].map(function(k,i){var m=MICRO[k];return item(i+1,m.title,ready(m.videos).length+' متاح من '+m.videos.length+' فيديو','#/bms/microbiology/'+k)}).join('')+'</div>';
   }else if(r.indexOf('#/bms/microbiology/')===0&&MICRO[r.slice(19)]){
     var mk=MICRO[r.slice(19)];
-    h=back('#/bms/microbiology','رجوع للميكرو')+'<h2>'+esc(mk.title)+'</h2>'+(ready(mk.videos).length?ready(mk.videos).map(card).join(''):'<div class="list">'+item('',mk.title,'')+'</div>');
+    h=back('#/bms/microbiology','رجوع للميكرو')+'<h2>'+esc(mk.title)+'</h2>'+microSlots(mk.videos);
   }else if(r==='#/bms/parasitology'){
     h=back('#/bms','رجوع لـ BMS')+'<h2>Parasitology</h2><div class="list">'+item('','الملفات والفيديوهات','')+'</div>';
   }else if(r==='#/files'){
