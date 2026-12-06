@@ -1039,6 +1039,7 @@ function render(){
         var l='<div class="podlist" data-list="'+ar.key+'-'+sub.key+'" hidden>';
         if(!sub.lecs.length)l+='<p class="soon">مفيش محاضرات هنا لسه.</p>';
         l+=sub.lecs.map(function(lc){
+          if(ar.key==='vid'&&!lc.video&&!lc.yt&&!lc.dur)return '';
           var d='<div class="poddet" data-det="'+ar.key+'-'+sub.key+'-'+lc.n+'" hidden>';
           if(ar.key!=='sum'){
             if(lc.tg)d+='<span class="lbl2">التقرير</span><a class="dl" href="'+esc(lc.tg)+'" target="_blank" rel="noopener">'+esc(lc.tgLabel||'فتح التقرير على تيليجرام')+'</a>';
