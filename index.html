@@ -55,6 +55,8 @@
     if(/[?#].*integrity/.test(location.href)){document.addEventListener("DOMContentLoaded",function(){window.__D63SHOW()});}
     else{ window.addEventListener("load",function(){sT(function(){chk(0)},25000);sT(function(){chk(1)},40000);sT(function(){chk(2)},70000);sT(function(){chk(3)},100000)}); }
   }catch(e){}
+  /* لو الصفحة فتحت بعد ما ظهرت الرسالة، نشيلها فورًا */
+  try{ window.setInterval(function(){ try{ if(hasApp()){var m=document.getElementById("v8int"); if(m)m.remove();} }catch(e){} },3000); }catch(e){}
 })();
 </script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
