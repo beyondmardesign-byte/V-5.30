@@ -426,18 +426,122 @@ main{padding-bottom:calc(64px + env(safe-area-inset-bottom,0px))!important}
 <style id="d63pp-css">
 #d63pp{position:fixed;left:10px;right:10px;bottom:84px;z-index:2147482500;display:flex;justify-content:center;pointer-events:none;direction:rtl;font-family:inherit}
 #d63pp[hidden]{display:none!important}
-#d63pp .pcard{pointer-events:auto;width:100%;max-width:420px;background:#fff;border:1px solid #d7dfea;border-radius:18px;box-shadow:0 14px 34px rgba(10,40,60,.20);padding:14px 14px 10px}
-#d63pp .pt{font-weight:800;font-size:15px;color:#0f3d3a;margin:0 0 5px}
-#d63pp .pb{font-size:13px;line-height:1.65;color:#40506a;margin:0 0 10px}
-#d63pp .prow{display:flex;gap:8px;align-items:center}
-#d63pp .pallow{flex:1;background:#0f6b5f;color:#fff;border:0;border-radius:12px;padding:12px;font:inherit;font-weight:800;font-size:14px;cursor:pointer}
-#d63pp .pno{background:transparent;border:0;color:#6b7a90;font:inherit;font-size:13px;padding:12px 10px;cursor:pointer}
-@media(min-width:620px){#d63pp{bottom:24px;left:auto;right:18px;width:380px}}
+#d63pp .pcard{pointer-events:auto;position:relative;width:100%;max-width:400px;background:linear-gradient(170deg,#FFFDF6 0%,#FFF6DE 55%,#FFEBC4 100%);border:1px solid #F0D9A8;border-radius:22px;box-shadow:0 16px 40px rgba(10,40,60,.20);padding:6px 16px 14px;text-align:center}
+#d63pp .pclose{position:absolute;top:8px;left:8px;width:28px;height:28px;border:0;border-radius:50%;background:rgba(255,255,255,.85);color:#9a7a44;font:700 16px/1 system-ui,sans-serif;cursor:pointer;z-index:2}
+#d63pp .part{width:126px;height:126px;margin:-6px auto -4px}
+#d63pp .part svg{display:block;width:100%;height:100%}
+#d63pp .pt{font-weight:800;font-size:16.5px;color:#8a4b00;margin:0 0 6px}
+#d63pp .pb{font-size:13px;line-height:1.68;color:#5c4520;margin:0 0 12px}
+#d63pp .pallow{display:block;width:100%;background:#0f6b5f;color:#fff;border:0;border-radius:14px;padding:14px;font:inherit;font-weight:800;font-size:15px;cursor:pointer;box-shadow:0 6px 0 #0a4c43}
+#d63pp .pallow:active{transform:translateY(2px);box-shadow:0 4px 0 #0a4c43}
+@media(min-width:620px){#d63pp{bottom:24px;left:auto;right:18px;width:390px}}
 </style>
 <div id="d63pp" hidden><div class="pcard">
-  <div class="pt">🔔 خليك أول واحد يعرف</div>
+  <button class="pclose" id="d63ppno" type="button" aria-label="إغلاق">×</button>
+  <div class="part"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 220 220" width="100%" height="100%">
+  <defs>
+    <radialGradient id="fur" cx="38%" cy="30%" r="75%">
+      <stop offset="0%" stop-color="#ffffff"/>
+      <stop offset="62%" stop-color="#f6f1e8"/>
+      <stop offset="100%" stop-color="#ddd5c7"/>
+    </radialGradient>
+    <radialGradient id="blk" cx="35%" cy="28%" r="80%">
+      <stop offset="0%" stop-color="#4a4a52"/>
+      <stop offset="55%" stop-color="#2b2b31"/>
+      <stop offset="100%" stop-color="#17171b"/>
+    </radialGradient>
+    <linearGradient id="sash" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#e8604f"/>
+      <stop offset="100%" stop-color="#b32d26"/>
+    </linearGradient>
+    <radialGradient id="glow" cx="50%" cy="45%" r="55%">
+      <stop offset="0%" stop-color="#fff3d6" stop-opacity=".95"/>
+      <stop offset="100%" stop-color="#ffe7b0" stop-opacity="0"/>
+    </radialGradient>
+    <filter id="soft" x="-30%" y="-30%" width="160%" height="160%">
+      <feGaussianBlur stdDeviation="4"/>
+    </filter>
+    <filter id="clay" x="-10%" y="-10%" width="120%" height="120%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="2" seed="7" result="n"/>
+      <feDisplacementMap in="SourceGraphic" in2="n" scale="1.6" xChannelSelector="R" yChannelSelector="G"/>
+    </filter>
+  </defs>
+
+  <circle cx="110" cy="105" r="88" fill="url(#glow)"/>
+
+  <g filter="url(#clay)">
+    <!-- ground shadow -->
+    <ellipse cx="110" cy="203" rx="58" ry="9" fill="#7a6a55" opacity=".22" filter="url(#soft)"/>
+
+    <!-- legs -->
+    <ellipse cx="88" cy="184" rx="20" ry="17" fill="url(#blk)"/>
+    <ellipse cx="134" cy="184" rx="20" ry="17" fill="url(#blk)"/>
+    <ellipse cx="88" cy="190" rx="13" ry="8" fill="#0f0f12" opacity=".55"/>
+    <ellipse cx="134" cy="190" rx="13" ry="8" fill="#0f0f12" opacity=".55"/>
+
+    <!-- body -->
+    <ellipse cx="111" cy="146" rx="47" ry="42" fill="url(#fur)"/>
+    <ellipse cx="111" cy="120" rx="34" ry="9" fill="#6b5c48" opacity=".18" filter="url(#soft)"/>
+    <ellipse cx="111" cy="150" rx="34" ry="30" fill="#ffffff" opacity=".55"/>
+    <path d="M70 132 q-6 26 8 44 q-16 -12 -14 -36 z" fill="#ffffff" opacity=".45"/>
+
+    <!-- sash -->
+    <path d="M70 152 Q111 166 152 152 L152 168 Q111 182 70 168 Z" fill="url(#sash)"/>
+    <path d="M70 152 Q111 166 152 152 L152 157 Q111 171 70 157 Z" fill="#ff8b7c" opacity=".55"/>
+    <path d="M148 165 q14 6 12 22 q-2 12 -12 6 z" fill="url(#sash)"/>
+
+    <!-- left arm raised (fist) -->
+    <path d="M74 126 Q54 112 48 92 Q46 82 55 79 Q64 76 67 86 Q72 104 86 114 Z" fill="url(#blk)"/>
+    <circle cx="52" cy="76" r="14" fill="url(#blk)"/>
+    <circle cx="48" cy="72" r="5" fill="#5c5c66" opacity=".55"/>
+
+    <!-- right arm down -->
+    <path d="M148 128 Q166 138 168 158 Q169 168 160 169 Q151 170 149 160 Q146 146 138 140 Z" fill="url(#blk)"/>
+    <circle cx="162" cy="172" r="12" fill="url(#blk)"/>
+
+    <!-- ears -->
+    <circle cx="76" cy="56" r="15" fill="url(#blk)"/>
+    <circle cx="146" cy="56" r="15" fill="url(#blk)"/>
+    <circle cx="72" cy="52" r="5" fill="#5a5a64" opacity=".5"/>
+    <circle cx="142" cy="52" r="5" fill="#5a5a64" opacity=".5"/>
+
+    <!-- head -->
+    <ellipse cx="111" cy="82" rx="46" ry="43" fill="url(#fur)"/>
+    <ellipse cx="111" cy="74" rx="30" ry="24" fill="#ffffff" opacity=".6"/>
+
+    <!-- eye patches -->
+    <ellipse cx="92" cy="80" rx="14" ry="17" transform="rotate(-16 92 80)" fill="url(#blk)"/>
+    <ellipse cx="130" cy="80" rx="14" ry="17" transform="rotate(16 130 80)" fill="url(#blk)"/>
+
+    <!-- eyes -->
+    <circle cx="94" cy="79" r="6.5" fill="#ffffff"/>
+    <circle cx="128" cy="79" r="6.5" fill="#ffffff"/>
+    <circle cx="95" cy="80" r="3.6" fill="#16161a"/>
+    <circle cx="127" cy="80" r="3.6" fill="#16161a"/>
+    <circle cx="96.4" cy="78" r="1.3" fill="#ffffff"/>
+    <circle cx="128.4" cy="78" r="1.3" fill="#ffffff"/>
+
+    <!-- brows -->
+    <path d="M84 66 q8 -5 17 -2" stroke="#20202a" stroke-width="3.2" fill="none" stroke-linecap="round" opacity=".8"/>
+    <path d="M138 66 q-8 -5 -17 -2" stroke="#20202a" stroke-width="3.2" fill="none" stroke-linecap="round" opacity=".8"/>
+
+    <!-- nose -->
+    <path d="M104 93 q7 -4 14 0 q-3 7 -7 7 q-4 0 -7 -7 z" fill="#1b1b22"/>
+    <!-- mouth -->
+    <path d="M111 100 q-6 9 -13 5" stroke="#1b1b22" stroke-width="2.6" fill="none" stroke-linecap="round"/>
+    <path d="M111 100 q6 9 13 5" stroke="#1b1b22" stroke-width="2.6" fill="none" stroke-linecap="round"/>
+
+    <!-- cheeks -->
+    <ellipse cx="80" cy="96" rx="8" ry="5" fill="#f2a3a0" opacity=".45"/>
+    <ellipse cx="142" cy="96" rx="8" ry="5" fill="#f2a3a0" opacity=".45"/>
+
+    <!-- highlights -->
+    <ellipse cx="96" cy="62" rx="16" ry="9" fill="#ffffff" opacity=".45"/>
+  </g>
+</svg></div>
+  <div class="pt">خليك أول واحد يعرف</div>
   <div class="pb">فعّل الإشعارات عشان يوصلك كل جديد في الداتا 63 أول ما ينزل: تقرير، فيديو، أو رسالة مهمة من التيم. مش هنبعتلك غير المهم.</div>
-  <div class="prow"><button class="pallow" id="d63ppok" type="button">اسمح بالإشعارات</button><button class="pno" id="d63ppno" type="button">مش دلوقتي</button></div>
+  <button class="pallow" id="d63ppok" type="button">فعّل الإشعارات</button>
 </div></div>
 <button id="d63bell" type="button" hidden aria-label="تفعيل الإشعارات" title="فعّل الإشعارات">🔔</button>
 <div id="d63toast" role="status" aria-live="polite"></div>
