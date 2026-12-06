@@ -6816,7 +6816,7 @@ function homeHTML(){
 function renderAdmin(){
  var app=document.getElementById("app");if(!app)return;
  var body;
- if(ADMIN&&(DENIED||!pageAllowed(ADMTAB))){body='<div class="card" id="d63-access-denied" style="border:2px solid #e0aaaa;background:#fff1f1;color:#8b2424;text-align:center;padding:30px"><h3>🔒 مش مسموح</h3><p>كود التيم ده ملوش صلاحية الصفحة دي. المالك وحده يحدد المسموح.</p></div>';}
+ if(ADMIN&&ROLE!=="owner"&&(DENIED||!pageAllowed(ADMTAB))){body='<div class="card" id="d63-access-denied" style="border:2px solid #e0aaaa;background:#fff1f1;color:#8b2424;text-align:center;padding:30px"><h3>🔒 مش مسموح</h3><p>كود التيم ده ملوش صلاحية الصفحة دي. المالك وحده يحدد المسموح.</p><button type="button" id="d63-switch-owner" class="btn" style="background:#0f6b5f;color:#fff">دخول بكود المالك أو كود تاني</button></div>';}
  else if(!ADMIN){body=adminHTML(ADMIN||null,Q,ADMIN===false?"\u0627\u0644\u0643\u0648\u062f \u0627\u0644\u0625\u062f\u0627\u0631\u064a \u063a\u0644\u0637":null);}
  else if(ADMTAB==="mail"){body=bcastHTML()+msgAdminHTML();}
  else if(ADMTAB==="push"){body=pushPanelHTML();}
@@ -6832,7 +6832,7 @@ function renderAdmin(){
  bindAdmin();
 }
 function bindAdmin(){
- bindDailyReport();bindPushPanel();bindVip();bindDashboard();bindBan();
+ bindDailyReport();bindPushPanel();bindVip();bindDashboard();bindBan();var so=document.getElementById("d63-switch-owner");if(so)so.onclick=function(){localStorage.removeItem("d63_admin_tok");localStorage.removeItem("d63_adm_team");location.reload()};
  var sm=document.getElementById("d63stumode");if(sm)sm.onclick=function(){try{localStorage.removeItem("d63_viewas")}catch(e){}location.hash="#home"};
  var btn=document.getElementById("d63admload");
  function loadAdmin(v,fromTok){
@@ -7513,7 +7513,7 @@ function close(){o.remove()}document.getElementById("d63admmx").onclick=close;o.
 function go(){var v=c.value.trim();if(!v)return;m.style.color="#40506a";m.textContent="\u062b\u0627\u0646\u064a\u0629\u2026";
  rpc("admin_whoami",{p_secret:v}).then(function(w){
   try{if(w.role==="owner"){localStorage.removeItem("d63_adm_team");return rpc("admin_token_new",{p_secret:v,p_label:"\u062c\u0647\u0627\u0632 \u0645\u062d\u0641\u0648\u0638",p_days:365}).then(function(t){if(t&&t.token)localStorage.setItem("d63_admin_tok",t.token)})}else{localStorage.removeItem("d63_admin_tok");localStorage.setItem("d63_adm_team",v)}}catch(e){}
- }).then(function(){close();var same=location.hash==="#admin63";location.hash="#admin63";if(same)location.reload()}).catch(function(){m.style.color="#b3261e";m.textContent="\u0627\u0644\u0643\u0648\u062f \u063a\u0644\u0637\u060c \u0647\u0630\u0627 \u0627\u0644\u0632\u0631\u0627\u0631 \u0644\u064a\u0633 \u0644\u0643"})}
+ }).then(function(){close();location.hash="#admin63";location.reload()}).catch(function(){m.style.color="#b3261e";m.textContent="\u0627\u0644\u0643\u0648\u062f \u063a\u0644\u0637\u060c \u0647\u0630\u0627 \u0627\u0644\u0632\u0631\u0627\u0631 \u0644\u064a\u0633 \u0644\u0643"})}
 document.getElementById("d63admmg").onclick=go;c.addEventListener("keydown",function(e){if(e.key==="Enter")go()})}
 function start(){var a=document.getElementById("app");if(!a){setTimeout(start,300);return}new MutationObserver(place).observe(a,{childList:true,subtree:true});place()}
 start()})();</script>
